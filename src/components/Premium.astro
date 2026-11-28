@@ -6,9 +6,12 @@ import { useTranslations } from '../i18n';
 
 interface Props {
   lang: string;
+  /** Auf der eigenen Premium-Seite ist die Überschrift die H1 der Seite, auf der Startseite eine H2 */
+  asPageTitle?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, asPageTitle = false } = Astro.props;
+const Heading = asPageTitle ? 'h1' : 'h2';
 const t = useTranslations(lang);
 const features = t.premium.tableRows;
 ---
@@ -17,9 +20,9 @@ const features = t.premium.tableRows;
   <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
     <div class="text-center max-w-3xl mx-auto mb-8 reveal-on-scroll">
-      <h2 class="text-4xl md:text-5xl font-heading font-extrabold text-white mb-6">
+      <Heading class="text-4xl md:text-5xl font-heading font-extrabold text-white mb-6">
         {t.premium.heading} <span class="text-primary-500">{t.premium.headingHighlight}</span>
-      </h2>
+      </Heading>
       <p class="text-xl text-slate-400">
         {t.premium.subtitlePrefix} <span class="text-primary-500">{t.premium.subtitleBotWord}</span>{t.premium.subtitleSuffix}
       </p>

@@ -274,8 +274,8 @@ export const de: Dictionary = {
     backLink: 'Zurück zu den neuesten Releases',
   },
   faq: {
-    heading: 'Frequently Asked',
-    headingHighlight: 'Questions',
+    heading: 'Häufig gestellte',
+    headingHighlight: 'Fragen',
     subtitle: 'Wir spielen mit offenen Karten und beantworten deine Fragen.',
     fallback: [
       {
@@ -304,11 +304,13 @@ export const de: Dictionary = {
     invite: 'Nexus einladen',
   },
   meta: {
-    // Vorerst bewusst englisch, bis es einen guten deutschen Text gibt
-    siteDescription: 'The focused Discord bot for streamers and gaming communities. Instant alerts, real-time raid defense - no bloat, no filler.',
-    homeTitle: 'Nexus - Kostenloser Discord Bot für Moderation & Leveling',
+    siteDescription: 'Der fokussierte Discord Bot für Streamer und Gaming-Communities. Sofortige Alerts, Raid-Schutz in Echtzeit - ohne Ballast, ohne Füllfunktionen.',
+    homeTitle: 'Nexus - Kostenloser Discord Bot für Streamer & Communities',
+    homeDescription: 'Kostenloser Discord Bot für Streamer und Gaming-Communities: Live-Alerts für Twitch, YouTube & Kick, Anti-Nuke-Schutz, Levelsystem, Tickets und Dashboard.',
+    featuresTitle: 'Discord Bot Features im Überblick',
     features: 'Alle Nexus-Module im Detail: Moderation, Leveling, Tickets, Stream-Alerts, Reaction Roles und mehr.',
-    premium: 'Einfache und transparente Preise für Nexus.',
+    premiumTitle: 'Premium & Preise',
+    premium: 'Nexus ist kostenlos. Premium schaltet höhere Limits und Extras frei, etwa mehr Stream-Alerts und Smart Roles. Free und Premium im direkten Vergleich.',
     changelog: 'Alle Updates und Release Notes für Nexus.',
     wiki: 'Dokumentation und Konfigurationsanleitungen für Nexus.',
     wikiArticle: '{title} - Dokumentation.',

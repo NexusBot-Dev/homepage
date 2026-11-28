@@ -148,9 +148,14 @@ export interface Dictionary {
   };
   /** Titel und Beschreibungen für Suchmaschinen und Link-Vorschauen (og:/twitter:) */
   meta: {
+    /** Kurzbeschreibung im Footer und Standard für Seiten ohne eigene Beschreibung */
     siteDescription: string;
     homeTitle: string;
+    /** Beschreibung der Startseite für Suchmaschinen und Link-Vorschauen (~155 Zeichen) */
+    homeDescription: string;
+    featuresTitle: string;
     features: string;
+    premiumTitle: string;
     premium: string;
     changelog: string;
     wiki: string;

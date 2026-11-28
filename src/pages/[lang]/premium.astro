@@ -9,9 +9,9 @@ const lang = rawLang ?? 'de';
 const t = useTranslations(lang);
 ---
 
-<BaseLayout title="Premium" description={t.meta.premium}>
+<BaseLayout title={t.meta.premiumTitle} description={t.meta.premium}>
   <div class="pt-16 bg-[#0c0c0f]">
-    <PricingComponent lang={lang} />
+    <PricingComponent lang={lang} asPageTitle />
   </div>
 
   <FAQ lang={lang} />

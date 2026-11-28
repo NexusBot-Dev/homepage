@@ -12,7 +12,7 @@ const lang = rawLang ?? DEFAULT_LANG;
 const t = useTranslations(lang);
 ---
 
-<BaseLayout title={t.meta.homeTitle} appendSiteTitle={false}>
+<BaseLayout title={t.meta.homeTitle} description={t.meta.homeDescription} appendSiteTitle={false}>
     <Hero lang={lang} />
     <Features lang={lang} />
     <Premium lang={lang} />

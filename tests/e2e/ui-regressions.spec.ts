@@ -72,7 +72,7 @@ test.describe('seo regressions', () => {
 
   // Titel und Beschreibung (auch für Link-Vorschauen) kommen aus den Übersetzungen der Seitensprache
   const pages = {
-    '': 'siteDescription',
+    '': 'homeDescription',
     'features/': 'features',
     'premium/': 'premium',
     'changelog/': 'changelog',
@@ -98,13 +98,37 @@ test.describe('seo regressions', () => {
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', dict.meta.homeTitle);
       await expect(page.locator('footer')).toContainText(dict.meta.siteDescription);
     });
+
+    // Suchbegriffe im Titel statt nur „Features“/„Premium“; je Seite genau eine H1
+    test(`/${lang}/ features and premium have search-friendly titles and one h1`, async ({ page }) => {
+      for (const [path, title] of [['features/', dict.meta.featuresTitle], ['premium/', dict.meta.premiumTitle]]) {
+        await page.goto(`/${lang}/${path}`);
+        await expect(page).toHaveTitle(`${title} | Nexus Bot`);
+        await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', `${title} | Nexus Bot`);
+        await expect(page.getByRole('heading', { level: 1 }), `/${lang}/${path}`).toHaveCount(1);
+      }
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(dict.premium.headingHighlight);
+      await page.goto(`/${lang}/`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);   // Premium-Abschnitt dort bleibt H2
+    });
+
+    test(`/${lang}/ homepage stays within search result lengths`, () => {
+      expect(dict.meta.homeTitle.length).toBeLessThanOrEqual(60);
+      expect(dict.meta.homeDescription.length).toBeLessThanOrEqual(160);
+      expect(dict.meta.premium.length).toBeLessThanOrEqual(160);
+    });
   }
 
+  test('German pages have no English FAQ heading', async ({ page }) => {
+    for (const path of ['/de/', '/de/premium/']) {
+      await page.goto(path);
+      await expect(page.locator('body')).not.toContainText('Frequently Asked');
+      await expect(page.getByRole('heading', { level: 2, name: `${de.faq.heading} ${de.faq.headingHighlight}` })).toBeVisible();
+    }
+  });
+
   test('translations differ between languages', () => {
-    // Bewusst in beiden Sprachen gleich (die deutsche Beschreibung bleibt vorerst englisch)
-    const sameOnPurpose: string[] = ['siteDescription'];
     for (const key of Object.keys(de.meta) as (keyof typeof de.meta)[]) {
-      if (sameOnPurpose.includes(key)) continue;
       expect(en.meta[key], key).not.toBe(de.meta[key]);
     }
     for (const key of Object.keys(de.notFound) as (keyof typeof de.notFound)[]) {
@@ -121,6 +145,14 @@ test.describe('seo regressions', () => {
     for (const lang of ['de', 'en']) {
       expect(await types(`/${lang}/`), `/${lang}/`).toEqual(['WebSite', 'SoftwareApplication']);
       expect(await types(`/${lang}/features/`), `/${lang}/features/`).toEqual(['WebSite']);
+    }
+  });
+
+  test('SoftwareApplication uses the homepage description', async ({ page }) => {
+    for (const [lang, dict] of Object.entries({ de, en })) {
+      await page.goto(`/${lang}/`);
+      const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((b) => JSON.parse(b));
+      expect(blocks.find((b) => b['@type'] === 'SoftwareApplication').description).toBe(dict.meta.homeDescription);
     }
   });
 
