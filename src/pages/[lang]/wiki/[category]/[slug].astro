@@ -2,6 +2,7 @@
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import { directus, readItems } from '../../../../lib/directus';
 import { useTranslations } from '../../../../i18n';
+import { localizeArticle, wikiPageTitle } from '../../../../lib/wiki';
 
 const { lang: rawLang, category: rawCategory, slug: rawSlug } = Astro.params;
 let category = rawCategory;
@@ -17,29 +18,8 @@ let categories: any[] = [];
 let currentArticle: any = null;
 let currentCategory: any = null;
 
-// Hilfsfunktion: Mappt z. B. 'en' -> 'en-US' und 'de' -> 'de-DE'
-const getTranslation = (item: any, targetLang: string) => {
-  if (!item) return null;
-  const translations = Array.isArray(item.translations) ? item.translations : [];
-
-  const matched = translations.find((t: any) => {
-    const rawCode = typeof t.languages_code === 'object' && t.languages_code !== null
-      ? (t.languages_code.code || t.languages_code.id)
-      : t.languages_code;
-
-    const code = String(rawCode || '').toLowerCase();
-    const target = targetLang.toLowerCase();
-
-    return code === target || code.startsWith(`${target}-`) || target.startsWith(`${code}-`);
-  });
-
-  return {
-    ...item,
-    title: (matched && matched.title) ? matched.title : item.title || '',
-    description: (matched && matched.description) ? matched.description : item.description || '',
-    content: (matched && matched.content) ? matched.content : item.content || ''
-  };
-};
+// Übersetzung wählen ('en' -> 'en-US' usw.) inklusive SEO-Titel: src/lib/wiki.ts
+const getTranslation = localizeArticle;
 
 const extractCatId = (catVal: any): string | null => {
   if (!catVal) return null;
@@ -101,7 +81,8 @@ if (!currentArticle) {
 ---
 
 <BaseLayout
-  title={`${currentArticle.title} | Wiki`}
+  title={wikiPageTitle(currentArticle)}
+  appendSiteTitle={false}
   description={currentArticle.description || meta.wikiArticle.replace('{title}', currentArticle.title)}
   lang={lang}
 >
