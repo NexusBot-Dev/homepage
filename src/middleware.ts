@@ -1,13 +1,45 @@
 import { defineMiddleware } from 'astro:middleware';
-import { DEFAULT_LANG, isSupportedLang } from './i18n/config';
+import { SUPPORTED_LANGS, isSupportedLang, type Lang } from './i18n/config';
 
 const UNPREFIXED_PASSTHROUGH = ['404'];
 
-export const onRequest = defineMiddleware(async (context, next) => {
-  const { pathname } = context.url;
+// Seiten, die es früher ohne Sprachkürzel gab (/privacy/, /features/, …) — Google führt sie noch, teils weit oben.
+// Dauerhaft auf die Sprachversion umleiten, statt 404 zu liefern.
+const LEGACY_PAGES = ['features', 'premium', 'changelog', 'wiki', 'privacy', 'terms', 'imprint'];
+// Das alte Wiki lag unter /docs/… — dessen Seiten gibt es nicht mehr, also aufs neue Wiki
+const LEGACY_DOCS = 'docs';
 
+// Ohne passende Browsersprache (auch Suchmaschinen, die keine senden): Englisch, wie hreflang x-default
+const FALLBACK_LANG: Lang = 'en';
+
+/** Bevorzugte unterstützte Sprache aus Accept-Language (z. B. "fr, de;q=0.8, en;q=0.5" → de). */
+function preferredLang(header: string | null): Lang {
+  if (!header) return FALLBACK_LANG;
+  const ranked = header
+    .split(',')
+    .map((part, index) => {
+      const [tag, ...params] = part.trim().split(';');
+      const q = params.map((p) => p.trim()).find((p) => p.startsWith('q='));
+      const weight = q ? Number(q.slice(2)) : 1;
+      return { lang: tag.trim().split('-')[0].toLowerCase(), weight: Number.isFinite(weight) ? weight : 0, index };
+    })
+    .filter((entry) => entry.weight > 0 && (SUPPORTED_LANGS as readonly string[]).includes(entry.lang))
+    .sort((a, b) => b.weight - a.weight || a.index - b.index);
+  return (ranked[0]?.lang as Lang | undefined) ?? FALLBACK_LANG;
+}
+
+/** Weiterleitung, die von der Browsersprache abhängt — Caches müssen das wissen (Vary). */
+function languageRedirect(location: string, status: 301 | 302): Response {
+  return new Response(null, { status, headers: { Location: location, Vary: 'Accept-Language' } });
+}
+
+export const onRequest = defineMiddleware(async (context, next) => {
+  const { pathname, search } = context.url;
+
+  // Startseite: nach Browsersprache. 302, weil das Ziel vom Besucher abhängt (so empfiehlt es Google).
   if (pathname === '/') {
-    return context.redirect(`/${DEFAULT_LANG}/`, 302);
+    const lang = preferredLang(context.request.headers.get('accept-language'));
+    return languageRedirect(`/${lang}/${search}`, 302);
   }
 
   if (pathname.includes('.') || pathname.startsWith('/_astro/') || pathname.startsWith('/_image')) {
@@ -22,6 +54,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   if (!isSupportedLang(first)) {
+    if (LEGACY_PAGES.includes(first) || first === LEGACY_DOCS) {
+      const lang = preferredLang(context.request.headers.get('accept-language'));
+      const rest = first === LEGACY_DOCS ? 'wiki/' : `${segments.join('/')}/`;
+      return languageRedirect(`/${lang}/${rest}${search}`, 301);
+    }
     return context.rewrite('/404');
   }
 
