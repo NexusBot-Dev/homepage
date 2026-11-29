@@ -8,7 +8,8 @@ const { lang: rawLang, category: rawCategory, slug: rawSlug } = Astro.params;
 let category = rawCategory;
 let slug = rawSlug;
 const lang = (rawLang || 'de').toLowerCase();
-const meta = useTranslations(lang).meta;
+const t = useTranslations(lang);
+const meta = t.meta;
 
 // Trailing Slashes & Whitespace bereinigen
 slug = slug?.replace(/\/$/, '').trim();
@@ -89,40 +90,62 @@ if (!currentArticle) {
   <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <div class="flex flex-col lg:flex-row gap-12">
 
-      <!-- Linke Sidebar -->
+      <!-- Linke Sidebar: Kategorien einklappbar (aktuelle offen), auf dem Desktop mit eigener Scrollleiste,
+           auf dem Handy hinter „Inhalt“ eingeklappt, damit der Artikel oben steht -->
       <aside class="w-full lg:w-64 shrink-0">
-        <div class="sticky top-24 space-y-8">
-          {categories.map((cat: any) => {
-            if (!cat.articles || cat.articles.length === 0) return null;
+        <nav aria-label={t.wiki.navLabel} class="lg:sticky lg:top-24">
+          <button
+            type="button"
+            data-wiki-nav-toggle
+            aria-expanded="false"
+            aria-controls="wiki-nav-list"
+            class="lg:hidden w-full flex items-center justify-between px-4 py-3 rounded-xl border border-slate-800 bg-slate-900/60 text-sm font-semibold text-slate-200"
+          >
+            <span>{t.wiki.navToggle}{currentCategory?.title ? ` · ${currentCategory.title}` : ''}</span>
+            <svg class="w-4 h-4 transition-transform" data-wiki-nav-chevron xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <noscript><style>#wiki-nav-list { display: block !important; }</style></noscript>
 
-            return (
-              <div>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
-                  {cat.title}
-                </h3>
-                <ul class="space-y-1 border-l border-slate-800 ml-1">
-                  {cat.articles.map((art: any) => {
-                    const isActive = art.slug === slug && cat.slug === category;
-                    return (
-                      <li>
-                        <a
-                          href={`/${lang}/wiki/${cat.slug}/${art.slug}`}
-                          class={`block pl-4 py-1.5 text-sm transition-colors -ml-px border-l-2 ${
-                            isActive
-                              ? 'border-emerald-500 text-emerald-400 font-semibold'
-                              : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700'
-                          }`}
-                        >
-                          {art.title}
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
+          <div
+            id="wiki-nav-list"
+            data-wiki-nav-list
+            class="hidden lg:block mt-4 lg:mt-0 space-y-4 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-2"
+          >
+            {categories.map((cat: any) => {
+              if (!cat.articles || cat.articles.length === 0) return null;
+              const isCurrent = cat.slug === category;
+
+              return (
+                <details open={isCurrent} data-wiki-nav-category={cat.slug} class="group">
+                  <summary class="flex items-center justify-between cursor-pointer list-none select-none py-1 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 [&::-webkit-details-marker]:hidden">
+                    {cat.title}
+                    <svg class="w-3.5 h-3.5 transition-transform group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </summary>
+                  <ul class="mt-2 space-y-1 border-l border-slate-800 ml-1">
+                    {cat.articles.map((art: any) => {
+                      const isActive = art.slug === slug && cat.slug === category;
+                      return (
+                        <li>
+                          <a
+                            href={`/${lang}/wiki/${cat.slug}/${art.slug}`}
+                            aria-current={isActive ? 'page' : undefined}
+                            class={`block pl-4 py-1.5 text-sm transition-colors -ml-px border-l-2 ${
+                              isActive
+                                ? 'border-emerald-500 text-emerald-400 font-semibold'
+                                : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                            }`}
+                          >
+                            {art.title}
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              );
+            })}
+          </div>
+        </nav>
       </aside>
 
       <!-- Rechter Content-Bereich -->
@@ -154,3 +177,21 @@ if (!currentArticle) {
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  // Handy: Navigation auf- und zuklappen. Desktop: aktiven Artikel in der Seitenleiste sichtbar machen.
+  const toggle = document.querySelector<HTMLButtonElement>('[data-wiki-nav-toggle]');
+  const list = document.querySelector<HTMLElement>('[data-wiki-nav-list]');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    list?.classList.toggle('hidden', !open);
+    toggle.querySelector('[data-wiki-nav-chevron]')?.classList.toggle('rotate-180', open);
+  });
+
+  const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (list && active && list.scrollHeight > list.clientHeight) {
+    const offset = active.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+    list.scrollTop = Math.max(0, offset - list.clientHeight / 2);
+  }
+</script>

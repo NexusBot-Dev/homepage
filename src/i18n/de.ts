@@ -232,6 +232,8 @@ export const de: Dictionary = {
   wiki: {
     pageSubtitle: 'Alles, was du über Rechte, Commands und Einrichtung der einzelnen Module wissen musst.',
     emptyState: 'Aktuell sind noch keine Wiki-Artikel veröffentlicht.',
+    navToggle: 'Inhalt',
+    navLabel: 'Wiki-Navigation',
   },
   highlights: {
     heading: 'Alles was du brauchst.',

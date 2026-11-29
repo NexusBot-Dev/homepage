@@ -105,6 +105,9 @@ export interface Dictionary {
   wiki: {
     pageSubtitle: string;
     emptyState: string;
+    /** Knopf über der Wiki-Navigation auf schmalen Bildschirmen */
+    navToggle: string;
+    navLabel: string;
   };
   highlights: {
     heading: string;
