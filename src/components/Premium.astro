@@ -12,6 +12,7 @@ interface Props {
 
 const { lang, asPageTitle = false } = Astro.props;
 const Heading = asPageTitle ? 'h1' : 'h2';
+const SubHeading = asPageTitle ? 'h2' : 'h3';
 const t = useTranslations(lang);
 const features = t.premium.tableRows;
 ---
@@ -39,7 +40,7 @@ const features = t.premium.tableRows;
 
       <!-- Free Plan -->
       <div class="glass-panel rounded-3xl p-8 flex flex-col reveal-on-scroll">
-        <h3 class="text-2xl font-heading font-bold text-white mb-2">{t.premium.free.name}</h3>
+        <SubHeading class="text-2xl font-heading font-bold text-white mb-2">{t.premium.free.name}</SubHeading>
         <p class="text-slate-400 text-sm mb-8">{t.premium.free.tagline}</p>
         <div class="mb-8">
           <span class="text-5xl font-heading font-extrabold text-white">$0</span>
@@ -60,7 +61,7 @@ const features = t.premium.tableRows;
         <div class="absolute -top-4 left-1/2 -translate-x-1/2">
           <Badge variant="primary" class="px-4 py-1.5 font-bold shadow-sm">{t.premium.premiumPlan.popularBadge}</Badge>
         </div>
-        <h3 class="text-2xl font-heading font-bold text-white mb-2 mt-2">{t.premium.premiumPlan.name}</h3>
+        <SubHeading class="text-2xl font-heading font-bold text-white mb-2 mt-2">{t.premium.premiumPlan.name}</SubHeading>
         <p class="text-slate-400 text-sm mb-8">{t.premium.premiumPlan.tagline}</p>
         <div class="mb-8">
           <span class="text-5xl font-heading font-extrabold text-white">$3.99</span>
@@ -82,9 +83,9 @@ const features = t.premium.tableRows;
     <!-- Feature-Vergleichstabelle -->
     <div class="max-w-4xl mx-auto reveal-on-scroll">
       <div class="text-center mb-10">
-        <h3 class="text-2xl md:text-3xl font-heading font-bold text-white mb-3">
+        <SubHeading class="text-2xl md:text-3xl font-heading font-bold text-white mb-3">
           {t.premium.comparisonTitle}
-        </h3>
+        </SubHeading>
         <p class="text-slate-400 text-sm">
           {t.premium.comparisonSubtitle}
         </p>

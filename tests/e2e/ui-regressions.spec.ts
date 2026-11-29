@@ -119,6 +119,22 @@ test.describe('seo regressions', () => {
     });
   }
 
+  // Überschriften ohne Sprünge: Mockup- und Footer-Titel sind keine Überschriften, jede H3 folgt einer H2
+  for (const path of ['/de/', '/en/', '/de/features/', '/de/premium/']) {
+    test(`${path} heading levels do not skip`, async ({ page }) => {
+      await page.goto(path);
+      // querySelectorAll statt Locator: der würde auch ins Shadow-DOM der Astro-Dev-Toolbar schauen
+      const levels = await page.evaluate(() =>
+        [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].map((el) => Number(el.tagName[1]))
+      );
+      expect(levels[0]).toBe(1);
+      levels.forEach((level, i) => {
+        if (i > 0) expect(level, `Überschrift ${i}: h${levels[i - 1]} → h${level}`).toBeLessThanOrEqual(levels[i - 1] + 1);
+      });
+      await expect(page.locator('footer h1, footer h2, footer h3')).toHaveCount(0);
+    });
+  }
+
   test('German pages have no English FAQ heading', async ({ page }) => {
     for (const path of ['/de/', '/de/premium/']) {
       await page.goto(path);
@@ -188,6 +204,7 @@ test.describe('seo regressions', () => {
     expect(robots?.ok()).toBe(true);
     await expect(page.locator('body')).toContainText('User-agent: *');
     await expect(page.locator('body')).toContainText('Allow: /');
+    await expect(page.locator('body')).toContainText('Content-Signal: search=yes, ai-input=yes, ai-train=no');
     await expect(page.locator('body')).toContainText('Sitemap: https://trynexus.de/sitemap.xml');
   });
 });
