@@ -112,6 +112,7 @@ export const en: Dictionary = {
       { name: 'Scheduled embeds', free: false, premium: true },
       { name: 'Welcome messages', free: 'Up to 1', premium: 'Up to 5' },
       { name: 'Boost messages', free: 'Up to 1', premium: 'Up to 5' },
+      { name: 'Auto roles (members & bots)', free: '2 per list', premium: '5 per list' },
       { name: 'Reaction roles: basic mode', free: 'All roles selectable', premium: 'All roles selectable' },
       { name: 'Reaction roles: custom server emojis', free: true, premium: true },
       { name: 'Reaction roles: dropdown menu', free: false, premium: true },
@@ -147,7 +148,7 @@ export const en: Dictionary = {
           },
           {
             title: 'Anti-Nuke Auto-Restore',
-            description: 'Detects attacks automatically and restores deleted channels, roles and permissions without any data loss.',
+            description: 'Detects attacks automatically and restores deleted channels, roles and permissions as well as the server name, icon and banner without any data loss.',
             tag: 'free',
           },
         ],
@@ -168,6 +169,11 @@ export const en: Dictionary = {
           {
             title: 'Welcome & Goodbye',
             description: 'Custom welcome and farewell messages, posted automatically when someone joins or leaves the server.',
+            tag: 'free',
+          },
+          {
+            title: 'Auto Roles',
+            description: 'New members and bots get their roles automatically when they join - after accepting your rules, if you like.',
             tag: 'free',
           },
           {

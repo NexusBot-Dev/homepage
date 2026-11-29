@@ -112,6 +112,7 @@ export const de: Dictionary = {
       { name: 'Zeitgesteuerte Embeds (Schedules)', free: false, premium: true },
       { name: 'Welcome-Nachrichten', free: 'Bis zu 1', premium: 'Bis zu 5' },
       { name: 'Boost-Nachrichten', free: 'Bis zu 1', premium: 'Bis zu 5' },
+      { name: 'Auto-Rollen (Mitglieder & Bots)', free: '2 je Liste', premium: '5 je Liste' },
       { name: 'Reaction Roles: Basis-Modus', free: 'Alle Rollen wählbar', premium: 'Alle Rollen wählbar' },
       { name: 'Reaction Roles: eigene Server-Emojis', free: true, premium: true },
       { name: 'Reaction Roles: Dropdown-Menü', free: false, premium: true },
@@ -147,7 +148,7 @@ export const de: Dictionary = {
           },
           {
             title: 'Anti-Nuke Auto-Restore',
-            description: 'Erkennt Angriffe automatisch und stellt gelöschte Kanäle, Rollen und Berechtigungen ohne Datenverlust wieder her.',
+            description: 'Erkennt Angriffe automatisch und stellt gelöschte Kanäle, Rollen und Berechtigungen sowie Servername, Icon und Banner ohne Datenverlust wieder her.',
             tag: 'free',
           },
         ],
@@ -168,6 +169,11 @@ export const de: Dictionary = {
           {
             title: 'Welcome & Goodbye',
             description: 'Individuelle Begrüßungs- und Abschiedsnachrichten, die automatisch beim Server-Beitritt bzw. -Austritt gepostet werden.',
+            tag: 'free',
+          },
+          {
+            title: 'Auto-Rollen',
+            description: 'Neue Mitglieder und Bots bekommen beim Beitritt automatisch ihre Rollen - auf Wunsch erst, wenn sie die Regeln akzeptiert haben.',
             tag: 'free',
           },
           {
