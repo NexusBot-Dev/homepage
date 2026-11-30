@@ -3,6 +3,7 @@ import Button from './Button.astro';
 import Badge from './Badge.astro';
 import { DISCORD_INVITE_URL, PREMIUM_STORE_URL } from '../config';
 import { useTranslations } from '../i18n';
+import { isEarlyBirdActive } from '../lib/earlyBird';
 
 interface Props {
   lang: string;
@@ -14,6 +15,7 @@ const { lang, asPageTitle = false } = Astro.props;
 const Heading = asPageTitle ? 'h1' : 'h2';
 const SubHeading = asPageTitle ? 'h2' : 'h3';
 const t = useTranslations(lang);
+const showEarlyBird = isEarlyBirdActive();
 const features = t.premium.tableRows;
 ---
 
@@ -29,11 +31,15 @@ const features = t.premium.tableRows;
       </p>
     </div>
 
-    <div class="flex justify-center mt-6 md:mt-8 mb-16 reveal-on-scroll">
-      <Badge variant="primary" class="px-4 py-1.5 text-sm border border-primary-800 backdrop-blur-md bg-primary-900/50 shadow-lg shadow-primary-500/5">
-        <span class="mr-2">✨</span> {t.premium.earlyBirdBadge}
-      </Badge>
-    </div>
+    {showEarlyBird ? (
+      <div class="flex justify-center mt-6 md:mt-8 mb-16 reveal-on-scroll" data-early-bird>
+        <Badge variant="primary" class="px-4 py-1.5 text-sm border border-primary-800 backdrop-blur-md bg-primary-900/50 shadow-lg shadow-primary-500/5">
+          <span class="mr-2">✨</span> {t.premium.earlyBirdBadge}
+        </Badge>
+      </div>
+    ) : (
+      <div class="mb-16"></div>
+    )}
 
     <!-- Pricing Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-24">
