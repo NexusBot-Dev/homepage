@@ -59,7 +59,6 @@ export interface Dictionary {
     subtitlePrefix: string;
     subtitleBotWord: string;
     subtitleSuffix: string;
-    earlyBirdBadge: string;
     free: {
       name: string;
       tagline: string;

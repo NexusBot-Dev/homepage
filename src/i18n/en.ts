@@ -63,7 +63,6 @@ export const en: Dictionary = {
     subtitlePrefix: 'No hidden features. No subscription tricks. Just a',
     subtitleBotWord: 'bot',
     subtitleSuffix: ' that works.',
-    earlyBirdBadge: 'Early Bird: 3 months of Premium free - until Nov 30, 2026!',
     free: {
       name: 'Free',
       tagline: 'Everything you need to get started.',
