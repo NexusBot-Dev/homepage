@@ -28,6 +28,17 @@ function preferredLang(header: string | null): Lang {
   return (ranked[0]?.lang as Lang | undefined) ?? FALLBACK_LANG;
 }
 
+/**
+ * Abruf einer Datei (robots.txt, sitemap.xml, favicon.svg, flags/de.svg …): der letzte Teil hat eine Endung, und die
+ * Adresse endet nicht auf „/“. Seiten enden bei uns immer auf „/“ (trailingSlash: 'always'). Ein Punkt weiter vorne
+ * (/evil.com/, /foo.bar/wiki/) macht aus einer Seite keine Datei — die braucht weiter ein gültiges Sprachkürzel.
+ */
+function isFileRequest(pathname: string): boolean {
+  if (pathname.endsWith('/')) return false;
+  const last = pathname.slice(pathname.lastIndexOf('/') + 1);
+  return last.includes('.');
+}
+
 /** Weiterleitung, die von der Browsersprache abhängt — Caches müssen das wissen (Vary). */
 function languageRedirect(location: string, status: 301 | 302): Response {
   return new Response(null, { status, headers: { Location: location, Vary: 'Accept-Language' } });
@@ -42,7 +53,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return languageRedirect(`/${lang}/${search}`, 302);
   }
 
-  if (pathname.includes('.') || pathname.startsWith('/_astro/') || pathname.startsWith('/_image')) {
+  if (isFileRequest(pathname) || pathname.startsWith('/_astro/') || pathname.startsWith('/_image')) {
     return next();
   }
 

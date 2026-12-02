@@ -74,3 +74,18 @@ test('unknown paths without language stay 404', async ({ request }) => {
     expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
   }
 });
+
+test('a dot in the path does not skip the language check', async ({ request }) => {
+  // Nur Dateien (Endung im letzten Teil, kein „/“ am Ende) laufen ohne Sprachkürzel durch — keine Seiten wie /evil.com/
+  for (const path of ['/evil.com/', '/foo.bar/wiki/', '/%2F%2Fevil.com/wiki/configuration/leveling/', '/de.x/']) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(404);
+    expect(response.headers()['location'], path).toBeUndefined();
+  }
+});
+
+test('files and generated files are still served', async ({ request }) => {
+  for (const path of ['/robots.txt', '/sitemap.xml', '/search-index.json', '/favicon.svg', '/og-image.png', '/flags/de.svg']) {
+    expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(200);
+  }
+});
