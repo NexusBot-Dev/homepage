@@ -2,7 +2,8 @@
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import { directus, readItems } from '../../../../lib/directus';
 import { useTranslations } from '../../../../i18n';
-import { localizeArticle, wikiPageTitle } from '../../../../lib/wiki';
+import { isSupportedLang } from '../../../../i18n/config';
+import { categoryIdOf, findWikiArticle, localizeArticle, wikiPageTitle } from '../../../../lib/wiki';
 
 const { lang: rawLang, category: rawCategory, slug: rawSlug } = Astro.params;
 let category = rawCategory;
@@ -22,17 +23,7 @@ let currentCategory: any = null;
 // Übersetzung wählen ('en' -> 'en-US' usw.) inklusive SEO-Titel: src/lib/wiki.ts
 const getTranslation = localizeArticle;
 
-const extractCatId = (catVal: any): string | null => {
-  if (!catVal) return null;
-  if (Array.isArray(catVal) && catVal.length > 0) {
-    const first = catVal[0];
-    return String(typeof first === 'object' && first !== null ? (first.id || first.doc_categories_id) : first);
-  }
-  if (typeof catVal === 'object' && catVal !== null) {
-    return String(catVal.id || catVal.doc_categories_id);
-  }
-  return String(catVal);
-};
+let redirectCategory: string | null = null;
 
 try {
   // 1. Hole Kategorien und Artikel mit Translation-Objekten
@@ -52,24 +43,16 @@ try {
   const localizedCategories = rawCategories.map((c: any) => getTranslation(c, lang));
   const localizedArticles = rawArticles.map((a: any) => getTranslation(a, lang));
 
-  currentCategory = localizedCategories.find((cat: any) => String(cat.slug).trim() === category);
-
-  if (currentCategory) {
-    currentArticle = localizedArticles.find((art: any) => {
-      const artCatId = extractCatId(art.category);
-      return String(art.slug).trim() === slug && artCatId === String(currentCategory.id);
-    });
-  }
-
-  // Fallback: Artikel rein über den Slug finden
-  if (!currentArticle) {
-    currentArticle = localizedArticles.find((art: any) => String(art.slug).trim() === slug);
-  }
+  // Artikel in der angefragten Kategorie; steht er in einer anderen, nennt redirectCategory die richtige (src/lib/wiki.ts)
+  const found = findWikiArticle(localizedCategories, localizedArticles, category ?? '', slug ?? '');
+  currentArticle = found?.article ?? null;
+  currentCategory = found?.category ?? null;
+  redirectCategory = found?.redirectCategory ?? null;
 
   // Sidebar-Tree aufbauen
   categories = localizedCategories.map((cat: any) => ({
     ...cat,
-    articles: localizedArticles.filter((art: any) => extractCatId(art.category) === String(cat.id))
+    articles: localizedArticles.filter((art: any) => categoryIdOf(art.category) === String(cat.id))
   }));
 
 } catch (error) {
@@ -78,6 +61,14 @@ try {
 
 if (!currentArticle) {
   return Astro.rewrite('/404');
+}
+
+// Veraltete oder vertippte Kategorie in der Adresse: dauerhaft auf die richtige weiterleiten (eine Adresse pro Artikel).
+// Ziel nur aus geprüften Werten (Sprache aus der Liste, Kategorie und Slug aus Directus) — nie eine Weiterleitung
+// auf eine fremde Seite.
+if (redirectCategory && isSupportedLang(lang)) {
+  const articleSlug = encodeURIComponent(String(currentArticle.slug).trim());
+  return Astro.redirect(`/${lang}/wiki/${encodeURIComponent(redirectCategory)}/${articleSlug}/`, 301);
 }
 ---
 

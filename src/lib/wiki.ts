@@ -34,3 +34,39 @@ export function wikiPageTitle(article: { title?: string; seo_title?: string }): 
   const title = String(article.seo_title || '').trim() || String(article.title || '').trim();
   return `${title} | Nexus Wiki`;
 }
+
+/** Kategorie-ID eines Artikels: Directus liefert sie je nach Feldtyp als Zahl, Objekt oder Liste. */
+export function categoryIdOf(catVal: any): string | null {
+  if (!catVal) return null;
+  if (Array.isArray(catVal) && catVal.length > 0) {
+    const first = catVal[0];
+    return String(typeof first === 'object' && first !== null ? (first.id || first.doc_categories_id) : first);
+  }
+  if (typeof catVal === 'object' && catVal !== null) {
+    return String(catVal.id || catVal.doc_categories_id);
+  }
+  return String(catVal);
+}
+
+/**
+ * Artikel zur Adresse /wiki/{categorySlug}/{articleSlug}/.
+ * Steht der Artikel in einer anderen Kategorie (Adresse veraltet oder vertippt), wird er trotzdem gefunden –
+ * redirectCategory nennt dann die richtige Kategorie, damit die Seite per 301 dorthin weiterleitet und es pro
+ * Artikel nur eine Adresse gibt.
+ */
+export function findWikiArticle(categories: any[], articles: any[], categorySlug: string, articleSlug: string) {
+  const slugOf = (item: any) => String(item?.slug ?? '').trim();
+  const requested = categories.find((cat) => slugOf(cat) === categorySlug) ?? null;
+
+  const inRequested = requested
+    ? articles.find((art) => slugOf(art) === articleSlug && categoryIdOf(art.category) === String(requested.id))
+    : undefined;
+  if (inRequested) return { article: inRequested, category: requested, redirectCategory: null };
+
+  const article = articles.find((art) => slugOf(art) === articleSlug);
+  if (!article) return null;
+  const actual = categories.find((cat) => String(cat.id) === categoryIdOf(article.category));
+  // Artikel ohne (gültige) Kategorie hat keine richtige Adresse: wie bisher unter der angefragten anzeigen
+  if (!actual || !slugOf(actual)) return { article, category: requested, redirectCategory: null };
+  return { article, category: actual, redirectCategory: slugOf(actual) };
+}
