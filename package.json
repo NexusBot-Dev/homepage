@@ -1,25 +1,26 @@
 {
   "name": "app",
-  "description": "A high-performance Astro 6 SaaS theme by Farros FR. 100/100 Lighthouse optimized with dark mode, MDX blog, changelog, and search.",
+  "description": "The focused Discord bot for streamers and gaming communities. Instant alerts, real-time raid defense - no bloat, no filler.",
   "type": "module",
   "version": "0.0.1",
   "license": "MIT",
-  "homepage": "https://zenix.farros.co/",
+  "homepage": "https://trynexus.de",
   "repository": {
     "type": "git",
-    "url": "https://github.com/farrosfr/zenix.git"
+    "url": "https://github.com/NexusBot-Dev/homepage"
   },
   "bugs": {
-    "url": "https://github.com/farrosfr/zenix/issues"
+    "url": "https://github.com/NexusBot-Dev/homepage/issues"
   },
   "keywords": [
+    "discord-bot",
+    "discord",
+    "twitch",
+    "streamer-tools",
+    "community-management",
     "astro",
-    "astro-theme",
     "tailwindcss",
-    "saas",
-    "landing-page",
-    "blog",
-    "mdx"
+    "directus"
   ],
   "engines": {
     "node": ">=22.12.0"
