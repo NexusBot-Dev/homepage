@@ -31,7 +31,7 @@ interface Props {
 const {
   title,
   description: propDescription,
-  image = '/og-image.png',
+  image: propImage,
   type = 'website',
   publishedDate,
   modifiedDate,
@@ -51,6 +51,8 @@ const t = useTranslations(currentLang);
 const description = propDescription ?? t.meta.siteDescription;
 
 const canonicalURL = propCanonical || new URL(canonicalPath, siteURL).href;
+// Vorschaubild für Discord, Social Media usw.: Screenshot des Heros in der jeweiligen Sprache
+const image = propImage ?? (currentLang === 'en' ? '/og-image-en.png' : '/og-image.png');
 const imageURL = new URL(image, siteURL).href;
 const fullTitle = appendSiteTitle ? `${title} | ${SITE_TITLE}` : title;
 const robotsContent = 'index, follow';

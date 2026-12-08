@@ -1,0 +1,176 @@
+import { expect, test, type Page } from '@playwright/test';
+import { de } from '../../src/i18n/de';
+import { en } from '../../src/i18n/en';
+
+// Hero: Text für Streamer und das Mockup mit drei Kanälen (Live-Alerts, Security, Leveling).
+// Uhr per page.clock, damit automatischer Wechsel und Kategorie-Wechsel ohne echtes Warten prüfbar sind.
+// Die Uhr wird nach dem Laden angehalten: sonst läuft sie während der Playwright-Wartezeiten weiter.
+// Wartezeiten bewusst kein Vielfaches von 3 × 6 s – sonst stünde nach einer Runde wieder dieselbe Szene da.
+
+const mockup = (page: Page) => page.locator('[data-hero-mockup]');
+const tab = (page: Page, key: string) => page.locator(`[data-hero-tab="${key}"]`);
+const scene = (page: Page, key: string) => page.locator(`[data-hero-scene="${key}"]`);
+
+async function expectScene(page: Page, key: string) {
+  for (const other of ['live', 'modlog', 'levelups']) {
+    if (other === key) {
+      await expect(scene(page, other)).toBeVisible();
+      await expect(tab(page, other)).toHaveAttribute('aria-selected', 'true');
+    } else {
+      await expect(scene(page, other)).toBeHidden();
+      await expect(tab(page, other)).toHaveAttribute('aria-selected', 'false');
+    }
+  }
+}
+
+async function openWithClock(page: Page, path = '/de/') {
+  const start = Date.now();
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(start + 60_000);   // vor dem Laden anhalten: Timer laufen nur noch per runFor
+  await page.goto(path);
+  await mockup(page).scrollIntoViewIfNeeded();
+}
+
+test.describe('Hero-Text', () => {
+  for (const [path, t] of [['/de/', de], ['/en/', en]] as const) {
+    test(`Streamer-Fokus und ehrliche Aussagen auf ${path}`, async ({ page }) => {
+      await page.goto(path);
+      const hero = page.locator('section').first();
+      await expect(hero.locator('h1')).toHaveText(`${t.hero.titleLine1} ${t.hero.titleHighlight}`);
+      await expect(hero.getByText(t.hero.subtitle)).toBeVisible();
+      for (const word of ['Twitch', 'Kick', 'YouTube']) expect(t.hero.subtitle).toContain(word);
+      const text = await hero.innerText();
+      expect(text).not.toMatch(/Paywall/i);
+      expect(text).not.toContain('100%');
+    });
+  }
+});
+
+test.describe('Hero-Mockup', () => {
+  test('startet mit dem Live-Alert, Klick zeigt die anderen Kanäle', async ({ page }) => {
+    await page.goto('/de/');
+    await expectScene(page, 'live');
+    await expect(scene(page, 'live')).toContainText(de.hero.mockup.liveTitle);
+
+    await tab(page, 'modlog').click();
+    await expectScene(page, 'modlog');
+    await expect(scene(page, 'modlog')).toContainText(de.hero.mockup.automodTitle);
+    await expect(scene(page, 'modlog')).toContainText(de.hero.mockup.escalationStep);
+
+    await tab(page, 'levelups').click();
+    await expectScene(page, 'levelups');
+    const card = scene(page, 'levelups').getByRole('img', { name: de.hero.mockup.rankAlt });
+    await expect(card).toBeVisible();
+    await expect.poll(() => card.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1200);
+  });
+
+  test('Kanäle sind per Tastatur bedienbar', async ({ page }) => {
+    await page.goto('/de/');
+    await tab(page, 'live').focus();
+    await page.keyboard.press('ArrowDown');
+    await expectScene(page, 'modlog');
+    await expect(tab(page, 'modlog')).toBeFocused();
+    await expect(tab(page, 'modlog')).toHaveAttribute('tabindex', '0');   // nur der aktive Kanal ist per Tab erreichbar
+    await expect(tab(page, 'live')).toHaveAttribute('tabindex', '-1');
+    await page.keyboard.press('End');
+    await expectScene(page, 'levelups');
+    await page.keyboard.press('ArrowRight');   // springt zurück zum Anfang
+    await expectScene(page, 'live');
+  });
+
+  test('wechselt alle 6 s von selbst, nach einem Klick nicht mehr', async ({ page }) => {
+    await openWithClock(page);
+    await page.mouse.move(0, 0);   // nicht über dem Fenster
+    await page.clock.runFor(6_100);
+    await expectScene(page, 'modlog');
+    await page.clock.runFor(6_000);
+    await expectScene(page, 'levelups');
+
+    await tab(page, 'live').click();
+    await page.mouse.move(0, 0);
+    await page.clock.runFor(7_000);
+    await expectScene(page, 'live');
+    await page.clock.runFor(7_000);
+    await expectScene(page, 'live');
+  });
+
+  test('pausiert, solange die Maus über dem Fenster ist', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'kein Mauszeiger');
+    await openWithClock(page);
+    await mockup(page).hover({ position: { x: 600, y: 300 } });
+    await page.clock.runFor(7_000);
+    await expectScene(page, 'live');
+    await page.mouse.move(0, 0);
+    await page.clock.runFor(6_100);
+    await expectScene(page, 'modlog');
+  });
+
+  test('Kategorie im Live-Alert aktualisiert sich', async ({ page }) => {
+    await openWithClock(page);
+    const category = scene(page, 'live').locator('[data-hero-category]');
+    const edited = scene(page, 'live').locator('[data-hero-edited]');
+    await expect(category).toHaveText(de.hero.mockup.categoryBefore);
+    await expect(edited).toBeHidden();
+    await page.clock.runFor(3_100);
+    await expect(category).toHaveText(de.hero.mockup.categoryAfter);
+    await expect(edited).toBeVisible();
+  });
+
+  test('reduzierte Bewegung: kein automatischer Wechsel, Kategorie gleich im Endstand', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openWithClock(page);
+    await page.mouse.move(0, 0);
+    await expect(scene(page, 'live').locator('[data-hero-category]')).toHaveText(de.hero.mockup.categoryAfter);
+    await expect(scene(page, 'live').locator('[data-hero-edited]')).toBeVisible();
+    await page.clock.runFor(7_000);
+    await expectScene(page, 'live');
+    await tab(page, 'levelups').click();
+    await expectScene(page, 'levelups');
+  });
+
+  test('Szenenwechsel ändert die Höhe nicht, kein waagrechtes Scrollen', async ({ page }) => {
+    await page.goto('/de/');
+    const heights: number[] = [];
+    for (const key of ['live', 'modlog', 'levelups']) {
+      await tab(page, key).click();
+      await expectScene(page, key);
+      heights.push(Math.round((await mockup(page).boundingBox())!.height));
+    }
+    expect(new Set(heights).size).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test('englische Seite zeigt die englischen Bot-Texte', async ({ page }) => {
+    await page.goto('/en/');
+    await expect(scene(page, 'live')).toContainText(en.hero.mockup.liveTitle);
+    await tab(page, 'modlog').click();
+    await expect(scene(page, 'modlog')).toContainText(en.hero.mockup.automodTitle);
+  });
+});
+
+test.describe('Hero ohne JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('Live-Szene ist sichtbar, die anderen nicht', async ({ page }) => {
+    await page.goto('/de/');
+    await expect(scene(page, 'live')).toBeVisible();
+    await expect(scene(page, 'live').locator('[data-hero-category]')).toHaveText(de.hero.mockup.categoryAfter);
+    await expect(scene(page, 'modlog')).toBeHidden();
+    await expect(scene(page, 'levelups')).toBeHidden();
+  });
+});
+
+test.describe('Vorschaubild (OG) je Sprache', () => {
+  for (const [path, file] of [['/de/', '/og-image.png'], ['/en/', '/og-image-en.png']] as const) {
+    test(`${path} verweist auf ${file}, das Bild existiert`, async ({ page, request }) => {
+      await page.goto(path);
+      for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+        const url = await page.locator(selector).getAttribute('content');
+        expect(new URL(url!).pathname).toBe(file);
+      }
+      const res = await request.get(file);
+      expect(res.status()).toBe(200);
+      expect(res.headers()['content-type']).toContain('image/png');
+    });
+  }
+});

@@ -56,7 +56,7 @@ test.describe('seo regressions', () => {
       await page.goto(`/${lang}/`);
 
       const url = `https://trynexus.de/${lang}/`;
-      const image = 'https://trynexus.de/og-image.png';
+      const image = lang === 'en' ? 'https://trynexus.de/og-image-en.png' : 'https://trynexus.de/og-image.png';   // Vorschaubild je Sprache
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url);
       await expect(page.locator('link[rel="sitemap"]')).toHaveAttribute('href', '/sitemap.xml');

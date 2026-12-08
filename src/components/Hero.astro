@@ -10,6 +10,12 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const m = t.hero.mockup;
+// Reihenfolge wie im Untertitel: Live-Alerts, Security, Leveling. Die erste Szene ist auch ohne JavaScript sichtbar.
+const scenes = [
+  { key: 'live', label: m.channelLive },
+  { key: 'modlog', label: m.channelModLog },
+  { key: 'levelups', label: m.channelLevelUps },
+];
 ---
 
 <section class="relative pt-32 pb-32 lg:pt-48 lg:pb-40 overflow-hidden">
@@ -20,8 +26,8 @@ const m = t.hero.mockup;
   </div>
 
   <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center reveal-on-scroll">
-    <h1 class="text-6xl sm:text-7xl lg:text-8xl font-heading font-extrabold tracking-tight text-white mb-8 max-w-5xl mx-auto leading-[1.1]">
-      {t.hero.titleLine1} <span class="text-primary-500">{t.hero.titleHighlight}</span>
+    <h1 class="text-5xl sm:text-6xl lg:text-7xl xl:text-[5.25rem] font-heading font-extrabold tracking-tight text-white mb-8 max-w-5xl mx-auto leading-[1.1]">
+      {t.hero.titleLine1} <span class="text-primary-500 sm:block">{t.hero.titleHighlight}</span>
     </h1>
 
     <p class="text-xl sm:text-2xl text-slate-400 mb-12 max-w-4xl mx-auto font-sans leading-relaxed">
@@ -42,141 +48,269 @@ const m = t.hero.mockup;
       </Button>
     </div>
 
-<!-- Complex Mockup Image Area -->
-    <div class="relative mx-auto max-w-6xl reveal-on-scroll w-full" style="transition-delay: 200ms;">
-      <!-- Das Hauptfenster -->
-      <div class="w-full h-auto py-12 md:py-0 md:aspect-[16/9] rounded-3xl shadow-2xl border border-slate-800/60 flex relative overflow-hidden group select-none" style="background-color: #313338;">
+<!-- Mockup: Discord-Server eines Streamers mit drei Kanälen (Live-Alerts, Security, Leveling).
+         Inhalte wie die echten Nachrichten des Bots (systems/live_embed.py, systems/automod_log.py, cogs/levels.py, /rank).
+         Ohne JavaScript bleibt die Live-Szene stehen. -->
+    <div class="relative mx-auto max-w-6xl reveal-on-scroll w-full text-left" style="transition-delay: 200ms;" data-hero-mockup>
+      <div class="w-full rounded-3xl shadow-2xl border border-slate-800/60 flex flex-col md:flex-row relative overflow-hidden select-none md:h-[640px]" style="background-color: #313338;">
 
         <!-- Mac window dots -->
-        <div class="absolute top-4 left-4 flex gap-2 z-30">
+        <div class="absolute top-4 left-4 flex gap-2 z-30" aria-hidden="true">
           <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
           <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
           <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
         </div>
-        
-        <!-- Glow Effekt -->
-        <div class="absolute right-12 md:right-24 lg:right-48 top-1/4 w-[300px] md:w-[450px] h-[220px] bg-primary-500/10 rounded-full blur-[100px] z-0 transform group-hover:scale-125 group-hover:bg-primary-500/15 transition-all duration-700"></div>
 
-        <div class="w-60 border-r border-[#1e1f22]/50 pt-16 px-3 pb-4 hidden md:flex flex-col gap-4 z-15 flex-shrink-0 text-left" style="background-color: #2b2d31;">
-          <div class="flex gap-2 items-center pb-3 border-b border-[#1e1f22]/40">
-            <div class="w-7 h-7 rounded-full bg-[#313338] flex items-center justify-center font-bold text-slate-200 text-xs shadow-inner">N</div>
-            <span class="text-white font-semibold text-sm font-sans tracking-wide">Nexus</span>
+        <!-- Glow -->
+        <div class="absolute right-12 md:right-24 top-1/4 w-[300px] md:w-[450px] h-[220px] bg-primary-500/10 rounded-full blur-[100px] z-0 pointer-events-none" aria-hidden="true"></div>
+
+        <!-- Kanäle: Sidebar ab md, darunter eine Chip-Leiste -->
+        <div class="md:w-60 md:flex-shrink-0 md:border-r border-b md:border-b-0 border-[#1e1f22]/50 pt-12 md:pt-16 px-3 pb-3 md:pb-4 flex flex-col gap-3 md:gap-4 z-10" style="background-color: #2b2d31;">
+          <div class="hidden md:flex gap-2 items-center pb-3 border-b border-[#1e1f22]/40">
+            <div class="w-7 h-7 rounded-full bg-amber-400 flex items-center justify-center font-bold text-slate-900 text-xs" aria-hidden="true">M</div>
+            <span class="text-white font-semibold text-sm tracking-wide">{m.serverName}</span>
           </div>
-          
-          <div class="space-y-0.5 mt-1">
-            <div class="h-8 w-full hover:bg-[#35373c] rounded flex items-center px-2 text-sm text-[#949ba4] font-medium transition-colors cursor-default">
-              <span class="text-slate-500 mr-2 text-sm font-sans">#</span> {m.channelGeneral}
-            </div>
-            <div class="h-8 w-full rounded flex items-center px-2 text-sm text-white font-semibold border-l-2 border-primary-500 cursor-default" style="background-color: #35373c;">
-              <span class="text-primary-400 mr-2 text-sm font-sans">#</span> {m.channelFactions}
-            </div>
-            <div class="h-8 w-full hover:bg-[#35373c] rounded flex items-center px-2 text-sm text-[#949ba4] font-medium transition-colors cursor-default">
-              <span class="text-slate-500 mr-2 text-sm font-sans">#</span> {m.channelRules}
-            </div>
-          </div>
-        </div>
-
-        <!-- CHAT-BEREICH -->
-        <div class="flex-1 flex items-center justify-center lg:justify-end p-4 sm:p-6 md:pr-12 lg:pr-20 pt-16 md:pt-0 z-20">
-          
-          <!-- Das Discord Embed Fenster-->
-            <!-- relative z-10 <div class="rounded-2xl border border-slate-800/60 p-5 md:p-6 text-left w-full max-w-xl transform transition-all group-hover:scale-[1.012] group-hover:border-primary-500/20 duration-500 font-sans shadow-[0_20px_40px_-15px_rgba(0,0,0,0.7)]"> -->
-            <div class="p-5 md:p-6 rounded-2xl bg-[#1e1f22] border border-slate-800/60 text-left w-full max-w-xl transform transition-all group-hover:scale-[1.012] group-hover:border-primary-500/20 duration-500 font-sans shadow-2xl">
-            <!-- Identity Header -->
-
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center font-bold text-slate-950 text-base shadow-lg shadow-primary-500/20">N</div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-bold text-white text-base">Nexus</span>
-                  <span class="bg-[#5865f2] text-white text-[10px] px-1.5 py-0.5 rounded font-medium tracking-wider uppercase">Bot</span>
-                </div>
-                <span class="text-xs text-slate-400">{m.timestamp}</span>
-              </div>
-            </div>
-            
-            <!-- Embed Nachricht -->
-            <div class="flex rounded-r border-l-4 border-primary-500 my-3 p-3 md:p-4" style="background-color: #2b2d31;">
-              <div class="flex-1">
-                <p class="font-heading tracking-[-0.02em] text-white font-bold text-base md:text-lg mb-1">{m.embedTitle}</p>
-                <p class="text-[#dbdee1] text-xs md:text-sm leading-relaxed mb-4">
-                  {m.embedDescription}
-                </p>
-                
-                <!-- Module Specs -->
-                <div class="grid grid-cols-2 gap-2 md:gap-4 mt-2 border-t border-[#1e1f22]/60 pt-3 text-[11px] md:text-xs">
-                  <div>
-                    <span class="block text-[#949ba4] font-bold uppercase tracking-wider text-[9px] md:text-[10px]">{m.moduleLabel}</span>
-                    <span class="text-primary-400 font-medium whitespace-nowrap">Reaction Roles</span>
-                  </div>
-                  <div>
-                    <span class="block text-[#949ba4] font-bold uppercase tracking-wider text-[9px] md:text-[10px]">Status</span>
-                    <span class="text-emerald-400 font-medium">{m.statusValue}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <!-- Discord Dropdown Menü -->
-            <div class="mt-4 space-y-1 relative w-full">
-              
-              <!-- Geschlossenes Feld -->
-              <div class="w-full bg-[#111214] border border-[#111214] rounded py-2 px-3 flex items-center justify-between text-[#dbdee1] text-xs md:text-sm cursor-default">
-                <div class="flex items-center gap-2">
-                  <span class="text-[#949ba4] text-sm md:text-base">🛡️</span>
-                  <span class="font-medium text-[#f2f3f5]">{m.selectPlaceholder}</span>
-                </div>
-                <svg class="w-4 h-4 text-[#949ba4] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-
-              <!-- Geöffnete Optionen -->
-              <div class="w-full bg-[#111214] border border-[#1c1d1f] rounded shadow-2xl p-1 space-y-0.5">
-                
-                <!-- Allianz -->
-                <div class="flex items-center justify-between p-2 rounded hover:bg-[#2b2d31] text-xs md:text-sm cursor-default transition-colors duration-150 group/item" style="background-color: rgba(43, 45, 49, 0.4);">
-                  <div class="flex items-center gap-2">
-                    <span class="text-sm md:text-base">🔴</span>
-                    <span class="text-[#dbdee1] font-medium group-hover/item:text-white">{m.factionAlliance}</span>
-                    <span class="text-[10px] md:text-[11px] text-[#72767d] font-mono bg-[#1e1f22] px-1 rounded">(0)</span>
-                  </div>
-                  <svg class="w-3.5 h-3.5 md:w-4 md:h-4 text-primary-500 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-
-                <!-- Horde -->
-                <div class="flex items-center justify-between p-2 rounded hover:bg-[#2b2d31] text-xs md:text-sm cursor-default transition-colors duration-150 group/item" style="background-color: rgba(43, 45, 49, 0.4);">
-                  <div class="flex items-center gap-2">
-                    <span class="text-sm md:text-base">🔵</span>
-                    <span class="text-[#dbdee1] font-medium group-hover/item:text-white">{m.factionHorde}</span>
-                    <span class="text-[10px] md:text-[11px] text-[#72767d] font-mono bg-[#1e1f22] px-1 rounded">(0)</span>
-                  </div>
-                  <svg class="w-3.5 h-3.5 md:w-4 md:h-4 text-primary-500 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-
-                <!-- Neutral -->
-                <div class="flex items-center justify-between p-2 rounded hover:bg-[#2b2d31] text-xs md:text-sm cursor-default transition-colors duration-150 group/item" style="background-color: rgba(43, 45, 49, 0.4);">
-                  <div class="flex items-center gap-2">
-                    <span class="text-sm md:text-base">⚪</span>
-                    <span class="text-[#dbdee1] font-medium group-hover/item:text-white">{m.factionNeutral}</span>
-                    <span class="text-[10px] md:text-[11px] text-[#72767d] font-mono bg-[#1e1f22] px-1 rounded">(1)</span>
-                  </div>
-                  <svg class="w-3.5 h-3.5 md:w-4 md:h-4 text-primary-500 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-
-              </div>
-            </div>
-
+          <p class="hidden md:block px-2 text-[11px] font-bold uppercase tracking-wider text-[#949ba4]" aria-hidden="true">{m.channelsLabel}</p>
+          <div role="tablist" aria-label={m.channelsLabel} class="flex md:flex-col gap-1.5 md:gap-0.5 overflow-x-auto md:overflow-visible" data-hero-tabs>
+            {scenes.map((scene, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`hero-tab-${scene.key}`}
+                aria-controls={`hero-scene-${scene.key}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+                data-hero-tab={scene.key}
+                class="hero-tab flex-shrink-0 h-8 rounded flex items-center px-2 text-sm font-medium whitespace-nowrap transition-colors border border-transparent md:border-0 md:border-l-2 md:border-transparent text-[#949ba4] hover:bg-[#35373c] hover:text-[#dbdee1] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              >
+                <span class="mr-1.5 text-sm" aria-hidden="true">#</span>{scene.label}
+              </button>
+            ))}
           </div>
         </div>
 
+        <!-- Chat: alle Szenen in derselben Zelle, damit die Höhe beim Wechsel nicht springt -->
+        <div class="flex-1 min-w-0 grid z-10 p-4 sm:p-6 md:pt-16 md:pr-10 lg:pr-16 md:pl-8">
+
+          <!-- ═══ Live-Alert ═══ -->
+          <section role="tabpanel" id="hero-scene-live" aria-label={m.sceneLive} data-hero-scene="live" class="hero-scene [grid-area:1/1] self-end">
+            <div class="flex gap-3">
+              <div class="w-10 h-10 rounded-full bg-primary-500 flex-shrink-0 flex items-center justify-center font-bold text-slate-950" aria-hidden="true">N</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-semibold text-white">Nexus</span>
+                  <span class="bg-[#5865f2] text-white text-[10px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider">Bot</span>
+                  <span class="text-xs text-[#949ba4]">{m.timeLive}</span>
+                </div>
+                <p class="text-[#dbdee1] text-sm mt-0.5"><span class="rounded px-0.5 bg-[#5865f2]/30 text-[#c9cdfb] font-medium">{m.pingRole}</span> {m.liveCustomMessage} <span class="text-[10px] text-[#949ba4]" data-hero-edited>{m.edited}</span></p>
+                <div class="mt-2 max-w-lg rounded border-l-4 p-3 md:p-4" style="background-color: #2b2d31; border-color: #9b59b6;">
+                  <div class="flex gap-3">
+                    <div class="min-w-0 flex-1">
+                      <p class="text-white font-bold text-sm md:text-base">{m.liveTitle}</p>
+                      <p class="text-[#dbdee1] text-xs md:text-sm mt-1">{m.liveStreamTitle}</p>
+                      <p class="mt-2 text-xs font-bold text-[#dbdee1]">{m.categoryLabel}</p>
+                      <p class="text-xs md:text-sm text-[#dbdee1]">
+                        <span data-hero-category data-before={m.categoryBefore} data-after={m.categoryAfter}>{m.categoryAfter}</span>
+                      </p>
+                    </div>
+                    <div class="w-12 h-12 md:w-16 md:h-16 rounded-full bg-amber-400 flex-shrink-0 flex items-center justify-center font-bold text-slate-900 text-lg" aria-hidden="true">M</div>
+                  </div>
+                  <img src="/hero-stream-preview.webp" alt={m.previewAlt} width="960" height="540" loading="lazy" decoding="async" class="mt-3 w-full h-auto rounded" />
+                  <p class="mt-2 text-[11px] text-[#949ba4]">{m.footer}</p>
+                </div>
+                <div class="mt-2">
+                  <span class="inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs md:text-sm font-medium text-white bg-[#4e5058]">
+                    {m.watchButton}
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h5" /></svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ═══ AutoMod ═══ -->
+          <section role="tabpanel" id="hero-scene-modlog" aria-label={m.sceneModLog} data-hero-scene="modlog" class="hero-scene [grid-area:1/1] self-end is-off">
+            <div class="flex gap-3">
+              <div class="w-10 h-10 rounded-full bg-primary-500 flex-shrink-0 flex items-center justify-center font-bold text-slate-950" aria-hidden="true">N</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-semibold text-white">Nexus</span>
+                  <span class="bg-[#5865f2] text-white text-[10px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider">Bot</span>
+                  <span class="text-xs text-[#949ba4]">{m.timeModLog}</span>
+                </div>
+                <div class="mt-2 max-w-xl rounded border-l-4 border-primary-500 p-3 md:p-4" style="background-color: #2b2d31;">
+                  <p class="text-white font-bold text-sm md:text-base">{m.automodTitle}</p>
+                  <dl class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 text-xs md:text-sm">
+                    <div><dt class="font-bold text-[#dbdee1]">{m.fieldUser}</dt><dd class="text-[#c9cdfb]">@spam_bot_42</dd></div>
+                    <div><dt class="font-bold text-[#dbdee1]">{m.fieldChannel}</dt><dd class="text-[#c9cdfb]">#💬-chat</dd></div>
+                    <div><dt class="font-bold text-[#dbdee1]">{m.fieldRule}</dt><dd class="text-[#dbdee1]">{m.ruleLinks}</dd></div>
+                    <div><dt class="font-bold text-[#dbdee1]">{m.fieldTrigger}</dt><dd class="text-[#dbdee1]">{m.triggerInvite}</dd></div>
+                    <div><dt class="font-bold text-[#dbdee1]">{m.fieldAction}</dt><dd class="text-[#dbdee1]">{m.actionBlocked}</dd></div>
+                    <div class="col-span-2 sm:col-span-3"><dt class="font-bold text-[#dbdee1]">{m.fieldEscalation}</dt><dd class="text-[#dbdee1]">{m.escalationStep}<br />{m.escalationCause}</dd></div>
+                    <div class="col-span-2 sm:col-span-3">
+                      <dt class="font-bold text-[#dbdee1]">{m.fieldMessage}</dt>
+                      <dd class="mt-1 border-l-4 border-[#4e5058] pl-3 text-[#dbdee1]">{m.spamMessage} <code class="rounded bg-[#1e1f22] px-1 py-0.5 text-[0.85em]">discord.gg/<strong>gewinn-xyz</strong></code></dd>
+                    </div>
+                  </dl>
+                  <p class="mt-3 text-[11px] text-[#949ba4]">{m.userIdFooter}</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ═══ Level-Ups ═══ -->
+          <section role="tabpanel" id="hero-scene-levelups" aria-label={m.sceneLevelUps} data-hero-scene="levelups" class="hero-scene [grid-area:1/1] self-end space-y-4 is-off">
+            <div class="flex gap-3">
+              <div class="w-10 h-10 rounded-full bg-amber-400 flex-shrink-0 flex items-center justify-center font-bold text-slate-900" aria-hidden="true">L</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2"><span class="font-semibold text-amber-300">Lea</span><span class="text-xs text-[#949ba4]">{m.timeLevelUps}</span></div>
+                <p class="text-[#dbdee1] text-sm mt-0.5">{m.memberMessage}</p>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-10 h-10 rounded-full bg-primary-500 flex-shrink-0 flex items-center justify-center font-bold text-slate-950" aria-hidden="true">N</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-semibold text-white">Nexus</span>
+                  <span class="bg-[#5865f2] text-white text-[10px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider">Bot</span>
+                  <span class="text-xs text-[#949ba4]">{m.timeLevelUps}</span>
+                </div>
+                <div class="mt-2 max-w-md rounded border-l-4 border-primary-500 p-3 flex gap-3" style="background-color: #2b2d31;">
+                  <div class="min-w-0 flex-1">
+                    <p class="text-white font-bold text-sm md:text-base">{m.levelUpTitle}</p>
+                    <p class="text-[#dbdee1] text-xs md:text-sm mt-1"><span class="rounded px-0.5 bg-[#5865f2]/30 text-[#c9cdfb] font-medium">@Lea</span>{m.levelUpBefore}<strong class="text-white">{m.levelUpLevel}</strong>{m.levelUpAfter}</p>
+                    <p class="mt-2 text-[11px] text-[#949ba4]">{m.footer}</p>
+                  </div>
+                  <div class="w-12 h-12 rounded-full bg-amber-400 flex-shrink-0 flex items-center justify-center font-bold text-slate-900" aria-hidden="true">L</div>
+                </div>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-10 h-10 rounded-full bg-primary-500 flex-shrink-0 flex items-center justify-center font-bold text-slate-950" aria-hidden="true">N</div>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs text-[#949ba4]"><span class="text-amber-300">Lea</span> {m.rankUsed}</p>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-semibold text-white">Nexus</span>
+                  <span class="bg-[#5865f2] text-white text-[10px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider">Bot</span>
+                  <span class="text-xs text-[#949ba4]">{m.timeLevelUps}</span>
+                </div>
+                <img src="/hero-rank-card.webp" alt={m.rankAlt} width="1200" height="400" loading="lazy" decoding="async" class="mt-2 w-full max-w-md h-auto rounded-lg" />
+              </div>
+            </div>
+          </section>
+
+        </div>
       </div>
     </div>
   </div>
 </section>
+<style>
+  .hero-tab[aria-selected='true'] {
+    background-color: #35373c;
+    color: #fff;
+    font-weight: 600;
+  }
+  @media (min-width: 768px) {
+    .hero-tab[aria-selected='true'] { border-left-color: var(--color-primary-500); }
+  }
+  @media (max-width: 767px) {
+    .hero-tab { border-color: #3f4147; }
+    .hero-tab[aria-selected='true'] { border-color: var(--color-primary-500); }
+  }
+  /* Alle Szenen liegen in derselben Grid-Zelle; ausgeblendete bleiben im Layout, damit die Höhe nicht springt.
+     visibility nimmt sie zugleich aus der Tab-Reihenfolge und für Screenreader heraus. */
+  .hero-scene { transition: opacity 250ms ease, visibility 250ms; }
+  .hero-scene.is-off { opacity: 0; visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-scene { transition: none; }
+  }
+</style>
+
+<script>
+  // Hero-Mockup: Kanäle schalten die Szenen um. Ohne Klick wechselt es alle 6 s von selbst – nur solange das
+  // Fenster im Bild ist, nicht beim Darüberfahren und gar nicht bei reduzierter Bewegung. Nach dem ersten Klick
+  // bleibt die gewählte Szene stehen. In der Live-Szene springt die Kategorie einmal um (Live-Aktualisierung).
+  const AUTO_MS = 6000;
+  const CATEGORY_MS = 3000;
+
+  function setupHeroMockup() {
+    const root = document.querySelector<HTMLElement>('[data-hero-mockup]');
+    if (!root || root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-hero-tab]'));
+    const scenes = Array.from(root.querySelectorAll<HTMLElement>('[data-hero-scene]'));
+    const category = root.querySelector<HTMLElement>('[data-hero-category]');
+    const edited = root.querySelector<HTMLElement>('[data-hero-edited]');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let current = 0;
+    let userChose = false;
+    let inView = false;
+    let hovered = false;
+    let autoTimer: number | undefined;
+    let categoryTimer: number | undefined;
+
+    function playCategory() {
+      if (!category || !edited) return;
+      window.clearTimeout(categoryTimer);
+      if (reduced) {
+        category.textContent = category.dataset.after ?? '';
+        edited.hidden = false;
+        return;
+      }
+      category.textContent = category.dataset.before ?? '';
+      edited.hidden = true;
+      categoryTimer = window.setTimeout(() => {
+        category.textContent = category.dataset.after ?? '';
+        edited.hidden = false;
+      }, CATEGORY_MS);
+    }
+
+    function show(index: number) {
+      current = (index + tabs.length) % tabs.length;
+      tabs.forEach((tab, i) => {
+        const active = i === current;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+      });
+      scenes.forEach((scene, i) => scene.classList.toggle('is-off', i !== current));
+      if (scenes[current]?.dataset.heroScene === 'live') playCategory();
+    }
+
+    function schedule() {
+      window.clearTimeout(autoTimer);
+      if (reduced || userChose || !inView || hovered) return;
+      autoTimer = window.setTimeout(() => { show(current + 1); schedule(); }, AUTO_MS);
+    }
+
+    function choose(index: number, focus = false) {
+      userChose = true;
+      window.clearTimeout(autoTimer);
+      show(index);
+      if (focus) tabs[current].focus();
+    }
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => choose(i));
+      tab.addEventListener('keydown', (event) => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+        if (step !== undefined) { event.preventDefault(); choose(current + step, true); }
+        else if (event.key === 'Home') { event.preventDefault(); choose(0, true); }
+        else if (event.key === 'End') { event.preventDefault(); choose(tabs.length - 1, true); }
+      });
+    });
+
+    root.addEventListener('mouseenter', () => { hovered = true; schedule(); });
+    root.addEventListener('mouseleave', () => { hovered = false; schedule(); });
+
+    new IntersectionObserver((entries) => {
+      const wasInView = inView;
+      inView = entries.some((entry) => entry.isIntersecting);
+      if (inView && !wasInView && scenes[current]?.dataset.heroScene === 'live') playCategory();
+      schedule();
+    }, { threshold: 0.4 }).observe(root);
+  }
+
+  setupHeroMockup();
+</script>
