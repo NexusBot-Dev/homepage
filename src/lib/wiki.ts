@@ -50,20 +50,25 @@ export function categoryIdOf(catVal: any): string | null {
 
 /**
  * Artikel zur Adresse /wiki/{categorySlug}/{articleSlug}/.
- * Steht der Artikel in einer anderen Kategorie (Adresse veraltet oder vertippt), wird er trotzdem gefunden –
- * redirectCategory nennt dann die richtige Kategorie, damit die Seite per 301 dorthin weiterleitet und es pro
- * Artikel nur eine Adresse gibt.
+ * Groß-/Kleinschreibung in der Adresse spielt keine Rolle (/configuration/Automod/ findet „automod“).
+ * Weicht die Adresse von der richtigen ab (andere Kategorie, veraltet, vertippt oder anders geschrieben), wird der
+ * Artikel trotzdem gefunden – redirectCategory nennt dann die richtige Kategorie, damit die Seite per 301 auf die
+ * richtige Adresse weiterleitet und es pro Artikel nur eine Adresse gibt.
  */
 export function findWikiArticle(categories: any[], articles: any[], categorySlug: string, articleSlug: string) {
   const slugOf = (item: any) => String(item?.slug ?? '').trim();
-  const requested = categories.find((cat) => slugOf(cat) === categorySlug) ?? null;
+  const key = (value: string) => value.toLowerCase();
+  const requested = categories.find((cat) => key(slugOf(cat)) === key(categorySlug)) ?? null;
 
   const inRequested = requested
-    ? articles.find((art) => slugOf(art) === articleSlug && categoryIdOf(art.category) === String(requested.id))
+    ? articles.find((art) => key(slugOf(art)) === key(articleSlug) && categoryIdOf(art.category) === String(requested.id))
     : undefined;
-  if (inRequested) return { article: inRequested, category: requested, redirectCategory: null };
+  if (inRequested) {
+    const exact = slugOf(requested) === categorySlug && slugOf(inRequested) === articleSlug;
+    return { article: inRequested, category: requested, redirectCategory: exact ? null : slugOf(requested) };
+  }
 
-  const article = articles.find((art) => slugOf(art) === articleSlug);
+  const article = articles.find((art) => key(slugOf(art)) === key(articleSlug));
   if (!article) return null;
   const actual = categories.find((cat) => String(cat.id) === categoryIdOf(article.category));
   // Artikel ohne (gültige) Kategorie hat keine richtige Adresse: wie bisher unter der angefragten anzeigen

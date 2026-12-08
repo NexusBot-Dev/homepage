@@ -56,6 +56,26 @@ test('slugs with surrounding whitespace in Directus still match', () => {
   expect(findWikiArticle(categories, articles, 'guides', 'mit-leerzeichen')!.redirectCategory).toBeNull();
 });
 
+// Search Console: /en/wiki/configuration/Automod/ lief auf 404
+test('upper case in the address: found and redirected to the lower-case address', () => {
+  const articleCase = findWikiArticle(categories, articles, 'configuration', 'Stream-Alerts')!;
+  expect(articleCase.article.id).toBe(11);
+  expect(articleCase.redirectCategory).toBe('configuration');
+
+  const categoryCase = findWikiArticle(categories, articles, 'Configuration', 'stream-alerts')!;
+  expect(categoryCase.article.id).toBe(11);
+  expect(categoryCase.redirectCategory).toBe('configuration');
+
+  const both = findWikiArticle(categories, articles, 'GUIDES', 'Kick-Live-Notifications-Discord')!;
+  expect(both.article.id).toBe(12);
+  expect(both.redirectCategory).toBe('guides');
+});
+
+test('upper case in the address and the wrong category: redirect to the right one', () => {
+  expect(findWikiArticle(categories, articles, 'Dokumentation', 'KICK-live-notifications-discord')!.redirectCategory)
+    .toBe('guides');
+});
+
 test('category ids in every shape Directus returns', () => {
   expect(categoryIdOf(2)).toBe('2');
   expect(categoryIdOf({ id: 2 })).toBe('2');
