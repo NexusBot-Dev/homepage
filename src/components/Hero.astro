@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import Button from './Button.astro';
+import logoImg from '../assets/logo.png';
 import { useTranslations } from '../i18n';
 import { DISCORD_INVITE_URL } from '../config';
 
@@ -97,7 +99,7 @@ const scenes = [
           <!-- ═══ Live-Alert ═══ -->
           <section role="tabpanel" id="hero-scene-live" aria-label={m.sceneLive} data-hero-scene="live" class="hero-scene [grid-area:1/1] self-end">
             <div class="flex gap-3">
-              <div class="w-10 h-10 rounded-full bg-primary-500 flex-shrink-0 flex items-center justify-center font-bold text-slate-950" aria-hidden="true">N</div>
+              <Image src={logoImg} alt="" width={80} height={80} loading="lazy" class="w-10 h-10 rounded-full flex-shrink-0 object-cover" data-hero-bot-avatar />
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-semibold text-white">Nexus</span>
@@ -133,7 +135,7 @@ const scenes = [
           <!-- ═══ AutoMod ═══ -->
           <section role="tabpanel" id="hero-scene-modlog" aria-label={m.sceneModLog} data-hero-scene="modlog" class="hero-scene [grid-area:1/1] self-end is-off">
             <div class="flex gap-3">
-              <div class="w-10 h-10 rounded-full bg-primary-500 flex-shrink-0 flex items-center justify-center font-bold text-slate-950" aria-hidden="true">N</div>
+              <Image src={logoImg} alt="" width={80} height={80} loading="lazy" class="w-10 h-10 rounded-full flex-shrink-0 object-cover" data-hero-bot-avatar />
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-semibold text-white">Nexus</span>
@@ -163,14 +165,7 @@ const scenes = [
           <!-- ═══ Level-Ups ═══ -->
           <section role="tabpanel" id="hero-scene-levelups" aria-label={m.sceneLevelUps} data-hero-scene="levelups" class="hero-scene [grid-area:1/1] self-end space-y-4 is-off">
             <div class="flex gap-3">
-              <div class="w-10 h-10 rounded-full bg-amber-400 flex-shrink-0 flex items-center justify-center font-bold text-slate-900" aria-hidden="true">L</div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2"><span class="font-semibold text-amber-300">Lea</span><span class="text-xs text-[#949ba4]">{m.timeLevelUps}</span></div>
-                <p class="text-[#dbdee1] text-sm mt-0.5">{m.memberMessage}</p>
-              </div>
-            </div>
-            <div class="flex gap-3">
-              <div class="w-10 h-10 rounded-full bg-primary-500 flex-shrink-0 flex items-center justify-center font-bold text-slate-950" aria-hidden="true">N</div>
+              <Image src={logoImg} alt="" width={80} height={80} loading="lazy" class="w-10 h-10 rounded-full flex-shrink-0 object-cover" data-hero-bot-avatar />
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-semibold text-white">Nexus</span>
@@ -188,7 +183,14 @@ const scenes = [
               </div>
             </div>
             <div class="flex gap-3">
-              <div class="w-10 h-10 rounded-full bg-primary-500 flex-shrink-0 flex items-center justify-center font-bold text-slate-950" aria-hidden="true">N</div>
+              <div class="w-10 h-10 rounded-full bg-amber-400 flex-shrink-0 flex items-center justify-center font-bold text-slate-900" aria-hidden="true">L</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2"><span class="font-semibold text-amber-300">Lea</span><span class="text-xs text-[#949ba4]">{m.timeLevelUps}</span></div>
+                <p class="text-[#dbdee1] text-sm mt-0.5">{m.memberMessage}</p>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <Image src={logoImg} alt="" width={80} height={80} loading="lazy" class="w-10 h-10 rounded-full flex-shrink-0 object-cover" data-hero-bot-avatar />
               <div class="min-w-0 flex-1">
                 <p class="text-xs text-[#949ba4]"><span class="text-amber-300">Lea</span> {m.rankUsed}</p>
                 <div class="flex items-center gap-2 flex-wrap">

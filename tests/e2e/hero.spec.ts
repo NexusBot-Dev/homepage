@@ -62,6 +62,24 @@ test.describe('Hero-Mockup', () => {
     const card = scene(page, 'levelups').getByRole('img', { name: de.hero.mockup.rankAlt });
     await expect(card).toBeVisible();
     await expect.poll(() => card.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1200);
+
+    // Reihenfolge: erst das Level-Up von Nexus, dann Leas Reaktion, dann /rank
+    const messages = scene(page, 'levelups').locator(':scope > div');
+    await expect(messages.nth(0)).toContainText(de.hero.mockup.levelUpTitle);
+    await expect(messages.nth(1)).toContainText(de.hero.mockup.memberMessage);
+    await expect(messages.nth(2)).toContainText(de.hero.mockup.rankUsed);
+  });
+
+  test('Nexus erscheint mit dem echten Logo als Avatar', async ({ page }) => {
+    await page.goto('/de/');
+    for (const key of ['live', 'modlog', 'levelups']) {
+      await tab(page, key).click();
+      const avatars = scene(page, key).locator('[data-hero-bot-avatar]');
+      await expect(avatars.first()).toBeVisible();
+      for (const avatar of await avatars.all()) {
+        await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(80);
+      }
+    }
   });
 
   test('Kanäle sind per Tastatur bedienbar', async ({ page }) => {
