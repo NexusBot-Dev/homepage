@@ -147,7 +147,9 @@ export const de: Dictionary = {
       { name: 'Reaction Roles: eigene Server-Emojis', free: true, premium: true },
       { name: 'Reaction Roles: Dropdown-Menü', free: false, premium: true },
       { name: 'Reaction Roles: Exklusiv-Gruppen (Entweder-Oder)', free: false, premium: true },
-      { name: 'Ticket-System: Kategorien / Panels', free: 'Bis zu 2', premium: 'Bis zu 10' },
+      { name: 'Ticket-Kategorien', free: 'Bis zu 2', premium: 'Bis zu 10' },
+      { name: 'Ticket-Panels', free: 'Bis zu 1', premium: 'Bis zu 5' },
+      { name: 'Ticket-Formulare', free: 'Bis zu 1', premium: 'Bis zu 10' },
       { name: 'Ticket-Workflow (72h-Close, DM-Transkript & Auto-Delete)', free: 'Vollständig', premium: 'Vollständig' },
     ],
     finalCtaText: 'Bereit, deinen Server abzusichern und aufzuwerten?',
@@ -248,7 +250,12 @@ export const de: Dictionary = {
         features: [
           {
             title: 'Ticket-System',
-            description: 'Kategorien mit eigenen Panels, automatischer 72h-Timeout-Schließung und DM-Transkript nach Abschluss.',
+            description: 'Mehrere Ticket-Panels mit Buttons oder Dropdown, jedes mit eigenen Kategorien. Dazu automatisches Schließen nach 72 h und ein DM-Transkript nach Abschluss.',
+            tag: 'free',
+          },
+          {
+            title: 'Ticket-Formulare',
+            description: 'Eigene Fragen beim Öffnen eines Tickets: Textfelder, Auswahllisten, Checkboxen, Nutzer-, Rollen- oder Kanal-Auswahl und Datei-Uploads. Die Antworten landen direkt im Ticket.',
             tag: 'free',
           },
           {

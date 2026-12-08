@@ -147,7 +147,9 @@ export const en: Dictionary = {
       { name: 'Reaction roles: custom server emojis', free: true, premium: true },
       { name: 'Reaction roles: dropdown menu', free: false, premium: true },
       { name: 'Reaction roles: exclusive groups (either/or)', free: false, premium: true },
-      { name: 'Ticket system: categories / panels', free: 'Up to 2', premium: 'Up to 10' },
+      { name: 'Ticket categories', free: 'Up to 2', premium: 'Up to 10' },
+      { name: 'Ticket panels', free: 'Up to 1', premium: 'Up to 5' },
+      { name: 'Ticket forms', free: 'Up to 1', premium: 'Up to 10' },
       { name: 'Ticket workflow (72h close, DM transcript & auto-delete)', free: 'Full', premium: 'Full' },
     ],
     finalCtaText: 'Ready to secure and upgrade your server?',
@@ -248,7 +250,12 @@ export const en: Dictionary = {
         features: [
           {
             title: 'Ticket System',
-            description: 'Categories with their own panels, automatic 72h timeout closing, and a DM transcript once resolved.',
+            description: 'Multiple ticket panels with buttons or a dropdown, each with its own categories. Plus automatic closing after 72h and a DM transcript once resolved.',
+            tag: 'free',
+          },
+          {
+            title: 'Ticket Forms',
+            description: 'Your own questions when a ticket is opened: text fields, select menus, checkboxes, user, role or channel pickers and file uploads. The answers go straight into the ticket.',
             tag: 'free',
           },
           {

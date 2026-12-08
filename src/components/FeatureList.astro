@@ -40,6 +40,8 @@ const iconsByGroup: string[][] = [
   [
     // Support & Verwaltung
     `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8z"/><line x1="13" y1="6" x2="13" y2="18" stroke-dasharray="2 2"/></svg>`,
+    // Ticket-Formulare
+    `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3"/><path d="M9 11l1.5 1.5L13 10"/><line x1="15" y1="11.5" x2="16" y2="11.5"/><line x1="9" y1="16" x2="16" y2="16"/></svg>`,
     `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>`,
     `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
   ],
@@ -49,7 +51,7 @@ const wikiHrefsByGroup: (string | undefined)[][] = [
   [`/${lang}/wiki/dokumentation/moderation/`, `/${lang}/wiki/dokumentation/automod/`, undefined],
   [`/${lang}/wiki/dokumentation/leveling/`, `/${lang}/wiki/dokumentation/reaction-roles/`, `/${lang}/wiki/dokumentation/welcome/`, `/${lang}/wiki/guides/auto-roles/`, `/${lang}/wiki/dokumentation/boost/`, `/${lang}/wiki/dokumentation/giveaways/`],
   [`/${lang}/wiki/dokumentation/embeds/`, `/${lang}/wiki/dokumentation/embeds/`, `/${lang}/wiki/dokumentation/stream-alerts/`, `/${lang}/wiki/guides/twitch-schedule-discord-events/`],
-  [`/${lang}/wiki/dokumentation/tickets/`, undefined, `/${lang}/wiki/dokumentation/general/`],
+  [`/${lang}/wiki/dokumentation/tickets/`, `/${lang}/wiki/dokumentation/tickets/`, undefined, `/${lang}/wiki/dokumentation/general/`],
 ];
 
 const tagStyles: Record<string, string> = {
