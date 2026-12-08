@@ -9,6 +9,7 @@ import CommandPalette from '../components/CommandPalette.astro';
 import { SITE_TITLE, SITE_URL } from '../config';
 import { SUPPORTED_LANGS, DEFAULT_LANG } from '../i18n/config';
 import { useTranslations } from '../i18n';
+import { ORGANIZATION_ID, organizationJsonLd } from '../lib/seo';
 
 interface Props {
   title: string;
@@ -26,6 +27,8 @@ interface Props {
     [key: string]: string | undefined;
   };
   appendSiteTitle?: boolean;
+  /** Eigene strukturierte Daten statt des Standard-Blocks (WebSite/BlogPosting), z. B. für Wiki-Artikel */
+  jsonLd?: Record<string, unknown>[];
 }
 
 const {
@@ -39,6 +42,7 @@ const {
   lang: propLang,
   canonical: propCanonical,
   hreflangUrls,
+  jsonLd: customJsonLd,
   appendSiteTitle = true,
 } = Astro.props;
 
@@ -126,8 +130,15 @@ const softwareApplicationData = isHomepage
         priceCurrency: 'USD',
         category: 'Free',
       },
+      publisher: { '@id': ORGANIZATION_ID },
     }
   : null;
+
+// Reihenfolge: Seite (bzw. eigene Blöcke), auf der Startseite dazu Bot und Organisation
+const jsonLdBlocks = [
+  ...(customJsonLd ?? [structuredData]),
+  ...(softwareApplicationData ? [softwareApplicationData, organizationJsonLd()] : []),
+];
 
 const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 ---
@@ -179,10 +190,7 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageURL} />
 
-    <script type="application/ld+json" set:html={jsonLd(structuredData)} />
-    {softwareApplicationData && (
-      <script type="application/ld+json" set:html={jsonLd(softwareApplicationData)} />
-    )}
+    {jsonLdBlocks.map((block) => <script type="application/ld+json" set:html={jsonLd(block)} />)}
     
     <title>{fullTitle}</title>
 

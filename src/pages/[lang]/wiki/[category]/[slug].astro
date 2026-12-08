@@ -4,6 +4,8 @@ import { directus, readItems } from '../../../../lib/directus';
 import { useTranslations } from '../../../../i18n';
 import { isSupportedLang } from '../../../../i18n/config';
 import { categoryIdOf, findWikiArticle, localizeArticle, wikiPageTitle } from '../../../../lib/wiki';
+import { lastModified, parseDate, wikiArticleJsonLd } from '../../../../lib/seo';
+import { SITE_URL } from '../../../../config';
 
 const { lang: rawLang, category: rawCategory, slug: rawSlug } = Astro.params;
 let category = rawCategory;
@@ -70,13 +72,28 @@ if (redirectCategory && isSupportedLang(lang)) {
   const articleSlug = encodeURIComponent(String(currentArticle.slug).trim());
   return Astro.redirect(`/${lang}/wiki/${encodeURIComponent(redirectCategory)}/${articleSlug}/`, 301);
 }
+
+const description = currentArticle.description || meta.wikiArticle.replace('{title}', currentArticle.title);
+const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+// Artikel + Breadcrumb für Google (src/lib/seo.ts); Daten aus den Directus-Systemfeldern, falls vorhanden
+const articleJsonLd = wikiArticleJsonLd({
+  lang,
+  title: currentArticle.title,
+  description,
+  url: new URL(canonicalPath, SITE_URL).href,
+  category: currentCategory,
+  published: parseDate(currentArticle.date_created),
+  modified: lastModified(currentArticle),
+  wikiLabel: t.nav.wiki,
+});
 ---
 
 <BaseLayout
   title={wikiPageTitle(currentArticle)}
   appendSiteTitle={false}
-  description={currentArticle.description || meta.wikiArticle.replace('{title}', currentArticle.title)}
+  description={description}
   lang={lang}
+  jsonLd={articleJsonLd}
 >
   <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <div class="flex flex-col lg:flex-row gap-12">

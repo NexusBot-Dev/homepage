@@ -112,10 +112,29 @@ test.describe('seo regressions', () => {
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);   // Premium-Abschnitt dort bleibt H2
     });
 
+    test(`/${lang}/ wiki and changelog have search-friendly titles`, async ({ page }) => {
+      for (const [path, title, description] of [
+        ['wiki/', dict.meta.wikiTitle, dict.meta.wiki],
+        ['changelog/', dict.meta.changelogTitle, dict.meta.changelog],
+      ]) {
+        await page.goto(`/${lang}/${path}`);
+        await expect(page).toHaveTitle(`${title} | Nexus Bot`);
+        await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
+      }
+    });
+
     test(`/${lang}/ homepage stays within search result lengths`, () => {
       expect(dict.meta.homeTitle.length).toBeLessThanOrEqual(60);
       expect(dict.meta.homeDescription.length).toBeLessThanOrEqual(160);
       expect(dict.meta.premium.length).toBeLessThanOrEqual(160);
+      // Google kürzt Titel ab ~60 Zeichen; „ | Nexus Bot“ kommt dazu
+      for (const title of [dict.meta.featuresTitle, dict.meta.premiumTitle, dict.meta.wikiTitle, dict.meta.changelogTitle]) {
+        expect(`${title} | Nexus Bot`.length, title).toBeLessThanOrEqual(62);
+      }
+      for (const description of [dict.meta.wiki, dict.meta.changelog]) {
+        expect(description.length, description).toBeGreaterThanOrEqual(100);
+        expect(description.length, description).toBeLessThanOrEqual(160);
+      }
     });
   }
 
@@ -159,7 +178,7 @@ test.describe('seo regressions', () => {
       return blocks.map((block) => JSON.parse(block)['@type']);
     };
     for (const lang of ['de', 'en']) {
-      expect(await types(`/${lang}/`), `/${lang}/`).toEqual(['WebSite', 'SoftwareApplication']);
+      expect(await types(`/${lang}/`), `/${lang}/`).toEqual(['WebSite', 'SoftwareApplication', 'Organization']);
       expect(await types(`/${lang}/features/`), `/${lang}/features/`).toEqual(['WebSite']);
     }
   });
@@ -170,6 +189,19 @@ test.describe('seo regressions', () => {
       const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((b) => JSON.parse(b));
       expect(blocks.find((b) => b['@type'] === 'SoftwareApplication').description).toBe(dict.meta.homeDescription);
     }
+  });
+
+  test('homepage names Nexus as organization with logo and Discord server', async ({ page, request }) => {
+    await page.goto('/de/');
+    const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((b) => JSON.parse(b));
+    const organization = blocks.find((b) => b['@type'] === 'Organization');
+    expect(organization).toMatchObject({ '@id': 'https://trynexus.de/#organization', name: 'Nexus', logo: 'https://trynexus.de/logo.png' });
+    expect(organization.sameAs).toContain('https://discord.gg/YFCrvBb6t3');
+    expect(blocks.find((b) => b['@type'] === 'SoftwareApplication').publisher).toEqual({ '@id': organization['@id'] });
+
+    const logo = await request.get('/logo.png');   // Google verlangt ein abrufbares Rasterbild ab 112 px
+    expect(logo.status()).toBe(200);
+    expect(logo.headers()['content-type']).toContain('image/png');
   });
 
   // Unbekannte Seiten: Sprache aus dem Pfad, ohne Sprachkürzel Deutsch

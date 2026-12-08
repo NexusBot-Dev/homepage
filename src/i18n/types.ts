@@ -191,7 +191,11 @@ export interface Dictionary {
     features: string;
     premiumTitle: string;
     premium: string;
+    /** <title> der Changelog-Seite (ohne „| Nexus Bot“) */
+    changelogTitle: string;
     changelog: string;
+    /** <title> der Wiki-Übersicht (ohne „| Nexus Bot“) */
+    wikiTitle: string;
     wiki: string;
     /** {title} = Titel des Artikels; nur wenn der Artikel keine eigene Beschreibung hat */
     wikiArticle: string;

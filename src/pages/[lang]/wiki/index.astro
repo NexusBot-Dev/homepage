@@ -70,7 +70,7 @@ try {
 }
 ---
 
-<BaseLayout title={t.nav.wiki} description={t.meta.wiki}>
+<BaseLayout title={t.meta.wikiTitle} description={t.meta.wiki}>
   <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 max-w-4xl">
     <div class="text-center max-w-2xl mx-auto mb-16">
       <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4">
@@ -88,7 +88,7 @@ try {
     ) : (
       <div class="space-y-10">
         {categories.map((cat: any) => (
-          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 sm:p-8 backdrop-blur-sm">
+          <div id={cat.slug ? String(cat.slug).trim() : undefined} class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 sm:p-8 backdrop-blur-sm scroll-mt-24">
             <h2 class="text-xl font-bold text-white mb-1">{cat.title}</h2>
             {cat.description && (
               <p class="text-sm text-slate-400 mb-5">{cat.description}</p>

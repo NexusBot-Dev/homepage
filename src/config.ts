@@ -19,5 +19,6 @@ export const BRAND_LOGO_TEXT = 'N';
 
 // Social Links
 export const SOCIAL_LINKS = {
-  discord: 'https://discord.gg/YFCrvBb6t3'
+  discord: 'https://discord.gg/YFCrvBb6t3',
+  topgg: 'https://top.gg/bot/1510643364104765460'
 };

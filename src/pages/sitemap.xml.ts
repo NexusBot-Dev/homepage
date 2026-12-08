@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { SITE_URL } from '../config';
 import { directus, readItems } from '../lib/directus';
 import { SUPPORTED_LANGS } from '../i18n/config';
+import { lastModified } from '../lib/seo';
 
 type SitemapEntry = {
   path: string;
@@ -54,8 +55,9 @@ export const GET: APIRoute = async () => {
       })),
       directus.request(readItems('doc_articles', {
         filter: { status: { _eq: 'published' } },
-        // Nur noch id, slug und category abfragen:
-        fields: ['id', 'slug', 'category']
+        // Alle Felder: so kommen die Systemfelder date_updated/date_created mit, falls die Sammlung sie hat
+        // (einzeln angefragt würde ein fehlendes Feld die ganze Abfrage scheitern lassen)
+        fields: ['*']
       }))
     ]);
 
@@ -73,9 +75,11 @@ export const GET: APIRoute = async () => {
 
       if (!artSlug || !catSlug) continue;
 
+      const lastmod = lastModified(art);
       for (const lang of SUPPORTED_LANGS) {
         wikiEntries.push({
-          path: `/${lang}/wiki/${catSlug}/${artSlug}/`
+          path: `/${lang}/wiki/${catSlug}/${artSlug}/`,
+          lastmod,
         });
       }
     }
