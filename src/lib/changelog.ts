@@ -1,49 +1,7 @@
-import { directus, readItems } from './directus';
-
-// Gleiche Mapping-Logik wie im Wiki/Terms: title & content pro Sprache aus
-// der translations-Relation, alles andere (version, badge, release_date)
-// ist sprachneutral und bleibt unverändert.
-const getTranslation = (item: any, targetLang: string) => {
-  const translations = Array.isArray(item.translations) ? item.translations : [];
-
-  const matched = translations.find((tr: any) => {
-    const rawCode = typeof tr.languages_code === 'object' && tr.languages_code !== null
-      ? (tr.languages_code.code || tr.languages_code.id)
-      : tr.languages_code;
-
-    const code = String(rawCode || '').toLowerCase();
-    const target = targetLang.toLowerCase();
-
-    return code === target || code.startsWith(`${target}-`) || target.startsWith(`${code}-`);
-  });
-
-  return {
-    ...item,
-    title: (matched && matched.title) ? matched.title : item.title || '',
-    content: (matched && matched.content) ? matched.content : item.content || '',
-  };
-};
+// Darstellung des Changelogs. Die Releases selbst kommen aus src/lib/content.ts (getReleases).
 
 // Anzahl Releases auf der Changelog-Hauptseite, ältere stehen nur im Archiv
 export const CHANGELOG_PAGE_SIZE = 10;
-
-// limit: -1 lädt alle Releases (Directus-Konvention)
-export const fetchReleases = async (lang: string, limit: number): Promise<any[]> => {
-  try {
-    const rawReleases = await directus.request(
-      readItems('changelog', {
-        filter: { status: { _eq: 'published' } },
-        sort: ['-release_date'],
-        limit,
-        fields: ['*', 'translations.*', 'translations.languages_code.*']
-      })
-    );
-    return rawReleases.map((item: any) => getTranslation(item, lang));
-  } catch (error) {
-    console.warn("Directus Changelog konnte nicht geladen werden:", error);
-    return [];
-  }
-};
 
 const locale = (lang: string) => (lang === 'en' ? 'en-US' : 'de-DE');
 

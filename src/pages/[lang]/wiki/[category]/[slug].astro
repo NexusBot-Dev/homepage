@@ -1,62 +1,38 @@
 ---
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
-import { directus, readItems } from '../../../../lib/directus';
+import { getWiki } from '../../../../lib/content';
 import { useTranslations } from '../../../../i18n';
 import { isSupportedLang } from '../../../../i18n/config';
-import { categoryIdOf, findWikiArticle, localizeArticle, wikiPageTitle } from '../../../../lib/wiki';
+import { findWikiArticle, wikiPageTitle } from '../../../../lib/wiki';
 import { lastModified, parseDate, wikiArticleJsonLd } from '../../../../lib/seo';
 import { SITE_URL } from '../../../../config';
 
 const { lang: rawLang, category: rawCategory, slug: rawSlug } = Astro.params;
-let category = rawCategory;
-let slug = rawSlug;
 const lang = (rawLang || 'de').toLowerCase();
 const t = useTranslations(lang);
 const meta = t.meta;
 
 // Trailing Slashes & Whitespace bereinigen
-slug = slug?.replace(/\/$/, '').trim();
-category = category?.replace(/\/$/, '').trim();
+const slug = rawSlug?.replace(/\/$/, '').trim();
+const category = rawCategory?.replace(/\/$/, '').trim();
 
 let categories: any[] = [];
 let currentArticle: any = null;
 let currentCategory: any = null;
-
-// Übersetzung wählen ('en' -> 'en-US' usw.) inklusive SEO-Titel: src/lib/wiki.ts
-const getTranslation = localizeArticle;
-
 let redirectCategory: string | null = null;
 
 try {
-  // 1. Hole Kategorien und Artikel mit Translation-Objekten
-  const [rawCategories, rawArticles] = await Promise.all([
-    directus.request(readItems('doc_categories', {
-      sort: ['sort'],
-      fields: ['*', 'translations.*', 'translations.languages_code.*']
-    })),
-    directus.request(readItems('doc_articles', {
-      filter: { status: { _eq: 'published' } },
-      sort: ['sort'],
-      fields: ['*', 'translations.*', 'translations.languages_code.*']
-    }))
-  ]);
-
-  // 2. Übersetzungen anwenden
-  const localizedCategories = rawCategories.map((c: any) => getTranslation(c, lang));
-  const localizedArticles = rawArticles.map((a: any) => getTranslation(a, lang));
+  // Kategorien und Artikel in der Sprache der Seite, aus dem Cache (src/lib/content.ts)
+  const wiki = await getWiki(lang);
 
   // Artikel in der angefragten Kategorie; steht er in einer anderen, nennt redirectCategory die richtige (src/lib/wiki.ts)
-  const found = findWikiArticle(localizedCategories, localizedArticles, category ?? '', slug ?? '');
+  const found = findWikiArticle(wiki.categories, wiki.articles, category ?? '', slug ?? '');
   currentArticle = found?.article ?? null;
   currentCategory = found?.category ?? null;
   redirectCategory = found?.redirectCategory ?? null;
 
-  // Sidebar-Tree aufbauen
-  categories = localizedCategories.map((cat: any) => ({
-    ...cat,
-    articles: localizedArticles.filter((art: any) => categoryIdOf(art.category) === String(cat.id))
-  }));
-
+  // Sidebar-Tree
+  categories = wiki.tree;
 } catch (error) {
   console.error("Directus Wiki i18n Error:", error);
 }

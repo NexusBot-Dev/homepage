@@ -38,7 +38,7 @@ export function parseDate(value: unknown): Date | undefined {
 }
 
 /** Letzte Änderung eines Directus-Eintrags: date_updated, sonst date_created (Systemfelder, falls vorhanden). */
-export function lastModified(item: { date_updated?: unknown; date_created?: unknown } | null | undefined): Date | undefined {
+export function lastModified(item: { date_updated?: unknown; date_created?: unknown; [field: string]: unknown } | null | undefined): Date | undefined {
   return parseDate(item?.date_updated) ?? parseDate(item?.date_created);
 }
 

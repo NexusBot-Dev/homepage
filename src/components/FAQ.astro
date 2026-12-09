@@ -1,5 +1,5 @@
 ---
-import { directus, readItems } from '../lib/directus';
+import { getFaqs } from '../lib/content';
 import { useTranslations } from '../i18n';
 
 interface Props {
@@ -11,36 +11,10 @@ const t = useTranslations(lang);
 
 let faqs: { question: string; answer: string }[] = t.faq.fallback;
 
-const getTranslation = (item: any, targetLang: string) => {
-  const translations = Array.isArray(item.translations) ? item.translations : [];
-
-  const matched = translations.find((tr: any) => {
-    const rawCode = typeof tr.languages_code === 'object' && tr.languages_code !== null
-      ? (tr.languages_code.code || tr.languages_code.id)
-      : tr.languages_code;
-
-    const code = String(rawCode || '').toLowerCase();
-    const target = targetLang.toLowerCase();
-
-    return code === target || code.startsWith(`${target}-`) || target.startsWith(`${code}-`);
-  });
-
-  return {
-    question: (matched && matched.question) ? matched.question : item.question || '',
-    answer: (matched && matched.answer) ? matched.answer : item.answer || '',
-  };
-};
-
 try {
-  const remoteFaqs = await directus.request(
-    readItems('faqs', {
-      sort: ['sort'],
-      fields: ['question', 'answer', 'translations.*', 'translations.languages_code.*']
-    })
-  );
-
-  if (remoteFaqs && remoteFaqs.length > 0) {
-    faqs = remoteFaqs.map((item: any) => getTranslation(item, lang));
+  const remoteFaqs = await getFaqs(lang);
+  if (remoteFaqs.length > 0) {
+    faqs = remoteFaqs;
   }
 } catch (error) {
   console.warn('Directus FAQ fetch failed, using fallback:', error);

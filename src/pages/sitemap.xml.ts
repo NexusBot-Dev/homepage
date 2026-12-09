@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 import { SITE_URL } from '../config';
-import { directus, readItems } from '../lib/directus';
-import { SUPPORTED_LANGS } from '../i18n/config';
+import { getWiki } from '../lib/content';
+import { categoryIdOf } from '../lib/wiki';
+import { DEFAULT_LANG, SUPPORTED_LANGS } from '../i18n/config';
 import { lastModified } from '../lib/seo';
 
 type SitemapEntry = {
@@ -33,44 +34,23 @@ const escapeXml = (value: string) =>
 
 const formatDate = (date: Date) => date.toISOString().split('T')[0];
 
-const extractCatId = (catVal: any): string | null => {
-  if (!catVal) return null;
-  if (Array.isArray(catVal) && catVal.length > 0) {
-    const first = catVal[0];
-    return String(typeof first === 'object' && first !== null ? (first.id || first.doc_categories_id) : first);
-  }
-  if (typeof catVal === 'object' && catVal !== null) {
-    return String(catVal.id || catVal.doc_categories_id);
-  }
-  return String(catVal);
-};
-
 export const GET: APIRoute = async () => {
   let wikiEntries: SitemapEntry[] = [];
 
   try {
-    const [rawCategories, rawArticles] = await Promise.all([
-      directus.request(readItems('doc_categories', {
-        fields: ['id', 'slug']
-      })),
-      directus.request(readItems('doc_articles', {
-        filter: { status: { _eq: 'published' } },
-        // Alle Felder: so kommen die Systemfelder date_updated/date_created mit, falls die Sammlung sie hat
-        // (einzeln angefragt würde ein fehlendes Feld die ganze Abfrage scheitern lassen)
-        fields: ['*']
-      }))
-    ]);
+    // Slugs sind sprachneutral: eine Abfrage reicht, die Adressen gibt es in jeder Sprache
+    const { categories, articles } = await getWiki(DEFAULT_LANG);
 
     const categoryMap = new Map<string, string>();
-    for (const cat of rawCategories as any[]) {
+    for (const cat of categories) {
       if (cat.id && cat.slug) {
         categoryMap.set(String(cat.id), String(cat.slug).trim());
       }
     }
 
-    for (const art of rawArticles as any[]) {
+    for (const art of articles) {
       const artSlug = String(art.slug || '').trim();
-      const catId = extractCatId(art.category);
+      const catId = categoryIdOf(art.category);
       const catSlug = catId ? categoryMap.get(catId) : null;
 
       if (!artSlug || !catSlug) continue;
@@ -117,6 +97,7 @@ ${urls}
 `, {
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=300',
     },
   });
 };

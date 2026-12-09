@@ -1,0 +1,105 @@
+import { expect, test } from '@playwright/test';
+import { cached, clearCache } from '../../src/lib/cache';
+import { sanitizeHtml } from '../../src/lib/sanitize';
+import { localize } from '../../src/lib/translation';
+
+// Datenschicht ohne Directus: Bereinigung des WYSIWYG-HTML (src/lib/sanitize.ts), Cache (src/lib/cache.ts)
+// und Übersetzungen (src/lib/translation.ts).
+
+test.describe('sanitizeHtml', () => {
+  test('keeps normal formatting', () => {
+    const html = '<h2 id="setup">Setup</h2><p style="text-align:center">Text mit <strong>fett</strong> und '
+      + '<a href="https://discord.com/">Link</a></p><ul><li>Eins</li></ul><pre><code class="language-js">x</code></pre>';
+    expect(sanitizeHtml(html)).toBe(html);
+  });
+
+  test('removes scripts, event handlers, forms and iframes', () => {
+    const html = '<p onclick="alert(1)">Hallo</p><script>alert(1)</script><img src="x" onerror="alert(1)">'
+      + '<form action="https://evil.example"><input name="password"></form><iframe src="https://evil.example"></iframe>';
+    const clean = sanitizeHtml(html);
+    expect(clean).toBe('<p>Hallo</p><img src="x" />');
+    expect(clean).not.toMatch(/script|onclick|onerror|form|input|iframe/);
+  });
+
+  test('removes dangerous and protocol-relative links', () => {
+    expect(sanitizeHtml('<a href="javascript:alert(1)">x</a>')).toBe('<a>x</a>');
+    expect(sanitizeHtml('<a href="//evil.example/">x</a>')).toBe('<a>x</a>');
+    expect(sanitizeHtml('<a href="/de/wiki/">x</a>')).toBe('<a href="/de/wiki/">x</a>');
+  });
+
+  test('drops classes and styles that could cover the page', () => {
+    expect(sanitizeHtml('<div class="fixed inset-0 z-[100]" style="position:fixed">x</div>')).toBe('<div>x</div>');
+  });
+
+  test('links opening a new tab get rel="noopener noreferrer"', () => {
+    expect(sanitizeHtml('<a href="https://discord.com/" target="_blank">x</a>'))
+      .toBe('<a href="https://discord.com/" target="_blank" rel="noopener noreferrer">x</a>');
+    expect(sanitizeHtml('<a href="https://discord.com/" target="_top">x</a>')).toBe('<a href="https://discord.com/">x</a>');
+  });
+
+  test('empty or non-text input', () => {
+    expect(sanitizeHtml(null)).toBe('');
+    expect(sanitizeHtml(undefined)).toBe('');
+    expect(sanitizeHtml(42)).toBe('');
+  });
+});
+
+test.describe('cached', () => {
+  test.beforeEach(() => clearCache());
+
+  test('fresh value comes from memory, concurrent calls share one request', async () => {
+    let calls = 0;
+    const load = async () => ++calls;
+    const [a, b] = await Promise.all([cached('k', load), cached('k', load)]);
+    expect([a, b, calls]).toEqual([1, 1, 1]);
+    expect(await cached('k', load)).toBe(1);
+    expect(calls).toBe(1);
+  });
+
+  test('expired value is served at once and refreshed in the background', async () => {
+    let calls = 0;
+    const load = async () => ++calls;
+    expect(await cached('k', load, { ttl: 0 })).toBe(1);
+    expect(await cached('k', load, { ttl: 0 })).toBe(1);   // alter Stand, Erneuerung läuft
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(await cached('k', load, { ttl: 60_000 })).toBe(2);
+  });
+
+  test('keeps the old value when the refresh fails', async () => {
+    expect(await cached('k', async () => 'alt', { ttl: 0 })).toBe('alt');
+    expect(await cached('k', async () => { throw new Error('down'); }, { ttl: 0 })).toBe('alt');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(await cached('k', async () => { throw new Error('down'); }, { ttl: 0 })).toBe('alt');
+  });
+
+  test('without an old value: fails, and does not retry during the back-off', async () => {
+    let calls = 0;
+    const failing = async () => { calls++; throw new Error('down'); };
+    await expect(cached('k', failing, { errorBackoff: 60_000 })).rejects.toThrow('down');
+    await expect(cached('k', failing, { errorBackoff: 60_000 })).rejects.toThrow('down');
+    expect(calls).toBe(1);
+    expect(await cached('k', async () => 'wieder da', { errorBackoff: 0 })).toBe('wieder da');
+  });
+});
+
+test.describe('localize', () => {
+  const item = {
+    slug: 'faq',
+    title: 'Titel',
+    content: '<p>Deutsch</p>',
+    translations: [{ languages_code: { code: 'en-US' }, title: 'Title', content: '' }],
+  };
+
+  test('picks the translation and falls back to the main field when it is empty', () => {
+    const en = localize(item, 'en', ['title', 'content']);
+    expect(en.title).toBe('Title');
+    expect(en.content).toBe('<p>Deutsch</p>');
+    expect(en.slug).toBe('faq');
+  });
+
+  test('main fields for German, empty text for missing fields', () => {
+    const de = localize(item, 'de', ['title', 'description']);
+    expect(de.title).toBe('Titel');
+    expect(de.description).toBe('');
+  });
+});

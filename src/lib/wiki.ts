@@ -1,31 +1,17 @@
 // Wiki-Artikel aus Directus (doc_articles): Übersetzung wählen und den Titel für Browser-Tab und Suchmaschinen bauen.
 
-type Translation = Record<string, any> & { languages_code?: unknown };
-
-function translationCode(translation: Translation): string {
-  const raw = typeof translation.languages_code === 'object' && translation.languages_code !== null
-    ? ((translation.languages_code as any).code || (translation.languages_code as any).id)
-    : translation.languages_code;
-  return String(raw || '').toLowerCase();
-}
+import { findTranslation, localize, type Translatable } from './translation';
 
 /** Felder in der Sprache der Seite ('de' → 'de-DE' usw.); Hauptfelder des Eintrags sind Deutsch. */
-export function localizeArticle(item: any, targetLang: string) {
+export function localizeArticle<T extends Translatable>(item: T | null | undefined, targetLang: string) {
   if (!item) return null;
   const target = targetLang.toLowerCase();
-  const translations: Translation[] = Array.isArray(item.translations) ? item.translations : [];
-  const matched = translations.find((t) => {
-    const code = translationCode(t);
-    return code === target || code.startsWith(`${target}-`) || target.startsWith(`${code}-`);
-  });
-
+  const translatedSeoTitle = findTranslation(item, target)?.seo_title;
+  // Kein Rückgriff auf den deutschen SEO-Titel auf englischen Seiten: dann lieber der englische Titel
+  const fallbackSeoTitle = target === 'de' ? item.seo_title : '';
   return {
-    ...item,
-    title: matched?.title || item.title || '',
-    description: matched?.description || item.description || '',
-    content: matched?.content || item.content || '',
-    // Kein Rückgriff auf den deutschen SEO-Titel auf englischen Seiten: dann lieber der englische Titel
-    seo_title: matched?.seo_title || (target === 'de' ? item.seo_title : '') || '',
+    ...localize(item, target, ['title', 'description', 'content']),
+    seo_title: String(translatedSeoTitle || fallbackSeoTitle || ''),
   };
 }
 

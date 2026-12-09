@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { directus, readItems } from '../../../lib/directus';
+import { getWiki } from '../../../lib/content';
 import { useTranslations } from '../../../i18n';
 
 const { lang: rawLang } = Astro.params;
@@ -9,62 +9,9 @@ const t = useTranslations(lang);
 
 let categories: any[] = [];
 
-const getTranslation = (item: any, targetLang: string) => {
-  if (!item) return null;
-  const translations = Array.isArray(item.translations) ? item.translations : [];
-
-  const matched = translations.find((tr: any) => {
-    const rawCode = typeof tr.languages_code === 'object' && tr.languages_code !== null
-      ? (tr.languages_code.code || tr.languages_code.id)
-      : tr.languages_code;
-
-    const code = String(rawCode || '').toLowerCase();
-    const target = targetLang.toLowerCase();
-
-    return code === target || code.startsWith(`${target}-`) || target.startsWith(`${code}-`);
-  });
-
-  return {
-    ...item,
-    title: (matched && matched.title) ? matched.title : item.title || '',
-    description: (matched && matched.description) ? matched.description : item.description || '',
-  };
-};
-
-const extractCatId = (catVal: any): string | null => {
-  if (!catVal) return null;
-  if (Array.isArray(catVal) && catVal.length > 0) {
-    const first = catVal[0];
-    return String(typeof first === 'object' && first !== null ? (first.id || first.doc_categories_id) : first);
-  }
-  if (typeof catVal === 'object' && catVal !== null) {
-    return String(catVal.id || catVal.doc_categories_id);
-  }
-  return String(catVal);
-};
-
 try {
-  const [rawCategories, rawArticles] = await Promise.all([
-    directus.request(readItems('doc_categories', {
-      sort: ['sort'],
-      fields: ['*', 'translations.*', 'translations.languages_code.*']
-    })),
-    directus.request(readItems('doc_articles', {
-      filter: { status: { _eq: 'published' } },
-      sort: ['sort'],
-      fields: ['*', 'translations.*', 'translations.languages_code.*']
-    }))
-  ]);
-
-  const localizedCategories = rawCategories.map((c: any) => getTranslation(c, lang));
-  const localizedArticles = rawArticles.map((a: any) => getTranslation(a, lang));
-
-  categories = localizedCategories
-    .map((cat: any) => ({
-      ...cat,
-      articles: localizedArticles.filter((art: any) => extractCatId(art.category) === String(cat.id))
-    }))
-    .filter((cat: any) => cat.articles.length > 0);
+  // Nur Kategorien mit mindestens einem veröffentlichten Artikel
+  categories = (await getWiki(lang)).tree.filter((cat) => cat.articles.length > 0);
 } catch (error) {
   console.error("Wiki Index Error:", error);
 }

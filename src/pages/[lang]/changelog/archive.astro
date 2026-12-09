@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ChangelogList from '../../../components/ChangelogList.astro';
-import { fetchReleases } from '../../../lib/changelog';
+import { getReleases } from '../../../lib/content';
 import { resolvePath } from '../../../utils/navigation';
 import { useTranslations } from '../../../i18n';
 
@@ -9,7 +9,12 @@ const { lang: rawLang } = Astro.params;
 const lang = (rawLang || 'de').toLowerCase();
 const t = useTranslations(lang);
 
-const releases = await fetchReleases(lang, -1);
+let releases: Awaited<ReturnType<typeof getReleases>> = [];
+try {
+  releases = await getReleases(lang);
+} catch (error) {
+  console.warn('Directus Changelog konnte nicht geladen werden:', error);
+}
 ---
 
 <BaseLayout title={t.changelog.archiveTitle} description={t.meta.changelog}>

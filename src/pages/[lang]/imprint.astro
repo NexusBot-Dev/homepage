@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { directus, readSingleton } from '../../lib/directus';
-import { useTranslations, DEFAULT_LANG } from '../../i18n';
+import { getPage } from '../../lib/content';
+import { DEFAULT_LANG, useTranslations } from '../../i18n';
 
 const { lang: rawLang } = Astro.params;
 const lang = (rawLang || DEFAULT_LANG).toLowerCase();
@@ -12,35 +12,12 @@ let pageData = {
   content: '<p>Inhalte werden geladen...</p>'
 };
 
-const getTranslation = (item: any, targetLang: string) => {
-  const translations = Array.isArray(item.translations) ? item.translations : [];
-
-  const matched = translations.find((tr: any) => {
-    const rawCode = typeof tr.languages_code === 'object' && tr.languages_code !== null
-      ? (tr.languages_code.code || tr.languages_code.id)
-      : tr.languages_code;
-
-    const code = String(rawCode || '').toLowerCase();
-    const target = targetLang.toLowerCase();
-
-    return code === target || code.startsWith(`${target}-`) || target.startsWith(`${code}-`);
-  });
-
-  return {
-    title: (matched && matched.title) ? matched.title : item.title || '',
-    content: (matched && matched.content) ? matched.content : item.content || '',
-  };
-};
-
 try {
-  const data = await directus.request(readSingleton('imprint', {
-    fields: ['*', 'translations.*', 'translations.languages_code.*']
-  }));
-  if (data) {
-    const translated = getTranslation(data, lang);
+  const page = await getPage('imprint', lang);
+  if (page) {
     pageData = {
-      title: translated.title || pageData.title,
-      content: translated.content || pageData.content,
+      title: page.title || pageData.title,
+      content: page.content || pageData.content,
     };
   }
 } catch (error) {

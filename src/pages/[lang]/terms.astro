@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { directus, readSingleton } from '../../lib/directus';
+import { getPage } from '../../lib/content';
 import { useTranslations } from '../../i18n';
 
 const { lang: rawLang } = Astro.params;
@@ -14,34 +14,14 @@ let termsData = {
   content: "<p>Inhalte werden geladen...</p>"
 };
 
-const getTranslation = (item: any, targetLang: string) => {
-  if (!item) return null;
-  const translations = Array.isArray(item.translations) ? item.translations : [];
-
-  const matched = translations.find((t: any) => {
-    const rawCode = typeof t.languages_code === 'object' && t.languages_code !== null
-      ? (t.languages_code.code || t.languages_code.id)
-      : t.languages_code;
-
-    const code = String(rawCode || '').toLowerCase();
-    const target = targetLang.toLowerCase();
-
-    return code === target || code.startsWith(`${target}-`) || target.startsWith(`${code}-`);
-  });
-
-  return {
-    ...item,
-    title: (matched && matched.title) ? matched.title : item.title || '',
-    content: (matched && matched.content) ? matched.content : item.content || ''
-  };
-};
-
 try {
-  const data = await directus.request(readSingleton('terms_of_service', {
-    fields: ['*', 'translations.*', 'translations.languages_code.*']
-  }));
-  if (data) {
-    termsData = getTranslation(data, lang) as typeof termsData;
+  const page = await getPage('terms_of_service', lang);
+  if (page) {
+    termsData = {
+      title: page.title,
+      last_updated: String(page.last_updated ?? ''),
+      content: page.content,
+    };
   }
 } catch (error) {
   console.warn("Directus konnte für Terms nicht erreicht werden. Verwendet Fallback:", error);

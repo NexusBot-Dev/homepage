@@ -103,8 +103,8 @@ import { resolvePath } from '../utils/navigation';
     function getMatches(query) {
       const pageLang = document.documentElement.lang;
       return window.__zenixSearchIndex.filter(item => (!item.lang || item.lang === pageLang) && (
-        item.title.toLowerCase().includes(query) || 
-        item.description.toLowerCase().includes(query) ||
+        String(item.title ?? '').toLowerCase().includes(query) ||
+        String(item.description ?? '').toLowerCase().includes(query) ||
         (item.content || '').toLowerCase().includes(query)
       ));
     }
@@ -161,36 +161,59 @@ import { resolvePath } from '../utils/navigation';
       renderResults(getMatches(query));
     });
 
+    // Titel, Beschreibung und Adresse kommen aus Directus (search-index.json): nur als Text bzw. geprüfte
+    // Adresse einsetzen, nie als HTML — sonst ließe sich über einen Wiki-Titel Markup in die Seite schleusen.
+    function safeHref(slug) {
+      const path = String(slug ?? '');
+      // Nur Pfade auf dieser Website: beginnt mit genau einem „/“ (kein //host, kein javascript:)
+      if (!path.startsWith('/') || path.startsWith('//') || path.startsWith('/\\')) return null;
+      return `${resolvePath}${path.slice(1)}`;
+    }
+
+    function createElement(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined) el.textContent = String(text ?? '');
+      return el;
+    }
+
     function renderResults(matches) {
       helpState.classList.add('hidden');
       resultsList.classList.remove('hidden');
-      
-      if (matches.length === 0) {
-        resultsList.innerHTML = `
-          <li class="px-4 py-14 text-center sm:px-14">
-            <p class="text-sm text-slate-500">No results found for that query.</p>
-          </li>
-        `;
+
+      const items = matches.flatMap((item) => {
+        const href = safeHref(item.slug);
+        if (!href) return [];
+
+        const li = createElement('li', 'group cursor-pointer select-none rounded-xl p-3 hover:bg-slate-800/70 transition-colors');
+        li.setAttribute('role', 'option');
+        li.tabIndex = -1;
+
+        const link = createElement('a', 'flex items-center');
+        link.href = href;
+
+        const icon = createElement('div', 'flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-slate-800 group-hover:bg-primary-500/15');
+        icon.append(createElement('span', 'text-xs font-bold text-slate-400 group-hover:text-primary-400 uppercase', String(item.type ?? '').charAt(0)));
+
+        const body = createElement('div', 'ml-4 flex-auto');
+        body.append(
+          createElement('p', 'text-sm font-medium text-white group-hover:text-primary-400', item.title),
+          createElement('p', 'text-xs text-slate-400 group-hover:text-slate-300 line-clamp-1', item.description),
+        );
+
+        link.append(icon, body);
+        li.append(link);
+        return [li];
+      });
+
+      if (items.length === 0) {
+        const empty = createElement('li', 'px-4 py-14 text-center sm:px-14');
+        empty.append(createElement('p', 'text-sm text-slate-500', 'No results found for that query.'));
+        resultsList.replaceChildren(empty);
         return;
       }
 
-      resultsList.innerHTML = matches.map((item, idx) => `
-        <li
-          class="group cursor-pointer select-none rounded-xl p-3 hover:bg-slate-800/70 transition-colors"
-          role="option"
-          tabindex="-1"
-        >
-          <a href="${resolvePath}${item.slug.startsWith('/') ? item.slug.slice(1) : item.slug}" class="flex items-center">
-            <div class="flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-slate-800 group-hover:bg-primary-500/15">
-              <span class="text-xs font-bold text-slate-400 group-hover:text-primary-400 uppercase">${item.type.charAt(0)}</span>
-            </div>
-            <div class="ml-4 flex-auto">
-              <p class="text-sm font-medium text-white group-hover:text-primary-400">${item.title}</p>
-              <p class="text-xs text-slate-400 group-hover:text-slate-300 line-clamp-1">${item.description}</p>
-            </div>
-          </a>
-        </li>
-      `).join('');
+      resultsList.replaceChildren(...items);
     }
 
   }
