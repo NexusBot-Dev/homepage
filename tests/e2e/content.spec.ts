@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { cached, clearCache } from '../../src/lib/cache';
-import { sanitizeHtml } from '../../src/lib/sanitize';
+import { readFileSync } from 'node:fs';
+import { CMS_CLASSES, sanitizeHtml } from '../../src/lib/sanitize';
 import { localize } from '../../src/lib/translation';
 
 // Datenschicht ohne Directus: Bereinigung des WYSIWYG-HTML (src/lib/sanitize.ts), Cache (src/lib/cache.ts)
@@ -29,6 +30,29 @@ test.describe('sanitizeHtml', () => {
 
   test('drops classes and styles that could cover the page', () => {
     expect(sanitizeHtml('<div class="fixed inset-0 z-[100]" style="position:fixed">x</div>')).toBe('<div>x</div>');
+  });
+
+  test('wiki tables keep their Tailwind classes (permission column green / yellow / red)', () => {
+    const html = '<table class="w-full text-left border-collapse font-sans text-sm"><tbody><tr>'
+      + '<th class="p-4"><p>Command</p></th>'
+      + '<td class="p-4 text-xs font-mono text-slate-300"><p>[category]</p></td>'
+      + '<td class="p-4 text-xs font-mono text-emerald-400"><p>Manage Server</p></td>'
+      + '<td class="p-4 text-xs font-mono text-amber-400"><p>Manage Messages</p></td>'
+      + '<td class="p-4 text-xs font-mono text-red-400"><p>Administrator</p></td>'
+      + '</tr></tbody></table>';
+    expect(sanitizeHtml(html)).toBe(html);
+  });
+
+  test('only allowed classes survive, layout-breaking ones are dropped', () => {
+    expect(sanitizeHtml('<td class="p-4 fixed inset-0 z-50 text-yellow-400 bg-[url(x)]">x</td>'))
+      .toBe('<td class="p-4 text-yellow-400">x</td>');
+    expect(sanitizeHtml('<code class="language-js text-xs evil">y</code>')).toBe('<code class="language-js text-xs">y</code>');
+  });
+
+  test('Tailwind always generates the allowed classes (same list in global.css)', () => {
+    const css = readFileSync(new URL('../../src/styles/global.css', import.meta.url), 'utf8');
+    const inline = css.match(/@source inline\("([^"]+)"\)/)?.[1] ?? '';
+    expect(inline.split(/\s+/).sort()).toEqual([...CMS_CLASSES].sort());
   });
 
   test('links opening a new tab get rel="noopener noreferrer"', () => {
