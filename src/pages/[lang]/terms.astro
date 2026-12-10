@@ -1,10 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPage } from '../../lib/content';
-import { useTranslations } from '../../i18n';
+import { LANG_META, useTranslations, pageLang } from '../../i18n';
 
-const { lang: rawLang } = Astro.params;
-const lang = (rawLang || 'de').toLowerCase();
+const lang = pageLang(Astro.locals);
 const t = useTranslations(lang);
 
 // Typ-Sicherheit & Fallback-Daten
@@ -32,7 +31,7 @@ let formattedDate = termsData.last_updated;
 try {
   const parsedDate = new Date(termsData.last_updated);
   if (!isNaN(parsedDate.getTime())) {
-    formattedDate = parsedDate.toLocaleDateString(lang === 'en' ? 'en-US' : 'de-DE', {
+    formattedDate = parsedDate.toLocaleDateString(LANG_META[lang].locale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
@@ -51,7 +50,7 @@ try {
       </h1>
       <div class="prose prose-slate prose-invert max-w-none">
         <p class="text-sm text-slate-400 mb-8">
-          {lang === 'en' ? 'Last updated:' : 'Zuletzt aktualisiert:'} {formattedDate}
+          {t.changelog.lastUpdated} {formattedDate}
         </p>
 
         {/* Rendert das vollständige HTML aus Directus */}

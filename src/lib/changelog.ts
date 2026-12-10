@@ -1,9 +1,11 @@
 // Darstellung des Changelogs. Die Releases selbst kommen aus src/lib/content.ts (getReleases).
 
+import { DEFAULT_LANG, isSupportedLang, LANG_META } from '../i18n/config';
+
 // Anzahl Releases auf der Changelog-Hauptseite, ältere stehen nur im Archiv
 export const CHANGELOG_PAGE_SIZE = 10;
 
-const locale = (lang: string) => (lang === 'en' ? 'en-US' : 'de-DE');
+const locale = (lang: string) => LANG_META[isSupportedLang(lang) ? lang : DEFAULT_LANG].locale;
 
 export const formatDate = (dateStr: string, lang: string) =>
   new Date(dateStr).toLocaleDateString(locale(lang), {

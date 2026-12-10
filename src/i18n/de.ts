@@ -9,6 +9,15 @@ export const de: Dictionary = {
     search: 'Suche',
     changelog: 'Changelog',
     language: 'Sprache',
+    searchShortcut: 'Strg K',
+    openMenu: 'Menü öffnen',
+  },
+  search: {
+    placeholder: 'Wiki, Updates und mehr durchsuchen …',
+    emptyTitle: 'Wonach suchst du?',
+    emptyText: 'Durchsucht Wiki-Artikel und Changelog, während du tippst.',
+    noResults: 'Keine Treffer für diese Suche.',
+    changelogEntry: 'Update von Nexus aus dem Changelog.',
   },
   footer: {
     featuresGroup: 'Features',
@@ -311,6 +320,7 @@ export const de: Dictionary = {
     fullListLink: 'Alle Features im Detail ansehen',
   },
   changelog: {
+    lastUpdated: 'Zuletzt aktualisiert:',
     pageTitle: 'Changelog',
     subtitle: 'Alle neuen Features, Verbesserungen und Bugfixes rund um Nexus auf einen Blick.',
     emptyState: 'Aktuell sind noch keine Changelog-Einträge veröffentlicht.',

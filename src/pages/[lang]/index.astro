@@ -5,10 +5,9 @@ import Features from '../../components/Features.astro';
 import Premium from '../../components/Premium.astro';
 import FAQ from '../../components/FAQ.astro';
 import { DISCORD_INVITE_URL, DISCORD_SUPPORT_SERVER } from '../../config';
-import { useTranslations, DEFAULT_LANG } from '../../i18n';
+import { useTranslations, pageLang } from '../../i18n';
 
-const { lang: rawLang } = Astro.params;
-const lang = rawLang ?? DEFAULT_LANG;
+const lang = pageLang(Astro.locals);
 const t = useTranslations(lang);
 ---
 

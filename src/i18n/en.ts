@@ -9,6 +9,15 @@ export const en: Dictionary = {
     search: 'Search',
     changelog: 'Changelog',
     language: 'Language',
+    searchShortcut: 'Ctrl K',
+    openMenu: 'Open main menu',
+  },
+  search: {
+    placeholder: 'Search the wiki, updates and more …',
+    emptyTitle: 'What are you looking for?',
+    emptyText: 'Searches wiki articles and the changelog as you type.',
+    noResults: 'No results found for that query.',
+    changelogEntry: 'Nexus update from the changelog.',
   },
   footer: {
     featuresGroup: 'Features',
@@ -311,6 +320,7 @@ export const en: Dictionary = {
     fullListLink: 'See all features in detail',
   },
   changelog: {
+    lastUpdated: 'Last updated:',
     pageTitle: 'Changelog',
     subtitle: 'All new features, improvements and bug fixes around Nexus, at a glance.',
     emptyState: 'No changelog entries have been published yet.',

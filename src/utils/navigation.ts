@@ -22,18 +22,12 @@ export function resolvePath(path: string) {
   return path;
 }
 
-const UNPREFIXED_ROUTES: string[] = [];
-
 export function localizedPath(lang: string, path: string) {
   if (path.startsWith('http') || path.startsWith('#')) {
     return path;
   }
 
   if (!path.startsWith('/')) {
-    return resolvePath(path);
-  }
-
-  if (UNPREFIXED_ROUTES.some((route) => path === route || path.startsWith(`${route}/`))) {
     return resolvePath(path);
   }
 

@@ -7,113 +7,53 @@ import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import { SITE_TITLE, SITE_URL } from '../config';
-import { SUPPORTED_LANGS, DEFAULT_LANG } from '../i18n/config';
-import { useTranslations } from '../i18n';
+import { isSupportedLang, LANG_META, pageLang, SUPPORTED_LANGS, useTranslations } from '../i18n';
 import { ORGANIZATION_ID, organizationJsonLd } from '../lib/seo';
 
 interface Props {
   title: string;
   description?: string;
-  image?: string;
-  type?: 'website' | 'article';
-  publishedDate?: Date;
-  modifiedDate?: Date;
-  author?: string;
-  lang?: string;
-  canonical?: string;
-  hreflangUrls?: {
-    de?: string;
-    en?: string;
-    [key: string]: string | undefined;
-  };
   appendSiteTitle?: boolean;
-  /** Eigene strukturierte Daten statt des Standard-Blocks (WebSite/BlogPosting), z. B. für Wiki-Artikel */
+  /** Eigene strukturierte Daten statt des Standard-Blocks (WebSite), z. B. für Wiki-Artikel */
   jsonLd?: Record<string, unknown>[];
 }
 
-const {
-  title,
-  description: propDescription,
-  image: propImage,
-  type = 'website',
-  publishedDate,
-  modifiedDate,
-  author,
-  lang: propLang,
-  canonical: propCanonical,
-  hreflangUrls,
-  jsonLd: customJsonLd,
-  appendSiteTitle = true,
-} = Astro.props;
+const { title, description: propDescription, jsonLd: customJsonLd, appendSiteTitle = true } = Astro.props;
 
 const siteURL = SITE_URL.endsWith('/') ? SITE_URL : `${SITE_URL}/`;
 const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 
-const detectedLang = (Astro.locals.lang as string) || DEFAULT_LANG;
-const currentLang = propLang || detectedLang;
+// Sprache von der Middleware (src/middleware.ts), für alle Seiten gleich
+const currentLang = pageLang(Astro.locals);
+const meta = LANG_META[currentLang];
 const t = useTranslations(currentLang);
 const description = propDescription ?? t.meta.siteDescription;
 
-const canonicalURL = propCanonical || new URL(canonicalPath, siteURL).href;
-// Vorschaubild für Discord, Social Media usw.: Screenshot des Heros in der jeweiligen Sprache
-const image = propImage ?? (currentLang === 'en' ? '/og-image-en.png' : '/og-image.png');
-const imageURL = new URL(image, siteURL).href;
+const canonicalURL = new URL(canonicalPath, siteURL).href;
+const imageURL = new URL(meta.ogImage, siteURL).href;
 const fullTitle = appendSiteTitle ? `${title} | ${SITE_TITLE}` : title;
 const robotsContent = 'index, follow';
 
-let resolvedHreflangs = hreflangUrls;
-
-if (!resolvedHreflangs) {
-  const segments = Astro.url.pathname.split('/').filter(Boolean);
-  if ((SUPPORTED_LANGS as readonly string[]).includes(segments[0])) {
-    const rest = segments.slice(1).join('/');
-    const subPath = rest ? `/${rest}/` : '/';
-    resolvedHreflangs = {
-      de: new URL(`/de${subPath}`, siteURL).href,
-      en: new URL(`/en${subPath}`, siteURL).href,
-    };
-  }
-}
-
-const structuredData =
-  type === 'article'
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'BlogPosting',
-        headline: title,
-        description,
-        image: imageURL,
-        url: canonicalURL,
-        datePublished: publishedDate?.toISOString(),
-        dateModified: (modifiedDate ?? publishedDate)?.toISOString(),
-        author: author
-          ? {
-              '@type': 'Person',
-              name: author,
-            }
-          : undefined,
-        publisher: {
-          '@type': 'Organization',
-          name: SITE_TITLE,
-          logo: {
-            '@type': 'ImageObject',
-            url: new URL('/favicon.svg', siteURL).href,
-          },
-        },
-      }
-    : {
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        name: SITE_TITLE,
-        description,
-        url: siteURL,
-      };
-
-// Startseite = /, /de/ oder /en/
+// Dieselbe Seite in jeder Sprache (nur für Seiten mit Sprachkürzel, nicht für die 404 ohne Kürzel)
 const pathSegments = Astro.url.pathname.split('/').filter(Boolean);
-const isHomepage =
-  pathSegments.length === 0 ||
-  (pathSegments.length === 1 && (SUPPORTED_LANGS as readonly string[]).includes(pathSegments[0]));
+const hasLangPrefix = isSupportedLang(pathSegments[0]);
+const subPath = pathSegments.length > 1 ? `/${pathSegments.slice(1).join('/')}/` : '/';
+const alternates = hasLangPrefix
+  ? SUPPORTED_LANGS.map((lang) => ({ lang, href: new URL(`/${lang}${subPath}`, siteURL).href }))
+  : [];
+// x-default: Englisch, wie die Weiterleitung ohne passende Browsersprache (FALLBACK_LANG in src/middleware.ts)
+const xDefault = alternates.find((alternate) => alternate.lang === 'en') ?? alternates[0];
+
+const websiteData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_TITLE,
+  description,
+  url: siteURL,
+};
+
+// Startseite = /de/, /en/ …
+const isHomepage = hasLangPrefix && pathSegments.length === 1;
 
 const softwareApplicationData = isHomepage
   ? {
@@ -136,7 +76,7 @@ const softwareApplicationData = isHomepage
 
 // Reihenfolge: Seite (bzw. eigene Blöcke), auf der Startseite dazu Bot und Organisation
 const jsonLdBlocks = [
-  ...(customJsonLd ?? [structuredData]),
+  ...(customJsonLd ?? [websiteData]),
   ...(softwareApplicationData ? [softwareApplicationData, organizationJsonLd()] : []),
 ];
 
@@ -156,33 +96,23 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     <meta name="robots" content={robotsContent} />
 
     <!-- Hreflang Tags für Mehrsprachigkeit & SEO -->
-    {resolvedHreflangs && (
-      <>
-        {resolvedHreflangs.de && <link rel="alternate" hreflang="de" href={resolvedHreflangs.de} />}
-        {resolvedHreflangs.en && <link rel="alternate" hreflang="en" href={resolvedHreflangs.en} />}
-        {(resolvedHreflangs.en || resolvedHreflangs.de) && (
-          <link rel="alternate" hreflang="x-default" href={resolvedHreflangs.en || resolvedHreflangs.de} />
-        )}
-      </>
-    )}
-    
+    {alternates.map((alternate) => <link rel="alternate" hreflang={alternate.lang} href={alternate.href} />)}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={xDefault.href} />}
+
     <!-- Discord Theme Color: Verpasst dem Discord-Embed einen Mintgrün-Glow -->
     <meta name="theme-color" content="#00F5D4" />
     
     <!-- Open Graph / Discord Previews -->
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content={type} />
+    <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={imageURL} />
     <meta property="og:site_name" content={SITE_TITLE} />
-    <meta property="og:locale" content={currentLang === 'en' ? 'en_US' : 'de_DE'} />
-    {type === 'article' && publishedDate && (
-      <meta property="article:published_time" content={publishedDate.toISOString()} />
-    )}
-    {type === 'article' && (modifiedDate ?? publishedDate) && (
-      <meta property="article:modified_time" content={(modifiedDate ?? publishedDate)?.toISOString()} />
-    )}
+    <meta property="og:locale" content={meta.ogLocale} />
+    {SUPPORTED_LANGS.filter((lang) => lang !== currentLang).map((lang) => (
+      <meta property="og:locale:alternate" content={LANG_META[lang].ogLocale} />
+    ))}
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -215,7 +145,7 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 
   </head>
   <body class="flex flex-col min-h-screen bg-[#09090b] text-slate-100 antialiased selection:bg-primary-500/30 selection:text-primary-300">
-    <CommandPalette />
+    <CommandPalette lang={currentLang} />
     <Navbar lang={currentLang} />
     <main class="flex-grow">
       <slot />

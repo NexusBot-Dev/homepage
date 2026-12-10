@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { SITE_URL } from '../config';
 import { getWiki } from '../lib/content';
-import { categoryIdOf } from '../lib/wiki';
+import { categoryIdOf, wikiArticlePath } from '../lib/wiki';
 import { DEFAULT_LANG, SUPPORTED_LANGS } from '../i18n/config';
 import { lastModified } from '../lib/seo';
 
@@ -21,8 +21,6 @@ const localizedStaticPaths: string[] = [
   '/privacy/',
   '/imprint/',
 ];
-
-const unlocalizedStaticEntries: SitemapEntry[] = [];
 
 const escapeXml = (value: string) =>
   value
@@ -58,7 +56,7 @@ export const GET: APIRoute = async () => {
       const lastmod = lastModified(art);
       for (const lang of SUPPORTED_LANGS) {
         wikiEntries.push({
-          path: `/${lang}/wiki/${catSlug}/${artSlug}/`,
+          path: wikiArticlePath(lang, catSlug, artSlug),
           lastmod,
         });
       }
@@ -75,7 +73,6 @@ export const GET: APIRoute = async () => {
 
   const entries: SitemapEntry[] = [
     ...localizedEntries,
-    ...unlocalizedStaticEntries,
     ...wikiEntries
   ];
 

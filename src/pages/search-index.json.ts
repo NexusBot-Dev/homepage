@@ -1,7 +1,8 @@
 import { SUPPORTED_LANGS } from '../i18n/config';
 import { CHANGELOG_PAGE_SIZE } from '../lib/changelog';
 import { getReleases, getWiki } from '../lib/content';
-import { categoryIdOf } from '../lib/wiki';
+import { useTranslations } from '../i18n';
+import { categoryIdOf, wikiArticlePath } from '../lib/wiki';
 
 // HTML aus dem WYSIWYG-Inhalt entfernen, damit nur Fließtext durchsucht wird
 const toPlainText = (html: string) =>
@@ -21,7 +22,7 @@ const changelogEntries = async (lang: string) => {
     // Neueste stehen auf der Hauptseite, alle älteren nur im Archiv
     return releases.map((item, index) => ({
       title: item.title ? `${item.version}: ${item.title}` : String(item.version ?? ''),
-      description: 'Product update and changelog entry.',
+      description: useTranslations(lang).search.changelogEntry,
       slug: index < CHANGELOG_PAGE_SIZE ? `/${lang}/changelog/` : `/${lang}/changelog/archive/`,
       type: 'Changelog',
       lang,
@@ -47,7 +48,7 @@ const wikiEntries = async (lang: string) => {
         title: art.title,
         description: art.description || cat.title || '',
         content: toPlainText(art.content),
-        slug: `/${lang}/wiki/${encodeURIComponent(catSlug)}/${encodeURIComponent(artSlug)}/`,
+        slug: wikiArticlePath(lang, catSlug, artSlug),
         type: 'Wiki',
         lang,
       }];

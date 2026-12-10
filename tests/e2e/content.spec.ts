@@ -90,10 +90,11 @@ test.describe('cached', () => {
   });
 
   test('keeps the old value when the refresh fails', async () => {
+    const failing = async (): Promise<string> => { throw new Error('down'); };
     expect(await cached('k', async () => 'alt', { ttl: 0 })).toBe('alt');
-    expect(await cached('k', async () => { throw new Error('down'); }, { ttl: 0 })).toBe('alt');
+    expect(await cached('k', failing, { ttl: 0 })).toBe('alt');
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(await cached('k', async () => { throw new Error('down'); }, { ttl: 0 })).toBe('alt');
+    expect(await cached('k', failing, { ttl: 0 })).toBe('alt');
   });
 
   test('without an old value: fails, and does not retry during the back-off', async () => {

@@ -15,6 +15,15 @@ export function localizeArticle<T extends Translatable>(item: T | null | undefin
   };
 }
 
+/**
+ * Adresse eines Wiki-Artikels: immer mit „/“ am Ende (trailingSlash: 'always', sonst kostet jeder Klick eine
+ * Weiterleitung) und mit kodierten Slugs, falls in Directus einmal Leer- oder Sonderzeichen stehen.
+ */
+export function wikiArticlePath(lang: string, categorySlug: unknown, articleSlug: unknown): string {
+  const part = (slug: unknown) => encodeURIComponent(String(slug ?? '').trim());
+  return `/${lang}/wiki/${part(categorySlug)}/${part(articleSlug)}/`;
+}
+
 /** Titel für Browser-Tab und Google: eigener SEO-Titel, sonst der kurze Titel aus Seitenleiste/Überschrift. */
 export function wikiPageTitle(article: { title?: string; seo_title?: string }): string {
   const title = String(article.seo_title || '').trim() || String(article.title || '').trim();

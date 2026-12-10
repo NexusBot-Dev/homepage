@@ -7,6 +7,19 @@ export interface Dictionary {
     search: string;
     changelog: string;
     language: string;
+    /** Tastenkürzel neben dem Suchfeld */
+    searchShortcut: string;
+    /** Screenreader-Text für den Menü-Knopf auf Handy und Tablet */
+    openMenu: string;
+  };
+  /** Suche (Strg+K) */
+  search: {
+    placeholder: string;
+    emptyTitle: string;
+    emptyText: string;
+    noResults: string;
+    /** Beschreibung von Changelog-Treffern im Suchindex */
+    changelogEntry: string;
   };
   footer: {
     featuresGroup: string;
@@ -164,6 +177,8 @@ export interface Dictionary {
     fullListLink: string;
   };
   changelog: {
+    /** „Zuletzt aktualisiert:“ über den Nutzungsbedingungen */
+    lastUpdated: string;
     pageTitle: string;
     subtitle: string;
     emptyState: string;

@@ -1,10 +1,10 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getWiki } from '../../../lib/content';
-import { useTranslations } from '../../../i18n';
+import { wikiArticlePath } from '../../../lib/wiki';
+import { useTranslations, pageLang } from '../../../i18n';
 
-const { lang: rawLang } = Astro.params;
-const lang = (rawLang || 'de').toLowerCase();
+const lang = pageLang(Astro.locals);
 const t = useTranslations(lang);
 
 let categories: any[] = [];
@@ -44,7 +44,7 @@ try {
               {cat.articles.map((art: any) => (
                 <li>
                   <a
-                    href={`/${lang}/wiki/${cat.slug}/${art.slug}`}
+                    href={wikiArticlePath(lang, cat.slug, art.slug)}
                     class="flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-950/50 border border-slate-800/60 text-slate-200 hover:text-emerald-400 hover:border-emerald-500/40 transition-colors text-sm font-medium"
                   >
                     <svg class="w-4 h-4 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

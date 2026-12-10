@@ -1,10 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPage } from '../../lib/content';
-import { DEFAULT_LANG, useTranslations } from '../../i18n';
+import { useTranslations, pageLang } from '../../i18n';
 
-const { lang: rawLang } = Astro.params;
-const lang = (rawLang || DEFAULT_LANG).toLowerCase();
+const lang = pageLang(Astro.locals);
 const t = useTranslations(lang);
 
 let pageData = {

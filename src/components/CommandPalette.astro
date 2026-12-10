@@ -1,13 +1,22 @@
 ---
 import { resolvePath } from '../utils/navigation';
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = useTranslations(Astro.props.lang).search;
 ---
 
 <div
   id="command-palette"
   data-base-path={resolvePath('/')}
+  data-no-results={t.noResults}
   class="fixed inset-0 z-[100] hidden isolate overflow-y-auto p-4 sm:p-6 md:p-20"
   role="dialog"
   aria-modal="true"
+  aria-label={t.placeholder}
 >
   <!-- Backdrop -->
   <div data-command-backdrop class="fixed inset-0 z-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
@@ -30,10 +39,11 @@ import { resolvePath } from '../utils/navigation';
         type="text"
         id="search-input"
         class="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-white placeholder:text-slate-400 focus:ring-0 sm:text-sm"
-        placeholder="Search for articles, updates, and more..."
+        placeholder={t.placeholder}
         role="combobox"
         aria-expanded="false"
-        aria-controls="options"
+        aria-controls="search-results"
+        autocomplete="off"
       />
     </div>
 
@@ -61,125 +71,104 @@ import { resolvePath } from '../utils/navigation';
           stroke-linejoin="round"
           d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"></path>
       </svg>
-      <p class="mt-4 text-sm text-white font-medium">No recent searches</p>
-      <p class="mt-2 text-sm text-slate-500">Quickly find blog posts and product updates by typing.</p>
+      <p class="mt-4 text-sm text-white font-medium">{t.emptyTitle}</p>
+      <p class="mt-2 text-sm text-slate-500">{t.emptyText}</p>
     </div>
   </div>
 </div>
 
 <script>
-  // @ts-nocheck – unverändertes Template-JS (war bis zur CSP-Umstellung is:inline und damit ungeprüft)
-  // Basis-Pfad kommt per data-Attribut (früher define:vars – das erzwingt is:inline, und das blockiert die CSP)
-  const resolvePath = document.getElementById('command-palette')?.dataset.basePath ?? '/';
-  
-  function setupSearch() {
-    const palette = document.getElementById('command-palette');
-    const input = document.getElementById('search-input');
-    const resultsList = document.getElementById('search-results');
-    const helpState = document.getElementById('search-help');
-    const backdrop = palette?.querySelector('[data-command-backdrop]');
+  // Suche (Strg/⌘+K oder Knopf in der Kopfzeile): lädt search-index.json beim ersten Öffnen und filtert im Browser.
+  // Texte und Basis-Pfad kommen per data-Attribut aus dem Markup (define:vars erzwingt is:inline → blockiert die CSP).
 
-    if (!palette || !input || !resultsList || !helpState) return;
-    
-    window.__zenixSearchIndex = window.__zenixSearchIndex || [];
-    window.__zenixSearchLoaded = window.__zenixSearchLoaded || false;
+  type SearchEntry = {
+    title?: string;
+    description?: string;
+    content?: string;
+    slug?: string;
+    type?: string;
+    lang?: string;
+  };
 
-    async function loadIndex() {
-      if (window.__zenixSearchLoaded) return;
-      try {
-        const response = await fetch(`${resolvePath}search-index.json`);
-        window.__zenixSearchIndex = await response.json();
-        window.__zenixSearchLoaded = true;
+  const palette = document.getElementById('command-palette');
+  const input = document.getElementById('search-input') as HTMLInputElement | null;
+  const resultsList = document.getElementById('search-results');
+  const helpState = document.getElementById('search-help');
+  const backdrop = palette?.querySelector('[data-command-backdrop]');
 
-        const query = input.value.toLowerCase().trim();
-        if (query) {
-          renderResults(getMatches(query));
-        }
-      } catch (err) {
-        console.error('Failed to load search index:', err);
-      }
+  if (palette && input && resultsList && helpState) {
+    const basePath = palette.dataset.basePath ?? '/';
+    const noResultsText = palette.dataset.noResults ?? '';
+    let index: SearchEntry[] | null = null;
+    let loading: Promise<void> | null = null;
+
+    const lower = (value: unknown) => String(value ?? '').toLowerCase();
+
+    function loadIndex(): Promise<void> {
+      loading ??= fetch(`${basePath}search-index.json`)
+        .then((response) => response.json())
+        .then((data: unknown) => {
+          index = Array.isArray(data) ? data : [];
+          const query = currentQuery();
+          if (query) renderResults(getMatches(query));
+        })
+        .catch((error) => {
+          loading = null;   // beim nächsten Öffnen erneut versuchen
+          console.error('Failed to load search index:', error);
+        });
+      return loading;
     }
 
-    function getMatches(query) {
+    function currentQuery(): string {
+      return input!.value.toLowerCase().trim();
+    }
+
+    function getMatches(query: string): SearchEntry[] {
       const pageLang = document.documentElement.lang;
-      return window.__zenixSearchIndex.filter(item => (!item.lang || item.lang === pageLang) && (
-        String(item.title ?? '').toLowerCase().includes(query) ||
-        String(item.description ?? '').toLowerCase().includes(query) ||
-        (item.content || '').toLowerCase().includes(query)
+      return (index ?? []).filter((item) => (!item.lang || item.lang === pageLang) && (
+        lower(item.title).includes(query) ||
+        lower(item.description).includes(query) ||
+        lower(item.content).includes(query)
       ));
     }
 
-    function togglePalette() {
-      const isHidden = palette.classList.contains('hidden');
-      if (isHidden) {
-        palette.classList.remove('hidden');
+    function isOpen(): boolean {
+      return !palette!.classList.contains('hidden');
+    }
+
+    function setOpen(open: boolean) {
+      palette!.classList.toggle('hidden', !open);
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) {
         loadIndex();
-        input.focus();
-        document.body.style.overflow = 'hidden';
-      } else {
-        palette.classList.add('hidden');
-        document.body.style.overflow = '';
+        input!.focus();
       }
     }
-
-    window.toggleCommandPalette = togglePalette;
-
-    if (!window.__zenixSearchKeyBound) {
-      window.__zenixSearchKeyBound = true;
-      window.addEventListener('keydown', (e) => {
-        const activePalette = document.getElementById('command-palette');
-        if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-          e.preventDefault();
-          window.toggleCommandPalette?.();
-        }
-        
-        if (e.key === 'Escape' && activePalette && !activePalette.classList.contains('hidden')) {
-          window.toggleCommandPalette?.();
-        }
-      });
-    }
-
-    if (palette.dataset.searchBound === 'true') return;
-    palette.dataset.searchBound = 'true';
-
-    // Click backdrop to close
-    palette.addEventListener('click', (e) => {
-      if (e.target === palette || e.target === backdrop) {
-        togglePalette();
-      }
-    });
-
-    input.addEventListener('input', (e) => {
-      const query = e.target.value.toLowerCase().trim();
-      
-      if (!query) {
-        resultsList.classList.add('hidden');
-        helpState.classList.remove('hidden');
-        return;
-      }
-
-      renderResults(getMatches(query));
-    });
 
     // Titel, Beschreibung und Adresse kommen aus Directus (search-index.json): nur als Text bzw. geprüfte
     // Adresse einsetzen, nie als HTML — sonst ließe sich über einen Wiki-Titel Markup in die Seite schleusen.
-    function safeHref(slug) {
+    function safeHref(slug: unknown): string | null {
       const path = String(slug ?? '');
       // Nur Pfade auf dieser Website: beginnt mit genau einem „/“ (kein //host, kein javascript:)
       if (!path.startsWith('/') || path.startsWith('//') || path.startsWith('/\\')) return null;
-      return `${resolvePath}${path.slice(1)}`;
+      return `${basePath}${path.slice(1)}`;
     }
 
-    function createElement(tag, className, text) {
+    function createElement(tag: string, className: string, text?: unknown): HTMLElement {
       const el = document.createElement(tag);
-      if (className) el.className = className;
+      el.className = className;
       if (text !== undefined) el.textContent = String(text ?? '');
       return el;
     }
 
-    function renderResults(matches) {
-      helpState.classList.add('hidden');
-      resultsList.classList.remove('hidden');
+    function showResults(visible: boolean) {
+      helpState!.classList.toggle('hidden', visible);
+      resultsList!.classList.toggle('hidden', !visible);
+      input!.setAttribute('aria-expanded', String(visible));
+    }
+
+    function renderResults(matches: SearchEntry[]) {
+      showResults(true);
 
       const items = matches.flatMap((item) => {
         const href = safeHref(item.slug);
@@ -189,7 +178,7 @@ import { resolvePath } from '../utils/navigation';
         li.setAttribute('role', 'option');
         li.tabIndex = -1;
 
-        const link = createElement('a', 'flex items-center');
+        const link = createElement('a', 'flex items-center') as HTMLAnchorElement;
         link.href = href;
 
         const icon = createElement('div', 'flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-slate-800 group-hover:bg-primary-500/15');
@@ -208,15 +197,38 @@ import { resolvePath } from '../utils/navigation';
 
       if (items.length === 0) {
         const empty = createElement('li', 'px-4 py-14 text-center sm:px-14');
-        empty.append(createElement('p', 'text-sm text-slate-500', 'No results found for that query.'));
-        resultsList.replaceChildren(empty);
+        empty.append(createElement('p', 'text-sm text-slate-500', noResultsText));
+        resultsList!.replaceChildren(empty);
         return;
       }
 
-      resultsList.replaceChildren(...items);
+      resultsList!.replaceChildren(...items);
     }
 
-  }
+    input.addEventListener('input', () => {
+      const query = currentQuery();
+      if (!query) {
+        showResults(false);
+        return;
+      }
+      renderResults(getMatches(query));
+    });
 
-  setupSearch();
+    // Klick auf den Hintergrund schließt
+    palette.addEventListener('click', (event) => {
+      if (event.target === palette || event.target === backdrop) setOpen(false);
+    });
+
+    // Knöpfe in der Kopfzeile (src/components/Navbar.astro)
+    document.addEventListener('command-palette:toggle', () => setOpen(!isOpen()));
+
+    window.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setOpen(!isOpen());
+      } else if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+      }
+    });
+  }
 </script>

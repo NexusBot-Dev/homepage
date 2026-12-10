@@ -4,10 +4,9 @@ import ChangelogList from '../../components/ChangelogList.astro';
 import { CHANGELOG_PAGE_SIZE } from '../../lib/changelog';
 import { getReleases } from '../../lib/content';
 import { resolvePath } from '../../utils/navigation';
-import { useTranslations } from '../../i18n';
+import { useTranslations, pageLang } from '../../i18n';
 
-const { lang: rawLang } = Astro.params;
-const lang = (rawLang || 'de').toLowerCase();
+const lang = pageLang(Astro.locals);
 const t = useTranslations(lang);
 
 // Einen mehr laden, um zu wissen, ob es ältere Releases fürs Archiv gibt

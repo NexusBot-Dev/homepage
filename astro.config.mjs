@@ -49,5 +49,8 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
 
+  // Es gibt keine .mdx-Dateien, die Integration muss trotzdem bleiben: ohne sie bündelt Vite @astrojs/internal-helpers
+  // nicht in den Server, und node dist/server/entry.mjs bricht beim Start ab („does not provide an export named
+  // 'matchOrigin'“, Stand Astro 7.4 / @astrojs/node 11.1). Erst entfernen, wenn Build und Start ohne sie klappen.
   integrations: [mdx()]
 });

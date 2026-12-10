@@ -1,14 +1,13 @@
 ---
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import { getWiki } from '../../../../lib/content';
-import { useTranslations } from '../../../../i18n';
-import { isSupportedLang } from '../../../../i18n/config';
-import { findWikiArticle, wikiPageTitle } from '../../../../lib/wiki';
+import { useTranslations, pageLang } from '../../../../i18n';
+import { findWikiArticle, wikiArticlePath, wikiPageTitle } from '../../../../lib/wiki';
 import { lastModified, parseDate, wikiArticleJsonLd } from '../../../../lib/seo';
 import { SITE_URL } from '../../../../config';
 
-const { lang: rawLang, category: rawCategory, slug: rawSlug } = Astro.params;
-const lang = (rawLang || 'de').toLowerCase();
+const { category: rawCategory, slug: rawSlug } = Astro.params;
+const lang = pageLang(Astro.locals);
 const t = useTranslations(lang);
 const meta = t.meta;
 
@@ -42,11 +41,10 @@ if (!currentArticle) {
 }
 
 // Veraltete oder vertippte Kategorie in der Adresse: dauerhaft auf die richtige weiterleiten (eine Adresse pro Artikel).
-// Ziel nur aus geprüften Werten (Sprache aus der Liste, Kategorie und Slug aus Directus) — nie eine Weiterleitung
-// auf eine fremde Seite.
-if (redirectCategory && isSupportedLang(lang)) {
-  const articleSlug = encodeURIComponent(String(currentArticle.slug).trim());
-  return Astro.redirect(`/${lang}/wiki/${encodeURIComponent(redirectCategory)}/${articleSlug}/`, 301);
+// Ziel nur aus geprüften Werten (Sprache von der Middleware geprüft, Kategorie und Slug aus Directus, kodiert) — nie
+// eine Weiterleitung auf eine fremde Seite.
+if (redirectCategory) {
+  return Astro.redirect(wikiArticlePath(lang, redirectCategory, currentArticle.slug), 301);
 }
 
 const description = currentArticle.description || meta.wikiArticle.replace('{title}', currentArticle.title);
@@ -68,7 +66,6 @@ const articleJsonLd = wikiArticleJsonLd({
   title={wikiPageTitle(currentArticle)}
   appendSiteTitle={false}
   description={description}
-  lang={lang}
   jsonLd={articleJsonLd}
 >
   <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -111,7 +108,7 @@ const articleJsonLd = wikiArticleJsonLd({
                       return (
                         <li>
                           <a
-                            href={`/${lang}/wiki/${cat.slug}/${art.slug}`}
+                            href={wikiArticlePath(lang, cat.slug, art.slug)}
                             aria-current={isActive ? 'page' : undefined}
                             class={`block pl-4 py-1.5 text-sm transition-colors -ml-px border-l-2 ${
                               isActive

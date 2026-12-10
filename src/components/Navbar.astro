@@ -5,10 +5,10 @@ import logoImg from '../assets/logo.png';
 import Button from './Button.astro';
 import { BRAND_NAME } from '../config';
 import { localizedPath, resolvePath } from '../utils/navigation';
-import { useTranslations, SUPPORTED_LANGS } from '../i18n';
+import { LANG_META, SUPPORTED_LANGS, useTranslations, type Lang } from '../i18n';
 
 interface Props {
-  lang: string;
+  lang: Lang;
 }
 
 const { lang } = Astro.props;
@@ -23,13 +23,9 @@ const navLinks = [
 ];
 
 // Flaggen als SVG (public/flags, aus flag-icons): Emoji-Flaggen zeigt Chrome unter Windows nur als Buchstaben.
-// Sprachnamen in der jeweiligen Sprache, damit man die eigene auch in einer fremden Oberfläche findet.
-const LANG_LABELS: Record<string, { flag: string; short: string; name: string }> = {
-  de: { flag: '/flags/de.svg', short: 'DE', name: 'Deutsch' },
-  en: { flag: '/flags/gb.svg', short: 'EN', name: 'English' },
-};
-
-const langPrefixPattern = new RegExp(`^/(${SUPPORTED_LANGS.join('|')})`);
+// Flagge, Kürzel und Sprachname kommen aus LANG_META (src/i18n/config.ts).
+// Nur ein ganzes Kürzel am Anfang abschneiden: /de/… ja, /delta/… nicht
+const langPrefixPattern = new RegExp(`^/(${SUPPORTED_LANGS.join('|')})(?=/|$)`);
 const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/';
 ---
 
@@ -71,7 +67,7 @@ const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/'
           <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
           <span class="text-sm flex-1 text-left">{t.nav.search}…</span>
           <kbd class="text-[10px] font-semibold font-sans px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-400">
-            {lang === 'de' ? 'Strg' : 'Ctrl'} K
+            {t.nav.searchShortcut}
           </kbd>
         </button>
 
@@ -83,11 +79,11 @@ const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/'
             aria-haspopup="true"
             aria-expanded="false"
             aria-controls="lang-dropdown"
-            aria-label={`${t.nav.language}: ${LANG_LABELS[lang]?.name ?? lang.toUpperCase()}`}
+            aria-label={`${t.nav.language}: ${LANG_META[lang].name}`}
             class="flex items-center gap-1.5 px-2.5 py-1.5 text-sm font-medium text-slate-300 hover:bg-slate-800 rounded-lg transition-colors"
           >
-            <img src={resolvePath(LANG_LABELS[lang]?.flag ?? '')} alt="" width="20" height="15" class="rounded-sm" />
-            <span>{LANG_LABELS[lang]?.short}</span>
+            <img src={resolvePath(LANG_META[lang].flag)} alt="" width="20" height="15" class="rounded-sm" />
+            <span>{LANG_META[lang].short}</span>
             <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
           </button>
           <div
@@ -104,8 +100,8 @@ const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/'
                   l === lang ? 'text-primary-400 font-semibold' : 'text-slate-300',
                 ]}
               >
-                <img src={resolvePath(LANG_LABELS[l]?.flag ?? '')} alt="" width="20" height="15" loading="lazy" class="rounded-sm" />
-                <span>{LANG_LABELS[l]?.name ?? l.toUpperCase()}</span>
+                <img src={resolvePath(LANG_META[l].flag)} alt="" width="20" height="15" loading="lazy" class="rounded-sm" />
+                <span>{LANG_META[l].name}</span>
               </a>
             ))}
           </div>
@@ -120,8 +116,8 @@ const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/'
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
         </button>
 
-        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none">
-          <span class="sr-only">Open main menu</span>
+        <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden p-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none">
+          <span class="sr-only">{t.nav.openMenu}</span>
           <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
@@ -148,25 +144,20 @@ const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/'
 
 <script>
   function setupMobileMenu() {
-    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
+    const btn = document.getElementById('mobile-menu-btn');
+    const menu = document.getElementById('mobile-menu');
+    if (!btn || !menu) return;
 
-    if (mobileMenuBtn && mobileMenu) {
-      // Use a fresh button to avoid multiple listeners
-      const newBtn = mobileMenuBtn.cloneNode(true);
-      mobileMenuBtn.parentNode?.replaceChild(newBtn, mobileMenuBtn);
-
-      newBtn.addEventListener('click', () => {
-        mobileMenu.classList.toggle('hidden');
-      });
-    }
+    btn.addEventListener('click', () => {
+      const open = menu.classList.toggle('hidden') === false;
+      btn.setAttribute('aria-expanded', String(open));
+    });
   }
 
   function setupLangSwitcher() {
     const btn = document.getElementById('lang-switcher-btn');
     const dropdown = document.getElementById('lang-dropdown');
-    if (!btn || !dropdown || btn.dataset.bound === 'true') return;
-    btn.dataset.bound = 'true';
+    if (!btn || !dropdown) return;
 
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -195,8 +186,8 @@ const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/'
   setupMobileMenu();
   setupLangSwitcher();
 
-  // Suche öffnen (statt onclick="…" – Inline-Handler blockiert die CSP)
+  // Suche öffnen (statt onclick="…" – Inline-Handler blockiert die CSP); die Suche hört auf das Ereignis
   document.querySelectorAll('[data-command-palette-toggle]').forEach((btn) => {
-    btn.addEventListener('click', () => (window as Window & { toggleCommandPalette?: () => void }).toggleCommandPalette?.());
+    btn.addEventListener('click', () => document.dispatchEvent(new CustomEvent('command-palette:toggle')));
   });
 </script>

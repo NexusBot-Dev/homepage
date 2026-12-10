@@ -2,16 +2,16 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import { localizedPath } from '../utils/navigation';
-import { DEFAULT_LANG, useTranslations } from '../i18n';
+import { pageLang, useTranslations } from '../i18n';
 
 Astro.response.status = 404;
 Astro.response.statusText = 'Not Found';
 
-const lang = Astro.locals.lang || DEFAULT_LANG;
+const lang = pageLang(Astro.locals);
 const t = useTranslations(lang).notFound;
 ---
 
-<BaseLayout title={t.title} description={t.description} lang={lang}>
+<BaseLayout title={t.title} description={t.description}>
   <div class="py-24 md:py-32 flex-grow flex items-center justify-center">
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-2xl">
       <div class="text-primary-600 font-bold text-7xl md:text-9xl mb-6">404</div>
