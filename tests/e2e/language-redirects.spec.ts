@@ -15,6 +15,9 @@ for (const [acceptLanguage, target] of [
   ['de-DE,de;q=0.9,en;q=0.8', '/de/'],
   ['de', '/de/'],
   ['en-US,en;q=0.9', '/en/'],
+  ['es-MX,es;q=0.9,en;q=0.8', '/es/'],
+  ['pt-BR,pt;q=0.9,en;q=0.8', '/pt/'],
+  ['pt-PT', '/pt/'],
   ['fr-FR,fr;q=0.9', '/en/'],                  // nicht unterstützt → Englisch
   ['fr-FR, de;q=0.8, en;q=0.5', '/de/'],       // erste unterstützte nach Gewicht
   ['en;q=0.5, de;q=0.9', '/de/'],              // Gewicht zählt, nicht die Reihenfolge
@@ -62,7 +65,7 @@ test('old /docs/… pages go to the new wiki', async ({ request }) => {
 
 test('redirect targets exist', async ({ request }) => {
   for (const path of ['/', '/privacy/', '/docs/shelves/']) {
-    for (const lang of ['de', 'en']) {
+    for (const lang of ['de', 'en', 'es', 'pt']) {
       const response = await request.get(path, { headers: { 'Accept-Language': lang } });
       expect(response.status(), `${path} (${lang})`).toBe(200);
     }

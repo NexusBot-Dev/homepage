@@ -7,7 +7,7 @@ import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import { SITE_TITLE, SITE_URL } from '../config';
-import { isSupportedLang, LANG_META, pageLang, SUPPORTED_LANGS, useTranslations } from '../i18n';
+import { isSupportedLang, LANG_META, pageLang, SUPPORTED_LANGS, useTranslations, type Lang } from '../i18n';
 import { ORGANIZATION_ID, organizationJsonLd } from '../lib/seo';
 
 interface Props {
@@ -16,9 +16,20 @@ interface Props {
   appendSiteTitle?: boolean;
   /** Eigene strukturierte Daten statt des Standard-Blocks (WebSite), z. B. für Wiki-Artikel */
   jsonLd?: Record<string, unknown>[];
+  /**
+   * Sprachen, in denen es diese Seite mit eigenem Inhalt gibt (Standard: alle). Ist die aktuelle nicht dabei, zeigt
+   * die Seite Inhalt einer anderen Sprache: dann noindex und kein hreflang, damit Google keine Doppel indexiert.
+   */
+  languages?: readonly Lang[];
 }
 
-const { title, description: propDescription, jsonLd: customJsonLd, appendSiteTitle = true } = Astro.props;
+const {
+  title,
+  description: propDescription,
+  jsonLd: customJsonLd,
+  appendSiteTitle = true,
+  languages = SUPPORTED_LANGS,
+} = Astro.props;
 
 const siteURL = SITE_URL.endsWith('/') ? SITE_URL : `${SITE_URL}/`;
 const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
@@ -32,14 +43,15 @@ const description = propDescription ?? t.meta.siteDescription;
 const canonicalURL = new URL(canonicalPath, siteURL).href;
 const imageURL = new URL(meta.ogImage, siteURL).href;
 const fullTitle = appendSiteTitle ? `${title} | ${SITE_TITLE}` : title;
-const robotsContent = 'index, follow';
+const ownContent = languages.includes(currentLang);
+const robotsContent = ownContent ? 'index, follow' : 'noindex, follow';
 
 // Dieselbe Seite in jeder Sprache (nur für Seiten mit Sprachkürzel, nicht für die 404 ohne Kürzel)
 const pathSegments = Astro.url.pathname.split('/').filter(Boolean);
 const hasLangPrefix = isSupportedLang(pathSegments[0]);
 const subPath = pathSegments.length > 1 ? `/${pathSegments.slice(1).join('/')}/` : '/';
-const alternates = hasLangPrefix
-  ? SUPPORTED_LANGS.map((lang) => ({ lang, href: new URL(`/${lang}${subPath}`, siteURL).href }))
+const alternates = hasLangPrefix && ownContent
+  ? languages.map((lang) => ({ lang, href: new URL(`/${lang}${subPath}`, siteURL).href }))
   : [];
 // x-default: Englisch, wie die Weiterleitung ohne passende Browsersprache (FALLBACK_LANG in src/middleware.ts)
 const xDefault = alternates.find((alternate) => alternate.lang === 'en') ?? alternates[0];

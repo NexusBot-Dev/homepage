@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { DEFAULT_LANG, LANG_META, pageLang, SUPPORTED_LANGS } from '../../src/i18n/config';
 import { useTranslations } from '../../src/i18n';
-import { wikiArticlePath } from '../../src/lib/wiki';
+import { localize } from '../../src/lib/translation';
+import { localizeArticle, wikiArticlePath } from '../../src/lib/wiki';
 
 // Sprache an einer Stelle (src/i18n/config.ts): Seiten, Kopfzeile, Suche und Metadaten lesen von dort.
 
@@ -26,6 +27,55 @@ test.describe('helpers', () => {
   });
 });
 
+test('all dictionaries have the same list structure (icons and wiki links go by position)', () => {
+  const shape = (value: unknown): unknown => Array.isArray(value)
+    ? value.map(shape)
+    : value && typeof value === 'object'
+      ? Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, shape(inner)]))
+      : typeof value;
+  const reference = shape(useTranslations('de'));
+  for (const lang of SUPPORTED_LANGS) {
+    expect(shape(useTranslations(lang)), lang).toEqual(reference);
+  }
+  // Feature-Tags (free/premium) müssen überall gleich sein, nicht nur vom selben Typ
+  const tags = (lang: string) => useTranslations(lang).featureList.groups.map((g) => g.features.map((f) => f.tag));
+  for (const lang of SUPPORTED_LANGS) expect(tags(lang), lang).toEqual(tags('de'));
+});
+
+test.describe('content fallback', () => {
+  const article = {
+    slug: 'tickets',
+    title: 'Tickets (DE)',
+    content: '<p>Deutsch</p>',
+    seo_title: 'Ticketsystem einrichten',
+    translations: [
+      { languages_code: 'en-US', title: 'Tickets (EN)', content: '<p>English</p>', seo_title: 'Set up tickets' },
+      { languages_code: 'es-ES', title: 'Tickets (ES)', content: '' },
+    ],
+  };
+
+  test('further languages fall back to English, not German', () => {
+    expect(localize(article, 'pt', ['title', 'content'])).toMatchObject({ title: 'Tickets (EN)', content: '<p>English</p>' });
+    // Spanisch: eigener Titel, leerer Inhalt → englischer Inhalt
+    expect(localize(article, 'es', ['title', 'content'])).toMatchObject({ title: 'Tickets (ES)', content: '<p>English</p>' });
+  });
+
+  test('English without translation still falls back to the German main fields', () => {
+    const onlyGerman = { ...article, translations: [] };
+    expect(localize(onlyGerman, 'en', ['title']).title).toBe('Tickets (DE)');
+    expect(localize(onlyGerman, 'pt', ['title']).title).toBe('Tickets (DE)');
+  });
+
+  test('wiki articles know whether they are translated', () => {
+    expect(localizeArticle(article, 'de')!.translated).toBe(true);
+    expect(localizeArticle(article, 'en')!.translated).toBe(true);
+    expect(localizeArticle(article, 'es')!.translated).toBe(true);
+    const pt = localizeArticle(article, 'pt')!;
+    expect(pt.translated).toBe(false);
+    expect(pt.seo_title).toBe('Set up tickets');   // Rückfall: englischer Artikel mit englischem SEO-Titel
+  });
+});
+
 test.describe('pages', () => {
   test('hreflang lists every language, x-default is English', async ({ page }) => {
     await page.goto('/de/premium/');
@@ -35,7 +85,10 @@ test.describe('pages', () => {
     }
     await expect(page.locator('link[rel="alternate"][hreflang="x-default"]'))
       .toHaveAttribute('href', 'https://trynexus.de/en/premium/');
-    await expect(page.locator('meta[property="og:locale:alternate"]')).toHaveAttribute('content', 'en_US');
+    const ogAlternates = await page.locator('meta[property="og:locale:alternate"]').evaluateAll(
+      (metas) => metas.map((meta) => meta.getAttribute('content')),
+    );
+    expect(ogAlternates).toEqual(SUPPORTED_LANGS.filter((lang) => lang !== 'de').map((lang) => LANG_META[lang].ogLocale));
   });
 
   test('404 without language prefix has no hreflang', async ({ page }) => {

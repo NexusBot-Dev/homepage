@@ -1,17 +1,24 @@
 // Wiki-Artikel aus Directus (doc_articles): Übersetzung wählen und den Titel für Browser-Tab und Suchmaschinen bauen.
 
-import { findTranslation, localize, type Translatable } from './translation';
+import { CONTENT_FALLBACK_LANG, DEFAULT_LANG } from '../i18n/config';
+import { findTranslation, isTranslated, localize, type Translatable } from './translation';
 
 /** Felder in der Sprache der Seite ('de' → 'de-DE' usw.); Hauptfelder des Eintrags sind Deutsch. */
 export function localizeArticle<T extends Translatable>(item: T | null | undefined, targetLang: string) {
   if (!item) return null;
   const target = targetLang.toLowerCase();
   const translatedSeoTitle = findTranslation(item, target)?.seo_title;
-  // Kein Rückgriff auf den deutschen SEO-Titel auf englischen Seiten: dann lieber der englische Titel
-  const fallbackSeoTitle = target === 'de' ? item.seo_title : '';
+  // Kein Rückgriff auf den deutschen SEO-Titel auf anderssprachigen Seiten: dann lieber der Titel in der Sprache.
+  // Weitere Sprachen ohne eigenen Text zeigen den englischen Artikel, dann auch dessen SEO-Titel.
+  const translated = isTranslated(item, target);
+  const fallbackSeoTitle = target === DEFAULT_LANG
+    ? item.seo_title
+    : translated ? '' : findTranslation(item, CONTENT_FALLBACK_LANG)?.seo_title;
   return {
     ...localize(item, target, ['title', 'description', 'content']),
     seo_title: String(translatedSeoTitle || fallbackSeoTitle || ''),
+    /** false: die Seite zeigt den Artikel einer anderen Sprache (Rückfall) — nicht indexieren, nicht in die Sitemap */
+    translated,
   };
 }
 

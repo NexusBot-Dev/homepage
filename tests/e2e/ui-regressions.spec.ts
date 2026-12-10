@@ -226,7 +226,7 @@ test.describe('seo regressions', () => {
   test('sitemap and robots are crawlable', async ({ page }) => {
     const sitemap = await page.goto('/sitemap.xml');
     expect(sitemap?.ok()).toBe(true);
-    for (const lang of ['de', 'en']) {
+    for (const lang of ['de', 'en', 'es', 'pt']) {
       for (const path of ['', 'features/', 'premium/']) {
         await expect(page.locator('body')).toContainText(`https://trynexus.de/${lang}/${path}`);
       }

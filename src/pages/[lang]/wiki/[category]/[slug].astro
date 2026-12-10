@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import { getWiki } from '../../../../lib/content';
-import { useTranslations, pageLang } from '../../../../i18n';
+import { SUPPORTED_LANGS, useTranslations, pageLang } from '../../../../i18n';
+import { isTranslated } from '../../../../lib/translation';
 import { findWikiArticle, wikiArticlePath, wikiPageTitle } from '../../../../lib/wiki';
 import { lastModified, parseDate, wikiArticleJsonLd } from '../../../../lib/seo';
 import { SITE_URL } from '../../../../config';
@@ -47,6 +48,9 @@ if (redirectCategory) {
   return Astro.redirect(wikiArticlePath(lang, redirectCategory, currentArticle.slug), 301);
 }
 
+// Sprachen mit eigenem Text; ohne Übersetzung zeigt die Seite den englischen (bzw. deutschen) Artikel → noindex
+const articleLanguages = SUPPORTED_LANGS.filter((l) => isTranslated(currentArticle, l));
+
 const description = currentArticle.description || meta.wikiArticle.replace('{title}', currentArticle.title);
 const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 // Artikel + Breadcrumb für Google (src/lib/seo.ts); Daten aus den Directus-Systemfeldern, falls vorhanden
@@ -66,6 +70,7 @@ const articleJsonLd = wikiArticleJsonLd({
   title={wikiPageTitle(currentArticle)}
   appendSiteTitle={false}
   description={description}
+  languages={articleLanguages}
   jsonLd={articleJsonLd}
 >
   <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">

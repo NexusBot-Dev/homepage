@@ -46,8 +46,8 @@ test.describe('Sprachmenü', () => {
 
     await langButton(page).click();
     const links = langMenu(page).getByRole('link');
-    await expect(links).toHaveText(['Deutsch', 'English']);
-    for (const [name, lang, flag] of [['Deutsch', 'de', 'de'], ['English', 'en', 'gb']]) {
+    await expect(links).toHaveText(['Deutsch', 'English', 'Español', 'Português']);
+    for (const [name, lang, flag] of [['Deutsch', 'de', 'de'], ['English', 'en', 'gb'], ['Español', 'es', 'es'], ['Português', 'pt', 'br']]) {
       const link = langMenu(page).getByRole('link', { name });
       await expect(link).toHaveAttribute('lang', lang);
       await expect(link.locator('img')).toHaveAttribute('src', `/flags/${flag}.svg`);

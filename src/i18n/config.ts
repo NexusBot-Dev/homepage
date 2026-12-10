@@ -1,4 +1,4 @@
-export const SUPPORTED_LANGS = ['de', 'en'] as const;
+export const SUPPORTED_LANGS = ['de', 'en', 'es', 'pt'] as const;
 export type Lang = (typeof SUPPORTED_LANGS)[number];
 export const DEFAULT_LANG: Lang = 'de';
 
@@ -21,7 +21,17 @@ export const LANG_META: Record<Lang, {
 }> = {
   de: { locale: 'de-DE', ogLocale: 'de_DE', ogImage: '/og-image.png', flag: '/flags/de.svg', short: 'DE', name: 'Deutsch' },
   en: { locale: 'en-US', ogLocale: 'en_US', ogImage: '/og-image-en.png', flag: '/flags/gb.svg', short: 'EN', name: 'English' },
+  // Vorschaubild vorerst Englisch, bis es einen Hero-Screenshot in der Sprache gibt
+  es: { locale: 'es-ES', ogLocale: 'es_ES', ogImage: '/og-image-en.png', flag: '/flags/es.svg', short: 'ES', name: 'Español' },
+  // Brasilianisches Portugiesisch: dort sitzt der Großteil der portugiesischsprachigen Discord-Nutzer
+  pt: { locale: 'pt-BR', ogLocale: 'pt_BR', ogImage: '/og-image-en.png', flag: '/flags/br.svg', short: 'PT', name: 'Português' },
 };
+
+/**
+ * Inhalte aus Directus ohne Übersetzung in der Sprache der Seite: Deutsch ist das Hauptfeld, Englisch der Rückfall
+ * für alle weiteren Sprachen (eine spanische Seite zeigt lieber Englisch als Deutsch).
+ */
+export const CONTENT_FALLBACK_LANG: Lang = 'en';
 
 export function isSupportedLang(value: string | undefined): value is Lang {
   return !!value && (SUPPORTED_LANGS as readonly string[]).includes(value);

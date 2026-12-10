@@ -4,6 +4,7 @@ import { getWiki } from '../lib/content';
 import { categoryIdOf, wikiArticlePath } from '../lib/wiki';
 import { DEFAULT_LANG, SUPPORTED_LANGS } from '../i18n/config';
 import { lastModified } from '../lib/seo';
+import { isTranslated } from '../lib/translation';
 
 type SitemapEntry = {
   path: string;
@@ -54,7 +55,8 @@ export const GET: APIRoute = async () => {
       if (!artSlug || !catSlug) continue;
 
       const lastmod = lastModified(art);
-      for (const lang of SUPPORTED_LANGS) {
+      // Nur Sprachen mit eigenem Text: Seiten mit Rückfall auf eine andere Sprache sind noindex
+      for (const lang of SUPPORTED_LANGS.filter((l) => isTranslated(art, l))) {
         wikiEntries.push({
           path: wikiArticlePath(lang, catSlug, artSlug),
           lastmod,
