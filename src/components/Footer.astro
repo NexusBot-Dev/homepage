@@ -4,7 +4,7 @@ import logoImg from '../assets/logo.png';
 
 import { BRAND_NAME } from '../config';
 import { localizedPath } from '../utils/navigation';
-import { useTranslations } from '../i18n';
+import { legalLang, useTranslations } from '../i18n';
 
 interface Props {
   lang: string;
@@ -12,6 +12,8 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+// Rechtstexte nur auf Deutsch/Englisch: direkt dorthin verlinken statt über die Weiterleitung
+const legal = legalLang(lang);
 
 const footerGroups = [
   {
@@ -32,9 +34,9 @@ const footerGroups = [
   {
     title: t.footer.legalGroup,
     links: [
-      { label: t.footer.imprint, href: localizedPath(lang, '/imprint') },
-      { label: t.footer.privacy, href: localizedPath(lang, '/privacy') },
-      { label: t.footer.terms, href: localizedPath(lang, '/terms') },
+      { label: t.footer.imprint, href: localizedPath(legal, '/imprint/') },
+      { label: t.footer.privacy, href: localizedPath(legal, '/privacy/') },
+      { label: t.footer.terms, href: localizedPath(legal, '/terms/') },
     ],
   },
   {

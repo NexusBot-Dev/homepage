@@ -359,7 +359,7 @@ export const de: Dictionary = {
     invite: 'Nexus einladen',
   },
   meta: {
-    siteDescription: 'Der fokussierte Discord Bot für Streamer und Gaming-Communities. Sofortige Alerts, Raid-Schutz in Echtzeit - ohne Ballast, ohne Füllfunktionen.',
+    siteDescription: 'The focused Discord bot for streamers and gaming communities. Instant alerts, real-time raid defense - no bloat, no filler.',
     homeTitle: 'Nexus - Kostenloser Discord Bot für Streamer & Communities',
     homeDescription: 'Kostenloser Discord Bot für Streamer und Gaming-Communities: Live-Alerts für Twitch, YouTube & Kick, Anti-Nuke-Schutz, Levelsystem, Tickets und Dashboard.',
     featuresTitle: 'Discord Bot Features im Überblick',

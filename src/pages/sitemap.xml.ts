@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { SITE_URL } from '../config';
 import { getWiki } from '../lib/content';
 import { categoryIdOf, wikiArticlePath } from '../lib/wiki';
-import { DEFAULT_LANG, SUPPORTED_LANGS } from '../i18n/config';
+import { DEFAULT_LANG, LEGAL_LANGS, SUPPORTED_LANGS, isLegalPage } from '../i18n/config';
 import { lastModified } from '../lib/seo';
 import { isTranslated } from '../lib/translation';
 
@@ -67,10 +67,13 @@ export const GET: APIRoute = async () => {
     console.error("Sitemap Directus Fetch Error:", error);
   }
 
+  // Rechtstexte nur auf Deutsch und Englisch, die anderen Sprachen leiten dorthin weiter (src/middleware.ts)
   const localizedEntries: SitemapEntry[] = SUPPORTED_LANGS.flatMap((lang) =>
-    localizedStaticPaths.map((path) => ({
-      path: path === '/' ? `/${lang}/` : `/${lang}${path}`,
-    }))
+    localizedStaticPaths
+      .filter((path) => !isLegalPage(path.split('/')[1]) || LEGAL_LANGS.includes(lang))
+      .map((path) => ({
+        path: path === '/' ? `/${lang}/` : `/${lang}${path}`,
+      }))
   );
 
   const entries: SitemapEntry[] = [

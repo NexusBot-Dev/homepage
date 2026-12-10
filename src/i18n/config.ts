@@ -33,6 +33,22 @@ export const LANG_META: Record<Lang, {
  */
 export const CONTENT_FALLBACK_LANG: Lang = 'en';
 
+/**
+ * Rechtstexte (Impressum, Datenschutz, AGB) gibt es nur auf Deutsch und Englisch. Weitere Sprachen leiten dauerhaft
+ * auf die englische Fassung weiter (src/middleware.ts), statt denselben Text unter mehreren Adressen zu zeigen.
+ */
+export const LEGAL_PAGES = ['imprint', 'privacy', 'terms'] as const;
+export const LEGAL_LANGS: readonly Lang[] = ['de', 'en'];
+
+/** Sprache, in der es die Rechtstexte für diese Seitensprache gibt: de/en selbst, alle weiteren Englisch. */
+export function legalLang(lang: string): Lang {
+  return (LEGAL_LANGS as readonly string[]).includes(lang) ? (lang as Lang) : CONTENT_FALLBACK_LANG;
+}
+
+export function isLegalPage(segment: string | undefined): boolean {
+  return !!segment && (LEGAL_PAGES as readonly string[]).includes(segment);
+}
+
 export function isSupportedLang(value: string | undefined): value is Lang {
   return !!value && (SUPPORTED_LANGS as readonly string[]).includes(value);
 }

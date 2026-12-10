@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPage } from '../../lib/content';
-import { useTranslations, pageLang } from '../../i18n';
+import { LEGAL_LANGS, useTranslations, pageLang } from '../../i18n';
 
 const lang = pageLang(Astro.locals);
 const t = useTranslations(lang);
@@ -24,7 +24,7 @@ try {
 }
 ---
 
-<BaseLayout title={pageData.title} description={t.meta.imprint}>
+<BaseLayout title={pageData.title} description={t.meta.imprint} languages={LEGAL_LANGS}>
   <section class="py-24 max-w-3xl mx-auto px-6">
     <h1 class="text-4xl md:text-5xl font-heading font-extrabold text-white mb-8">{pageData.title}</h1>
     <div class="prose prose-invert max-w-none space-y-6 text-slate-300">
