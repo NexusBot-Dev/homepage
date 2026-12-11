@@ -40,12 +40,27 @@ function fallbackTranslation(item: Translatable, lang: string): Translation | un
   return findTranslation(item, CONTENT_FALLBACK_LANG);
 }
 
+/** Hat das Feld echten Inhalt? Leeres WYSIWYG („<p></p>“, „<p>&nbsp;</p>“) und reine Leerzeichen zählen nicht. */
+function hasText(value: unknown): boolean {
+  return text(value)
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;|&#160;/g, ' ')
+    .trim() !== '';
+}
+
 /**
- * Gibt es den Eintrag in dieser Sprache? Deutsch immer (Hauptfelder), sonst nur mit eigener Übersetzung —
- * ein Rückfall auf Englisch oder Deutsch zählt nicht.
+ * Gibt es den Eintrag in dieser Sprache? Deutsch immer (Hauptfelder), sonst nur mit eigener, fertiger Übersetzung:
+ * alle requiredFields ausgefüllt. Ein halb angelegter Eintrag (z. B. nur der Titel) zählt noch nicht — die Seite
+ * zeigt dann weiter den Rückfall und bleibt noindex. Ein Rückfall auf Englisch oder Deutsch zählt nie.
  */
-export function isTranslated(item: Translatable, lang: string): boolean {
-  return lang.toLowerCase() === DEFAULT_LANG || findTranslation(item, lang) !== undefined;
+export function isTranslated(
+  item: Translatable,
+  lang: string,
+  requiredFields: readonly string[] = ['title', 'content'],
+): boolean {
+  if (lang.toLowerCase() === DEFAULT_LANG) return true;
+  const translation = findTranslation(item, lang);
+  return translation !== undefined && requiredFields.every((field) => hasText(translation[field]));
 }
 
 /**

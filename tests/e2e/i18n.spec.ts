@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { DEFAULT_LANG, LANG_META, pageLang, SUPPORTED_LANGS } from '../../src/i18n/config';
 import { useTranslations } from '../../src/i18n';
-import { localize } from '../../src/lib/translation';
+import { isTranslated, localize } from '../../src/lib/translation';
 import { localizeArticle, wikiArticlePath } from '../../src/lib/wiki';
 
 // Sprache an einer Stelle (src/i18n/config.ts): Seiten, Kopfzeile, Suche und Metadaten lesen von dort.
@@ -69,10 +69,38 @@ test.describe('content fallback', () => {
   test('wiki articles know whether they are translated', () => {
     expect(localizeArticle(article, 'de')!.translated).toBe(true);
     expect(localizeArticle(article, 'en')!.translated).toBe(true);
-    expect(localizeArticle(article, 'es')!.translated).toBe(true);
+    // Spanisch hat nur einen Titel, der Content ist leer: halb angelegt, zählt noch nicht
+    expect(localizeArticle(article, 'es')!.translated).toBe(false);
     const pt = localizeArticle(article, 'pt')!;
     expect(pt.translated).toBe(false);
     expect(pt.seo_title).toBe('Set up tickets');   // Rückfall: englischer Artikel mit englischem SEO-Titel
+  });
+});
+
+test.describe('isTranslated', () => {
+  const withEs = (es: Record<string, unknown>) => ({ title: 'DE', content: '<p>DE</p>', translations: [{ languages_code: 'es-ES', ...es }] });
+
+  test('German always counts, other languages need a finished translation', () => {
+    expect(isTranslated({ title: 'DE', content: '<p>DE</p>', translations: [] }, 'de')).toBe(true);
+    expect(isTranslated(withEs({ title: 'ES', content: '<p>Texto</p>' }), 'es')).toBe(true);
+    expect(isTranslated(withEs({ title: 'ES', content: '<p>Texto</p>' }), 'pt')).toBe(false);
+  });
+
+  test('half-created entries do not count', () => {
+    expect(isTranslated(withEs({ title: 'ES', content: '' }), 'es')).toBe(false);
+    expect(isTranslated(withEs({ title: 'ES', content: null }), 'es')).toBe(false);
+    expect(isTranslated(withEs({ title: '', content: '<p>Texto</p>' }), 'es')).toBe(false);
+    expect(isTranslated(withEs({ title: '   ', content: '<p>Texto</p>' }), 'es')).toBe(false);
+  });
+
+  test('an empty editor is empty, even with markup', () => {
+    for (const content of ['<p></p>', '<p>&nbsp;</p>', '<p><br></p>', '<h2> </h2>\n<p></p>']) {
+      expect(isTranslated(withEs({ title: 'ES', content }), 'es'), content).toBe(false);
+    }
+  });
+
+  test('description and SEO title are optional', () => {
+    expect(isTranslated(withEs({ title: 'ES', content: '<p>Texto</p>', description: '', seo_title: null }), 'es')).toBe(true);
   });
 });
 
