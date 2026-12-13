@@ -1,5 +1,5 @@
 ---
-import { badgeConfig, formatDate, groupByMonth, parseBadges } from '../lib/changelog';
+import { badgeStyle, formatDate, groupByMonth, parseBadges } from '../lib/changelog';
 
 interface Props {
   releases: any[];
@@ -32,11 +32,8 @@ const firstId = releases[0]?.id;
                   <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                     {item.version}
                   </span>
-                  {parseBadges(item.badge).map((bKey: string) => {
-                    const conf = badgeConfig[bKey.toLowerCase()] || {
-                      label: bKey,
-                      class: "bg-slate-800 text-slate-300 border-slate-700"
-                    };
+                  {parseBadges(item.badge).map((bKey) => {
+                    const conf = badgeStyle(bKey);
                     return (
                       <span class={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${conf.class}`}>
                         {conf.label}

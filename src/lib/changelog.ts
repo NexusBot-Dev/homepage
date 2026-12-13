@@ -31,20 +31,26 @@ export const groupByMonth = (releases: any[], lang: string) => {
   return groups;
 };
 
-// Badges sauber in eine Liste aufteilen
-export const parseBadges = (badgeField: any): string[] => {
-  if (Array.isArray(badgeField)) return badgeField;
+// Nur nicht-leere Texte: eine Zahl oder ein Objekt im Feld darf die Seite nicht mit einem TypeError abstürzen lassen
+const onlyText = (values: unknown[]): string[] =>
+  values.filter((value): value is string => typeof value === 'string').map((value) => value.trim()).filter(Boolean);
+
+// Badges sauber in eine Liste aufteilen (Directus liefert je nach Feldtyp Liste, JSON-Text oder Komma-Liste)
+export const parseBadges = (badgeField: unknown): string[] => {
+  if (Array.isArray(badgeField)) return onlyText(badgeField);
   if (typeof badgeField === 'string' && badgeField.trim().length > 0) {
     try {
-      const parsed = JSON.parse(badgeField);
-      if (Array.isArray(parsed)) return parsed;
+      const parsed: unknown = JSON.parse(badgeField);
+      if (Array.isArray(parsed)) return onlyText(parsed);
     } catch {}
-    return badgeField.split(',').map((b) => b.trim());
+    return onlyText(badgeField.split(','));
   }
   return [];
 };
 
-export const badgeConfig: Record<string, { label: string; class: string }> = {
+type BadgeStyle = { label: string; class: string };
+
+export const badgeConfig: Record<string, BadgeStyle> = {
   feature: {
     label: "🚀 Feature",
     class: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
@@ -62,3 +68,11 @@ export const badgeConfig: Record<string, { label: string; class: string }> = {
     class: "bg-purple-500/10 text-purple-400 border-purple-500/30"
   }
 };
+
+/** Darstellung eines Badges; unbekannte (auch „constructor“, „__proto__“ …) als neutrales Badge mit eigenem Text. */
+export function badgeStyle(key: string): BadgeStyle {
+  const known = key.toLowerCase();
+  return Object.hasOwn(badgeConfig, known)
+    ? badgeConfig[known]
+    : { label: key, class: 'bg-slate-800 text-slate-300 border-slate-700' };
+}

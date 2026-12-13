@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { cached, clearCache } from '../../src/lib/cache';
 import { readFileSync } from 'node:fs';
 import { CMS_CLASSES, sanitizeHtml } from '../../src/lib/sanitize';
+import { badgeStyle, parseBadges } from '../../src/lib/changelog';
 import { localize } from '../../src/lib/translation';
 
 // Datenschicht ohne Directus: Bereinigung des WYSIWYG-HTML (src/lib/sanitize.ts), Cache (src/lib/cache.ts)
@@ -9,9 +10,32 @@ import { localize } from '../../src/lib/translation';
 
 test.describe('sanitizeHtml', () => {
   test('keeps normal formatting', () => {
-    const html = '<h2 id="setup">Setup</h2><p style="text-align:center">Text mit <strong>fett</strong> und '
+    const html = '<h2>Setup</h2><p style="text-align:center">Text mit <strong>fett</strong> und '
       + '<a href="https://discord.com/">Link</a></p><ul><li>Eins</li></ul><pre><code class="language-js">x</code></pre>';
     expect(sanitizeHtml(html)).toBe(html);
+  });
+
+  test('heading IDs get a prefix, anchors follow, name attributes are dropped (no DOM clobbering)', () => {
+    expect(sanitizeHtml('<h2 id="setup">Setup</h2><a href="#setup">Zum Setup</a>'))
+      .toBe('<h2 id="content-setup">Setup</h2><a href="#content-setup">Zum Setup</a>');
+    expect(sanitizeHtml('<h2 id="_paq">x</h2>')).toBe('<h2 id="content-_paq">x</h2>');
+    expect(sanitizeHtml('<h3 id="a b&quot;c">x</h3>')).toBe('<h3>x</h3>');
+    expect(sanitizeHtml('<a name="_paq" href="#">x</a>')).toBe('<a href="#">x</a>');
+  });
+
+  test('images only from this website', () => {
+    expect(sanitizeHtml('<img src="/dashboard.png" alt="a">')).toBe('<img src="/dashboard.png" alt="a" />');
+    expect(sanitizeHtml('<img src="https://trynexus.de/welcome.png">')).toBe('<img src="https://trynexus.de/welcome.png" />');
+    for (const src of [
+      'https://tracker.example/pixel.gif',
+      'http://trynexus.de/a.png',
+      '//evil.example/a.png',
+      '/\t/evil.example/a.png',
+      'data:image/svg+xml;base64,PHN2Zz4=',
+    ]) {
+      expect(sanitizeHtml(`<p>a<img src="${src}">b</p>`), src).toBe('<p>ab</p>');
+    }
+    expect(sanitizeHtml('<img alt="ohne src">')).toBe('');
   });
 
   test('removes scripts, event handlers, forms and iframes', () => {
@@ -126,5 +150,21 @@ test.describe('localize', () => {
     const de = localize(item, 'de', ['title', 'description']);
     expect(de.title).toBe('Titel');
     expect(de.description).toBe('');
+  });
+});
+
+test.describe('changelog badges', () => {
+  test('only text badges, whatever Directus delivers', () => {
+    expect(parseBadges(['feature', 1, null, { a: 1 }, ' fix '])).toEqual(['feature', 'fix']);
+    expect(parseBadges('["security", 2]')).toEqual(['security']);
+    expect(parseBadges('feature, ,fix')).toEqual(['feature', 'fix']);
+    expect(parseBadges(42)).toEqual([]);
+  });
+
+  test('unknown keys, including prototype names, render as neutral badge', () => {
+    expect(badgeStyle('Feature').label).toBe('🚀 Feature');
+    for (const key of ['constructor', '__proto__', 'toString']) {
+      expect(badgeStyle(key)).toEqual({ label: key, class: 'bg-slate-800 text-slate-300 border-slate-700' });
+    }
   });
 });

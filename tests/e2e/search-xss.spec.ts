@@ -14,6 +14,10 @@ const maliciousIndex = [
   },
   { title: 'xss-probe extern', description: '', slug: '//evil.example/', type: 'Wiki', lang: 'de' },
   { title: 'xss-probe script', description: '', slug: 'javascript:alert(1)', type: 'Wiki', lang: 'de' },
+  // Browser entfernen Tab/CR/LF aus Adressen: daraus würde //evil.example
+  { title: 'xss-probe tab', description: '', slug: '/\t/evil.example/', type: 'Wiki', lang: 'de' },
+  { title: 'xss-probe newline', description: '', slug: '/\n/evil.example/', type: 'Wiki', lang: 'de' },
+  { title: 'xss-probe backslash', description: '', slug: '/\\evil.example/', type: 'Wiki', lang: 'de' },
 ];
 
 test('search results render CMS text as text and drop foreign links', async ({ page }) => {

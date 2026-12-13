@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, passthroughImageService } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import node from '@astrojs/node';
 import mdx from '@astrojs/mdx';
@@ -17,6 +17,13 @@ export default defineConfig({
 
   build: {
     inlineStylesheets: 'always'
+  },
+
+  // Keine Bildumrechnung zur Laufzeit: über /_image konnte jeder beliebige Formate und Qualitäten anfordern, eine einzige
+  // AVIF-Anfrage kostete Sekunden CPU (DoS ohne Login). Bilder liegen fertig verkleinert in src/assets bzw. public/.
+  // nginx liefert für /_image zusätzlich 404.
+  image: {
+    service: passthroughImageService()
   },
 
   // Strikte CSP für Scripts: Astro schickt sie bei SSR als HTTP-Header (Hashes für eventuelle Inline-Scripts).

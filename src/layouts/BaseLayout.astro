@@ -103,7 +103,6 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     <link rel="icon" type="image/svg+xml" href={resolvePath('/favicon.svg')} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="sitemap" href={resolvePath('/sitemap.xml')} />
-    <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     <meta name="robots" content={robotsContent} />
 
@@ -138,8 +137,11 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 
     <!-- Matomo -->
     <script>
-    // Gebündelt statt is:inline, damit Astro den Hash für die CSP kennt
-    var _paq = (window as any)._paq = (window as any)._paq || [];
+    // Gebündelt statt is:inline, damit Astro den Hash für die CSP kennt.
+    // Nur ein echtes Array übernehmen: ein Element mit id/name „_paq“ (z. B. aus CMS-Inhalten) taucht sonst als
+    // window._paq auf (DOM-Clobbering) und bricht das Tracking ab.
+    const existingQueue = (window as any)._paq;
+    var _paq = (window as any)._paq = Array.isArray(existingQueue) ? existingQueue : [];
     /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
     _paq.push(["setDoNotTrack", true]);
     _paq.push(["disableCookies"]);

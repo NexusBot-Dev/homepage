@@ -149,9 +149,16 @@ const t = useTranslations(Astro.props.lang).search;
     // Adresse einsetzen, nie als HTML — sonst ließe sich über einen Wiki-Titel Markup in die Seite schleusen.
     function safeHref(slug: unknown): string | null {
       const path = String(slug ?? '');
-      // Nur Pfade auf dieser Website: beginnt mit genau einem „/“ (kein //host, kein javascript:)
-      if (!path.startsWith('/') || path.startsWith('//') || path.startsWith('/\\')) return null;
-      return `${basePath}${path.slice(1)}`;
+      // Nur Pfade auf dieser Website. Nicht per Textvergleich prüfen, sondern so auflösen wie der Browser: der
+      // entfernt Tab/CR/LF, aus „/\t/evil.example“ würde sonst ein Link auf einen fremden Host.
+      if (!path.startsWith('/')) return null;
+      try {
+        const url = new URL(`${basePath}${path.slice(1)}`, window.location.origin);
+        if (url.origin !== window.location.origin) return null;
+        return `${url.pathname}${url.search}${url.hash}`;
+      } catch {
+        return null;
+      }
     }
 
     function createElement(tag: string, className: string, text?: unknown): HTMLElement {
