@@ -140,3 +140,20 @@ test.describe('Seite lässt sich nicht seitlich verschieben', () => {
     }
   }
 });
+
+// trailingSlash: 'always' — ein interner Link ohne Schrägstrich am Ende kostet bei jedem Klick eine Weiterleitung (301)
+test.describe('Interne Links', () => {
+  for (const lang of ['de', 'en', 'es', 'pt']) {
+    test(`/${lang}/: Kopf, Inhalt und Fuß verlinken direkt mit Schrägstrich am Ende`, async ({ page }) => {
+      await page.goto(`/${lang}/`);
+      const hrefs = await page.locator('a[href^="/"]').evaluateAll((links) =>
+        links.map((a) => a.getAttribute('href')!));
+      expect(hrefs.length).toBeGreaterThan(5);
+      const withoutSlash = hrefs.filter((href) => {
+        const path = href.split(/[?#]/)[0];
+        return !path.endsWith('/') && !/\.[a-z0-9]+$/i.test(path);   // Dateien (z. B. .xml, .png) ausgenommen
+      });
+      expect(withoutSlash).toEqual([]);
+    });
+  }
+});
