@@ -65,7 +65,7 @@ export const es: Dictionary = {
       liveStreamTitle: 'Stream tranquilo y quedada con la comunidad – ¡pasa a saludar!',
       categoryLabel: '🎮 Categoría',
       categoryBefore: 'Just Chatting',
-      categoryAfter: 'Art',
+      categoryAfter: 'Echoes of the Citadel',
       watchButton: 'Ver directo',
       previewAlt: 'Vista previa del stream',
       automodTitle: '🛡️ AutoMod ha intervenido',

@@ -64,7 +64,7 @@ export const de: Dictionary = {
       liveStreamTitle: 'Chill-Stream & Community-Runde – kommt vorbei!',
       categoryLabel: '🎮 Kategorie',
       categoryBefore: 'Just Chatting',
-      categoryAfter: 'Art',
+      categoryAfter: 'Echoes of the Citadel',
       watchButton: 'Zum Stream',
       previewAlt: 'Vorschaubild des Streams',
       automodTitle: '🛡️ AutoMod hat eingegriffen',

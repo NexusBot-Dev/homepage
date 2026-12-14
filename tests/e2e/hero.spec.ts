@@ -82,6 +82,20 @@ test.describe('Hero-Mockup', () => {
     }
   });
 
+  test('Stream-Vorschau lädt aus einer der beiden Größen', async ({ page }) => {
+    await page.goto('/de/');
+    const preview = scene(page, 'live').getByRole('img', { name: de.hero.mockup.previewAlt });
+    await preview.scrollIntoViewIfNeeded();
+    await expect.poll(() => preview.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+    const file = await preview.evaluate((img: HTMLImageElement) => new URL(img.currentSrc).pathname);
+    expect(['/hero-stream-preview-480.webp', '/hero-stream-preview.webp']).toContain(file);
+    for (const path of ['/hero-stream-preview.webp', '/hero-stream-preview-480.webp']) {
+      const res = await page.request.get(path);
+      expect(res.status()).toBe(200);
+      expect(res.headers()['content-type']).toContain('image/webp');
+    }
+  });
+
   test('Kanäle sind per Tastatur bedienbar', async ({ page }) => {
     await page.goto('/de/');
     await tab(page, 'live').focus();
