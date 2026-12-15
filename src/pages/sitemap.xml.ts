@@ -1,15 +1,8 @@
 import type { APIRoute } from 'astro';
 import { SITE_URL } from '../config';
-import { getWiki } from '../lib/content';
-import { categoryIdOf, wikiArticlePath } from '../lib/wiki';
+import { getReleases, getWiki } from '../lib/content';
 import { DEFAULT_LANG, LEGAL_LANGS, SUPPORTED_LANGS, isLegalPage } from '../i18n/config';
-import { lastModified } from '../lib/seo';
-import { isTranslated } from '../lib/translation';
-
-type SitemapEntry = {
-  path: string;
-  lastmod?: Date;
-};
+import { newestReleaseDate, wikiSitemapEntries, type SitemapEntry } from '../lib/sitemap';
 
 const localizedStaticPaths: string[] = [
   '/',
@@ -35,36 +28,21 @@ const formatDate = (date: Date) => date.toISOString().split('T')[0];
 
 export const GET: APIRoute = async () => {
   let wikiEntries: SitemapEntry[] = [];
+  let changelogLastmod: Date | undefined;
 
   try {
     // Slugs sind sprachneutral: eine Abfrage reicht, die Adressen gibt es in jeder Sprache
     const { categories, articles } = await getWiki(DEFAULT_LANG);
-
-    const categoryMap = new Map<string, string>();
-    for (const cat of categories) {
-      if (cat.id && cat.slug) {
-        categoryMap.set(String(cat.id), String(cat.slug).trim());
-      }
-    }
-
-    for (const art of articles) {
-      const artSlug = String(art.slug || '').trim();
-      const catId = categoryIdOf(art.category);
-      const catSlug = catId ? categoryMap.get(catId) : null;
-
-      if (!artSlug || !catSlug) continue;
-
-      const lastmod = lastModified(art);
-      // Nur Sprachen mit eigenem Text: Seiten mit Rückfall auf eine andere Sprache sind noindex
-      for (const lang of SUPPORTED_LANGS.filter((l) => isTranslated(art, l))) {
-        wikiEntries.push({
-          path: wikiArticlePath(lang, catSlug, artSlug),
-          lastmod,
-        });
-      }
-    }
+    wikiEntries = wikiSitemapEntries(categories, articles);
   } catch (error) {
     console.error("Sitemap Directus Fetch Error:", error);
+  }
+
+  try {
+    // Neueste Releases stehen zuerst; das Datum gilt für /changelog/ in allen Sprachen
+    changelogLastmod = newestReleaseDate(await getReleases(DEFAULT_LANG, 1));
+  } catch (error) {
+    console.error("Sitemap Changelog Fetch Error:", error);
   }
 
   // Rechtstexte nur auf Deutsch und Englisch, die anderen Sprachen leiten dorthin weiter (src/middleware.ts)
@@ -73,6 +51,8 @@ export const GET: APIRoute = async () => {
       .filter((path) => !isLegalPage(path.split('/')[1]) || LEGAL_LANGS.includes(lang))
       .map((path) => ({
         path: path === '/' ? `/${lang}/` : `/${lang}${path}`,
+        // Nur wo es ein echtes Änderungsdatum gibt; ein erfundenes (z. B. Build-Zeit) lernt Google zu ignorieren
+        lastmod: path === '/changelog/' ? changelogLastmod : undefined,
       }))
   );
 

@@ -1,6 +1,7 @@
 // Strukturierte Daten (schema.org, JSON-LD) für Google & Co.
 
 import { BRAND_NAME, SITE_URL, SOCIAL_LINKS } from '../config';
+import { findTranslation, type Translatable } from './translation';
 
 type JsonLd = Record<string, unknown>;
 
@@ -40,6 +41,18 @@ export function parseDate(value: unknown): Date | undefined {
 /** Letzte Änderung eines Directus-Eintrags: date_updated, sonst date_created (Systemfelder, falls vorhanden). */
 export function lastModified(item: { date_updated?: unknown; date_created?: unknown; [field: string]: unknown } | null | undefined): Date | undefined {
   return parseDate(item?.date_updated) ?? parseDate(item?.date_created);
+}
+
+/**
+ * Letzte Änderung in einer Sprache: aus der Übersetzung dieser Sprache (eigenes date_updated), sonst aus dem Eintrag
+ * selbst — dort steht der deutsche Text. Dieselbe Wahl wie localize(), das Datum gehört also zum angezeigten Text.
+ * So meldet eine Änderung am deutschen Text nicht auch /en/, /es/ und /pt/ als geändert. Übersetzungen ohne Datum
+ * (vor Einführung des Felds) fallen auf das Datum des Eintrags zurück.
+ */
+export function lastModifiedIn(item: Translatable | null | undefined, lang: string): Date | undefined {
+  if (!item) return undefined;
+  const translation = findTranslation(item, lang);
+  return lastModified(translation) ?? lastModified(item);
 }
 
 type WikiArticleInput = {

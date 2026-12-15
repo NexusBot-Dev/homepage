@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { lastModified, parseDate, wikiArticleJsonLd } from '../../src/lib/seo';
+import { lastModified, lastModifiedIn, parseDate, wikiArticleJsonLd } from '../../src/lib/seo';
 
 // Strukturierte Daten der Wiki-Artikel (src/lib/seo.ts). Die Artikel kommen aus Directus, das in den Tests nicht
 // läuft — deshalb direkt an den Funktionen geprüft.
@@ -66,4 +66,31 @@ test('Änderungsdatum aus Directus: date_updated vor date_created, ungültige We
   expect(lastModified({})).toBeUndefined();
   expect(lastModified(null)).toBeUndefined();
   expect(parseDate('  ')).toBeUndefined();
+});
+
+test('Änderungsdatum je Sprache: Deutsch aus dem Eintrag, sonst aus der Übersetzung', () => {
+  const article = {
+    date_updated: '2026-12-15T19:30:09Z',
+    translations: [
+      { languages_code: 'en-US', date_updated: '2026-12-15T19:21:44Z' },
+      { languages_code: { code: 'es-ES' }, date_updated: '2026-12-10T08:00:00Z' },
+      { languages_code: 'pt-BR', date_updated: null },
+    ],
+  };
+  expect(lastModifiedIn(article, 'de')?.toISOString()).toBe('2026-12-15T19:30:09.000Z');
+  expect(lastModifiedIn(article, 'en')?.toISOString()).toBe('2026-12-15T19:21:44.000Z');
+  expect(lastModifiedIn(article, 'es')?.toISOString()).toBe('2026-12-10T08:00:00.000Z');
+  // Übersetzung ohne Datum (vor Einführung des Felds) oder ganz ohne Übersetzung: Datum des Eintrags
+  expect(lastModifiedIn(article, 'pt')?.toISOString()).toBe('2026-12-15T19:30:09.000Z');
+  expect(lastModifiedIn({ date_updated: '2026-12-01T00:00:00Z' }, 'en')?.toISOString()).toBe('2026-12-01T00:00:00.000Z');
+  expect(lastModifiedIn({ translations: [{ languages_code: 'en-US', date_updated: null }] }, 'en')).toBeUndefined();
+  expect(lastModifiedIn(null, 'de')).toBeUndefined();
+});
+
+test('Änderungsdatum: gibt es eine deutsche Übersetzung, zählt sie — wie beim angezeigten Text', () => {
+  const article = {
+    date_updated: '2026-12-01T00:00:00Z',
+    translations: [{ languages_code: 'de-DE', date_updated: '2026-12-12T00:00:00Z' }],
+  };
+  expect(lastModifiedIn(article, 'de')?.toISOString()).toBe('2026-12-12T00:00:00.000Z');
 });
