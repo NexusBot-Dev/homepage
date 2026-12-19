@@ -141,27 +141,60 @@ export const es: Dictionary = {
     tableFeature: 'Función',
     tableFree: 'Gratis',
     tablePremium: 'Premium',
-    tableRows: [
-      { name: 'Moderación, niveles y roles', free: 'Completo', premium: 'Completo' },
-      { name: 'Avisos de directo (Twitch, Kick y YouTube)', free: '1 por plataforma', premium: '5 Twitch, 5 Kick, 3 YT' },
-      { name: 'Smart Roles (menciones separadas para Twitch, Kick y YT)', free: false, premium: true },
-      { name: 'Horario de Twitch como eventos del servidor', free: '1 streamer', premium: 'Hasta 5 streamers' },
-      { name: 'Eventos del horario con tu propio texto e imagen', free: false, premium: true },
-      { name: 'Embeds guardados', free: 'Hasta 5', premium: 'Hasta 100' },
-      { name: 'Colores y estilo de los embeds', free: 'Verde menta estándar', premium: 'Color libre (hex) y personalizado' },
-      { name: 'Embeds programados', free: false, premium: true },
-      { name: 'Mensajes de bienvenida', free: 'Hasta 1', premium: 'Hasta 5' },
-      { name: 'Mensajes de boost', free: 'Hasta 1', premium: 'Hasta 5' },
-      { name: 'Roles automáticos (miembros y bots)', free: '2 por lista', premium: '5 por lista' },
-      { name: 'Roles por reacción: modo básico', free: 'Todos los roles', premium: 'Todos los roles' },
-      { name: 'Roles por reacción: emojis del servidor', free: true, premium: true },
-      { name: 'Roles por reacción: menú desplegable', free: false, premium: true },
-      { name: 'Roles por reacción: grupos exclusivos (uno u otro)', free: false, premium: true },
-      { name: 'Categorías de tickets', free: 'Hasta 2', premium: 'Hasta 10' },
-      { name: 'Paneles de tickets', free: 'Hasta 1', premium: 'Hasta 5' },
-      { name: 'Formularios de tickets', free: 'Hasta 1', premium: 'Hasta 10' },
-      { name: 'Flujo de tickets (cierre a las 72 h, transcripción por MD y borrado automático)', free: 'Completo', premium: 'Completo' },
+    tableGroups: [
+      {
+        category: 'Streaming',
+        rows: [
+          { name: 'Avisos de directo (Twitch, Kick y YouTube)', free: '1 por plataforma', premium: '5 Twitch, 5 Kick, 3 YT' },
+          { name: 'Multistreaming: un aviso para varias plataformas', free: true, premium: true },
+          { name: 'YouTube: nuevos vídeos y Shorts', free: true, premium: true },
+          { name: 'Smart Roles (menciones separadas para Twitch, Kick y YT)', free: false, premium: true },
+          { name: 'Horario de Twitch como eventos del servidor', free: '1 streamer', premium: 'Hasta 5 streamers' },
+          { name: 'Eventos del horario con tu propio texto e imagen', free: false, premium: true },
+        ],
+      },
+      {
+        category: 'Moderación',
+        rows: [
+          { name: 'Moderación, registros y Anti-Nuke', free: 'Completo', premium: 'Completo' },
+          { name: 'AutoMod (filtros, ajustes predefinidos y canales trampa)', free: 'Completo', premium: 'Completo' },
+          { name: 'Escalado de AutoMod', free: '1 nivel', premium: 'Hasta 5 niveles' },
+        ],
+      },
+      {
+        category: 'Comunidad',
+        rows: [
+          { name: 'Niveles y roles de recompensa', free: 'Completo', premium: 'Completo' },
+          { name: 'Sorteos', free: 'Completo', premium: 'Completo' },
+          { name: 'Mensajes de bienvenida', free: 'Hasta 1', premium: 'Hasta 5' },
+          { name: 'Mensajes de boost', free: 'Hasta 1', premium: 'Hasta 5' },
+          { name: 'Color propio para mensajes de bienvenida, despedida y boost', free: false, premium: true },
+          { name: 'Roles automáticos (miembros y bots)', free: '2 por lista', premium: '5 por lista' },
+          { name: 'Roles por reacción: modo básico', free: 'Todos los roles', premium: 'Todos los roles' },
+          { name: 'Roles por reacción: emojis del servidor', free: true, premium: true },
+          { name: 'Roles por reacción: menú desplegable', free: false, premium: true },
+          { name: 'Roles por reacción: grupos exclusivos (uno u otro)', free: false, premium: true },
+        ],
+      },
+      {
+        category: 'Embeds',
+        rows: [
+          { name: 'Embeds guardados', free: 'Hasta 5', premium: 'Hasta 100' },
+          { name: 'Colores y estilo de los embeds', free: 'Verde menta estándar', premium: 'Color libre (hex) y personalizado' },
+          { name: 'Embeds programados', free: false, premium: true },
+        ],
+      },
+      {
+        category: 'Tickets',
+        rows: [
+          { name: 'Categorías de tickets', free: 'Hasta 2', premium: 'Hasta 10' },
+          { name: 'Paneles de tickets', free: 'Hasta 1', premium: 'Hasta 5' },
+          { name: 'Formularios de tickets', free: 'Hasta 1', premium: 'Hasta 10' },
+          { name: 'Flujo de tickets (cierre automático, transcripción por MD y borrado automático)', free: 'Completo', premium: 'Completo' },
+        ],
+      },
     ],
+    detailsLink: 'Ver todas las diferencias en detalle',
     finalCtaText: '¿Listo para proteger y mejorar tu servidor?',
     finalCtaButton: 'Añadir Nexus a Discord',
   },
@@ -190,7 +223,7 @@ export const es: Dictionary = {
           },
           {
             title: 'Anti-Nuke con restauración automática',
-            description: 'Detecta ataques automáticamente y restaura canales, roles y permisos eliminados, además del nombre, el icono y el banner del servidor, sin pérdida de datos.',
+            description: 'Detecta ataques automáticamente, detiene a los responsables al instante y restaura los canales y roles eliminados, además del nombre, el icono y el banner del servidor. Con permisos de administrador, también con todos sus permisos.',
             tag: 'free',
           },
         ],
@@ -245,7 +278,7 @@ export const es: Dictionary = {
           },
           {
             title: 'Avisos de directo',
-            description: 'Notificaciones en vivo para Twitch, Kick y YouTube en cuanto tu streamer empieza a emitir.',
+            description: 'Notificaciones en vivo para Twitch, Kick y YouTube en cuanto tu streamer empieza a emitir. Con canales vinculados, un multistream genera un solo aviso, y en YouTube también puedes anunciar nuevos vídeos y Shorts.',
             tag: 'free',
           },
           {
@@ -260,7 +293,7 @@ export const es: Dictionary = {
         features: [
           {
             title: 'Sistema de tickets',
-            description: 'Varios paneles de tickets con botones o menú desplegable, cada uno con sus propias categorías. Además, cierre automático a las 72 h y transcripción por MD al resolverse.',
+            description: 'Varios paneles de tickets con botones o menú desplegable, cada uno con sus propias categorías. Además, cierre automático tras el tiempo que elijas y transcripción por MD al resolverse.',
             tag: 'free',
           },
           {
@@ -316,7 +349,7 @@ export const es: Dictionary = {
     },
     card4: {
       title: 'Control total, a un clic.',
-      description: 'Activa o desactiva módulos al instante con el comando /module. Lo que no actives queda completamente invisible. Sin comandos de sobra en tu servidor ni spam molesto del bot en el chat.',
+      description: 'Activa o desactiva módulos al instante con /module o desde el panel. Lo que desactives queda completamente inactivo: sin mensajes, sin seguimiento y sin spam del bot en el chat.',
     },
     fullListLink: 'Ver todas las funciones en detalle',
   },
@@ -335,24 +368,24 @@ export const es: Dictionary = {
     subtitle: 'Jugamos con las cartas sobre la mesa y respondemos a tus preguntas.',
     fallback: [
       {
-        question: '¿Por qué la invitación pide permisos de administrador?',
-        answer: "Para que Nexus funcione desde el primer momento en todos los canales, sin que tengas que ajustar permisos a mano. Puedes desmarcar esa casilla al invitarlo y conceder los permisos manualmente. Por seguridad, te recomendamos colocar el rol 'Nexus' justo POR ENCIMA de tu rol de moderación en la jerarquía, pero POR DEBAJO de los administradores. Así el bot puede moderar sin problemas y tu servidor queda totalmente protegido frente a posibles abusos.",
+        question: '¿Nexus necesita permisos de administrador en mi servidor?',
+        answer: '<p><strong>No, no para el funcionamiento normal.</strong> Al invitarlo, Nexus solo solicita los permisos necesarios para la moderación, AutoMod, los niveles, los tickets y los avisos de directo, siguiendo el principio de privilegios mínimos.</p><p><strong>La única excepción es Nexus Shield: </strong>el módulo Anti-Nuke detecta los ataques y detiene a los responsables incluso sin permisos de administrador. Sin embargo, para restaurar los roles y canales eliminados tras un ataque, incluidos sus permisos, Nexus necesita permisos de administrador. Como propietario del servidor, los concedes tú mismo de forma consciente y manual en los ajustes de roles.</p><p>Para la máxima seguridad, te recomendamos colocar el rol de Nexus en la jerarquía justo por encima de tus moderadores, pero por debajo de la administración del servidor. Con <code>/diagnose</code> puedes comprobar en cualquier momento si Nexus tiene todos los permisos necesarios y está bien situado en la jerarquía.</p>',
       },
       {
-        question: '¿El bot es realmente gratis?',
-        answer: 'Sí, todas las funciones básicas como niveles, moderación y roles por reacción son 100 % gratis, sin muro de pago. Premium añade límites más altos y funciones de comodidad como los embeds programados – lo que hoy es gratis, seguirá siéndolo.',
+        question: '¿Nexus es realmente gratis?',
+        answer: '<p>Sí, puedes usar Nexus en tu servidor de forma totalmente gratuita. Todas las funciones básicas, como la moderación, el sistema de niveles o los avisos de directo, están disponibles sin restricciones. Nuestro modelo Premium opcional está pensado para usuarios avanzados que quieren más capacidad o personalizaciones estéticas; las funciones principales siguen siendo gratis para todos.</p>',
       },
       {
-        question: '¿Se venden alguna vez los datos de mi servidor o el historial del chat?',
-        answer: 'Nunca. La privacidad es la razón principal por la que existe Nexus. No creamos perfiles de usuarios entre servidores, no vendemos datos a intermediarios y solo registramos lo estrictamente necesario para funciones como los registros de moderación. Seguro y transparente.',
+        question: '¿Se venden los datos de mi servidor o mis registros de chat?',
+        answer: '<p>Nunca. La privacidad y la protección de datos son principios fundamentales de Nexus. No creamos perfiles de usuario entre servidores, no vendemos ningún dato a redes publicitarias ni a intermediarios de datos y no leemos los historiales de chat. Solo se guarda lo estrictamente necesario para el funcionamiento técnico (como los registros de moderación que tú configures o el XP acumulado) - de forma segura, transparente y sin rastreo oculto.</p>',
       },
       {
         question: '¿Cómo configuro Nexus después de invitarlo?',
-        answer: "Es muy fácil: ejecuta el comando '/setup' en tu servidor. Nexus te guía paso a paso para activar cada módulo, todo con comandos de barra intuitivos.",
+        answer: '<p>Puedes configurar Nexus directamente en el chat o cómodamente desde la interfaz web:</p><ul><li><p><strong>Directamente en Discord:</strong> Simplemente ejecuta el comando <code>/setup</code>. Nexus te guía paso a paso por la configuración básica y la activación de los módulos.</p></li><li><p><strong>Desde el panel:</strong> Inicia sesión en el <a href="https://dashboard.trynexus.de" target="_blank" rel="noopener noreferrer">panel web</a> con tu cuenta de Discord. Allí puedes ajustar en detalle todos los módulos – desde el sistema de niveles y AutoMod hasta los avisos de directo – con una interfaz clara.</p></li></ul>',
       },
       {
         question: '¿Puedo desactivar por completo módulos concretos (p. ej. los niveles)?',
-        answer: "Sí, y eso es lo mejor: el comando '/module' te da control total. Cualquier módulo que desactives queda inactivo en segundo plano. Sin spam, sin comandos sin usar, sin desorden.",
+        answer: '<p>Sí, tienes el control total: con el comando <code>/module</code> o desde el panel web puedes activar y desactivar cada función por separado. Los módulos desactivados quedan completamente inactivos en segundo plano – no se procesan eventos, no se registran mensajes y no se envían notificaciones. Si aun así ejecutas un comando de un módulo inactivo, Nexus te avisa amablemente de que ese módulo está desactivado en este momento.</p>',
       },
     ],
   },

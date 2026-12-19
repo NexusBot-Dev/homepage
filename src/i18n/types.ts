@@ -124,7 +124,12 @@ export interface Dictionary {
     tableFeature: string;
     tableFree: string;
     tablePremium: string;
-    tableRows: { name: string; free: string | boolean; premium: string | boolean }[];
+    /** Vollständige Tabelle, nur auf /premium; die Startseite zeigt die Karten und detailsLink */
+    tableGroups: {
+      category: string;
+      rows: { name: string; free: string | boolean; premium: string | boolean }[];
+    }[];
+    detailsLink: string;
     finalCtaText: string;
     finalCtaButton: string;
   };

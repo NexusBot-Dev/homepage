@@ -141,27 +141,60 @@ export const pt: Dictionary = {
     tableFeature: 'Recurso',
     tableFree: 'Grátis',
     tablePremium: 'Premium',
-    tableRows: [
-      { name: 'Moderação, níveis e cargos', free: 'Completo', premium: 'Completo' },
-      { name: 'Alertas de live (Twitch, Kick e YouTube)', free: '1 por plataforma', premium: '5 Twitch, 5 Kick, 3 YT' },
-      { name: 'Smart Roles (menções separadas para Twitch, Kick e YT)', free: false, premium: true },
-      { name: 'Agenda da Twitch como eventos do servidor', free: '1 streamer', premium: 'Até 5 streamers' },
-      { name: 'Eventos da agenda com seu próprio texto e imagem', free: false, premium: true },
-      { name: 'Embeds salvos', free: 'Até 5', premium: 'Até 100' },
-      { name: 'Cores e estilo dos embeds', free: 'Verde-menta padrão', premium: 'Cor livre (hex) e personalizada' },
-      { name: 'Embeds agendados', free: false, premium: true },
-      { name: 'Mensagens de boas-vindas', free: 'Até 1', premium: 'Até 5' },
-      { name: 'Mensagens de boost', free: 'Até 1', premium: 'Até 5' },
-      { name: 'Cargos automáticos (membros e bots)', free: '2 por lista', premium: '5 por lista' },
-      { name: 'Cargos por reação: modo básico', free: 'Todos os cargos', premium: 'Todos os cargos' },
-      { name: 'Cargos por reação: emojis do servidor', free: true, premium: true },
-      { name: 'Cargos por reação: menu suspenso', free: false, premium: true },
-      { name: 'Cargos por reação: grupos exclusivos (um ou outro)', free: false, premium: true },
-      { name: 'Categorias de tickets', free: 'Até 2', premium: 'Até 10' },
-      { name: 'Painéis de tickets', free: 'Até 1', premium: 'Até 5' },
-      { name: 'Formulários de tickets', free: 'Até 1', premium: 'Até 10' },
-      { name: 'Fluxo de tickets (fechamento em 72 h, transcrição por DM e exclusão automática)', free: 'Completo', premium: 'Completo' },
+    tableGroups: [
+      {
+        category: 'Streaming',
+        rows: [
+          { name: 'Alertas de live (Twitch, Kick e YouTube)', free: '1 por plataforma', premium: '5 Twitch, 5 Kick, 3 YT' },
+          { name: 'Multistreaming: um alerta para várias plataformas', free: true, premium: true },
+          { name: 'YouTube: novos vídeos e Shorts', free: true, premium: true },
+          { name: 'Smart Roles (menções separadas para Twitch, Kick e YT)', free: false, premium: true },
+          { name: 'Agenda da Twitch como eventos do servidor', free: '1 streamer', premium: 'Até 5 streamers' },
+          { name: 'Eventos da agenda com seu próprio texto e imagem', free: false, premium: true },
+        ],
+      },
+      {
+        category: 'Moderação',
+        rows: [
+          { name: 'Moderação, logs e Anti-Nuke', free: 'Completo', premium: 'Completo' },
+          { name: 'AutoMod (filtros, predefinições e canais armadilha)', free: 'Completo', premium: 'Completo' },
+          { name: 'Escalonamento do AutoMod', free: '1 nível', premium: 'Até 5 níveis' },
+        ],
+      },
+      {
+        category: 'Comunidade',
+        rows: [
+          { name: 'Níveis e cargos de recompensa', free: 'Completo', premium: 'Completo' },
+          { name: 'Sorteios', free: 'Completo', premium: 'Completo' },
+          { name: 'Mensagens de boas-vindas', free: 'Até 1', premium: 'Até 5' },
+          { name: 'Mensagens de boost', free: 'Até 1', premium: 'Até 5' },
+          { name: 'Cor própria para mensagens de boas-vindas, despedida e boost', free: false, premium: true },
+          { name: 'Cargos automáticos (membros e bots)', free: '2 por lista', premium: '5 por lista' },
+          { name: 'Cargos por reação: modo básico', free: 'Todos os cargos', premium: 'Todos os cargos' },
+          { name: 'Cargos por reação: emojis do servidor', free: true, premium: true },
+          { name: 'Cargos por reação: menu suspenso', free: false, premium: true },
+          { name: 'Cargos por reação: grupos exclusivos (um ou outro)', free: false, premium: true },
+        ],
+      },
+      {
+        category: 'Embeds',
+        rows: [
+          { name: 'Embeds salvos', free: 'Até 5', premium: 'Até 100' },
+          { name: 'Cores e estilo dos embeds', free: 'Verde-menta padrão', premium: 'Cor livre (hex) e personalizada' },
+          { name: 'Embeds agendados', free: false, premium: true },
+        ],
+      },
+      {
+        category: 'Tickets',
+        rows: [
+          { name: 'Categorias de tickets', free: 'Até 2', premium: 'Até 10' },
+          { name: 'Painéis de tickets', free: 'Até 1', premium: 'Até 5' },
+          { name: 'Formulários de tickets', free: 'Até 1', premium: 'Até 10' },
+          { name: 'Fluxo de tickets (fechamento automático, transcrição por DM e exclusão automática)', free: 'Completo', premium: 'Completo' },
+        ],
+      },
     ],
+    detailsLink: 'Ver todas as diferenças em detalhe',
     finalCtaText: 'Pronto para proteger e turbinar seu servidor?',
     finalCtaButton: 'Adicionar o Nexus ao Discord',
   },
@@ -190,7 +223,7 @@ export const pt: Dictionary = {
           },
           {
             title: 'Anti-Nuke com restauração automática',
-            description: 'Detecta ataques automaticamente e restaura canais, cargos e permissões excluídos, além do nome, ícone e banner do servidor, sem perda de dados.',
+            description: 'Detecta ataques automaticamente, impede os responsáveis na hora e restaura canais e cargos excluídos, além do nome, ícone e banner do servidor. Com permissão de administrador, também com todas as suas permissões.',
             tag: 'free',
           },
         ],
@@ -245,7 +278,7 @@ export const pt: Dictionary = {
           },
           {
             title: 'Alertas de live',
-            description: 'Notificações ao vivo para Twitch, Kick e YouTube assim que seu streamer entra ao vivo.',
+            description: 'Notificações ao vivo para Twitch, Kick e YouTube assim que seu streamer entra ao vivo. Com canais vinculados, um multistream gera um só alerta, e no YouTube você também pode anunciar novos vídeos e Shorts.',
             tag: 'free',
           },
           {
@@ -260,7 +293,7 @@ export const pt: Dictionary = {
         features: [
           {
             title: 'Sistema de tickets',
-            description: 'Vários painéis de tickets com botões ou menu suspenso, cada um com suas próprias categorias. Além disso, fechamento automático após 72 h e transcrição por DM quando resolvido.',
+            description: 'Vários painéis de tickets com botões ou menu suspenso, cada um com suas próprias categorias. Além disso, fechamento automático após o tempo que você escolher e transcrição por DM quando resolvido.',
             tag: 'free',
           },
           {
@@ -316,7 +349,7 @@ export const pt: Dictionary = {
     },
     card4: {
       title: 'Controle total, a um clique.',
-      description: 'Ligue ou desligue módulos na hora com o comando /module. O que você não ativar fica completamente invisível. Sem excesso de comandos no servidor e sem spam chato do bot no chat.',
+      description: 'Ligue ou desligue módulos na hora com /module ou pelo painel. O que você desligar fica totalmente inativo: sem mensagens, sem rastreamento e sem spam do bot no chat.',
     },
     fullListLink: 'Ver todos os recursos em detalhe',
   },
@@ -335,24 +368,24 @@ export const pt: Dictionary = {
     subtitle: 'Jogamos limpo e respondemos às suas perguntas.',
     fallback: [
       {
-        question: 'Por que o convite pede permissão de administrador?',
-        answer: "Para que o Nexus funcione logo de cara em todos os canais, sem você precisar ajustar permissões manualmente. Você pode desmarcar essa opção no convite e conceder as permissões manualmente. Por segurança, recomendamos colocar o cargo 'Nexus' logo ACIMA do seu cargo de moderação na hierarquia, mas ABAIXO dos administradores. Assim o bot modera sem problemas e seu servidor fica totalmente protegido contra possíveis abusos.",
+        question: 'O Nexus precisa de permissão de administrador no meu servidor?',
+        answer: '<p><strong>Não, não para o funcionamento normal.</strong> No convite, o Nexus solicita apenas as permissões necessárias para moderação, AutoMod, níveis, tickets e alertas de live, seguindo o princípio do menor privilégio.</p><p><strong>A única exceção é o Nexus Shield: </strong>o módulo Anti-Nuke detecta ataques e impede os responsáveis mesmo sem permissão de administrador. Porém, para restaurar cargos e canais excluídos após um ataque, incluindo suas permissões, o Nexus precisa de permissão de administrador. Como dono do servidor, você concede essa permissão de forma consciente e manual nas configurações de cargos.</p><p>Para máxima segurança, recomendamos posicionar o cargo do Nexus na hierarquia logo acima dos seus moderadores, mas abaixo da administração do servidor. Com <code>/diagnose</code> você verifica a qualquer momento se o Nexus tem todas as permissões necessárias e está na posição certa da hierarquia.</p>',
       },
       {
-        question: 'O bot é mesmo totalmente grátis?',
-        answer: 'Sim, todos os recursos essenciais como níveis, moderação e cargos por reação são 100% grátis, sem paywall. O Premium acrescenta limites maiores e recursos de conveniência como embeds agendados – o que é grátis hoje continua grátis.',
+        question: 'O Nexus é mesmo gratuito?',
+        answer: '<p>Sim, você pode usar o Nexus no seu servidor de forma totalmente gratuita. Todos os recursos básicos, como moderação, sistema de níveis ou alertas de live, estão disponíveis sem restrições. Nosso modelo Premium opcional é voltado para usuários avançados que querem mais capacidade ou personalizações visuais; os recursos principais continuam gratuitos para todos.</p>',
       },
       {
-        question: 'Os dados do meu servidor ou o histórico do chat são vendidos?',
-        answer: 'Nunca. A privacidade é o principal motivo de o Nexus existir. Não criamos perfis de usuários entre servidores, não vendemos dados para terceiros e só registramos o estritamente necessário para recursos como os logs de moderação. Seguro e transparente.',
+        question: 'Os dados do meu servidor ou os logs do chat são vendidos?',
+        answer: '<p>Nunca. Privacidade e proteção de dados são princípios fundamentais do Nexus. Não criamos perfis de usuários entre servidores, não vendemos nenhum dado para redes de publicidade ou corretores de dados e não lemos o histórico do chat. Só armazenamos o que é estritamente necessário para o funcionamento técnico (como os logs de moderação que você configurar ou o XP acumulado) - de forma segura, transparente e sem rastreamento oculto.</p>',
       },
       {
         question: 'Como configuro o Nexus depois de convidá-lo?',
-        answer: "É fácil: basta usar o comando '/setup' no seu servidor. O Nexus guia você passo a passo para ativar cada módulo, tudo com comandos de barra intuitivos.",
+        answer: '<p>Você pode configurar o Nexus direto no chat ou com mais conforto pela interface web:</p><ul><li><p><strong>Direto no Discord:</strong> Basta usar o comando <code>/setup</code>. O Nexus guia você passo a passo pela configuração básica e pela ativação dos módulos.</p></li><li><p><strong>Pelo painel:</strong> Entre no <a href="https://dashboard.trynexus.de" target="_blank" rel="noopener noreferrer">painel web</a> com sua conta do Discord. Lá você ajusta em detalhe todos os módulos – do sistema de níveis e AutoMod aos alertas de live – com uma interface clara.</p></li></ul>',
       },
       {
         question: 'Posso desativar completamente módulos específicos (por exemplo, os níveis)?',
-        answer: "Sim, e essa é a melhor parte: o comando '/module' dá controle total. Qualquer módulo desativado fica totalmente inativo em segundo plano. Sem spam, sem comandos sobrando, sem bagunça.",
+        answer: '<p>Sim, você tem controle total: com o comando <code>/module</code> ou pelo painel web, você liga e desliga cada recurso separadamente. Módulos desativados ficam totalmente inativos em segundo plano – nenhum evento é processado, nenhuma mensagem é rastreada e nenhuma notificação é enviada. Se mesmo assim você usar um comando de um módulo inativo, o Nexus avisa gentilmente que esse módulo está desligado no momento.</p>',
       },
     ],
   },

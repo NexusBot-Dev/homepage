@@ -140,27 +140,60 @@ export const en: Dictionary = {
     tableFeature: 'Feature',
     tableFree: 'Free',
     tablePremium: 'Premium',
-    tableRows: [
-      { name: 'Moderation, leveling & roles', free: 'Full', premium: 'Full' },
-      { name: 'Stream alerts (Twitch, Kick & YouTube)', free: '1x per platform', premium: '5x Twitch, 5x Kick, 3x YT' },
-      { name: 'Smart Roles (separate pings for Twitch, Kick & YT)', free: false, premium: true },
-      { name: 'Twitch schedule as server events', free: '1 streamer', premium: 'Up to 5 streamers' },
-      { name: 'Schedule events with your own text & image', free: false, premium: true },
-      { name: 'Saved embeds', free: 'Up to 5', premium: 'Up to 100' },
-      { name: 'Embed colors & styling', free: 'Standard mint green', premium: 'Free color choice (hex) & custom' },
-      { name: 'Scheduled embeds', free: false, premium: true },
-      { name: 'Welcome messages', free: 'Up to 1', premium: 'Up to 5' },
-      { name: 'Boost messages', free: 'Up to 1', premium: 'Up to 5' },
-      { name: 'Auto roles (members & bots)', free: '2 per list', premium: '5 per list' },
-      { name: 'Reaction roles: basic mode', free: 'All roles selectable', premium: 'All roles selectable' },
-      { name: 'Reaction roles: custom server emojis', free: true, premium: true },
-      { name: 'Reaction roles: dropdown menu', free: false, premium: true },
-      { name: 'Reaction roles: exclusive groups (either/or)', free: false, premium: true },
-      { name: 'Ticket categories', free: 'Up to 2', premium: 'Up to 10' },
-      { name: 'Ticket panels', free: 'Up to 1', premium: 'Up to 5' },
-      { name: 'Ticket forms', free: 'Up to 1', premium: 'Up to 10' },
-      { name: 'Ticket workflow (72h close, DM transcript & auto-delete)', free: 'Full', premium: 'Full' },
+    tableGroups: [
+      {
+        category: 'Streaming',
+        rows: [
+          { name: 'Stream alerts (Twitch, Kick & YouTube)', free: '1x per platform', premium: '5x Twitch, 5x Kick, 3x YT' },
+          { name: 'Multistreaming: one alert for several platforms', free: true, premium: true },
+          { name: 'YouTube: new videos & Shorts', free: true, premium: true },
+          { name: 'Smart Roles (separate pings for Twitch, Kick & YT)', free: false, premium: true },
+          { name: 'Twitch schedule as server events', free: '1 streamer', premium: 'Up to 5 streamers' },
+          { name: 'Schedule events with your own text & image', free: false, premium: true },
+        ],
+      },
+      {
+        category: 'Moderation',
+        rows: [
+          { name: 'Moderation, logs & anti-nuke', free: 'Full', premium: 'Full' },
+          { name: 'AutoMod (filters, presets & honeypot)', free: 'Full', premium: 'Full' },
+          { name: 'AutoMod escalation', free: '1 step', premium: 'Up to 5 steps' },
+        ],
+      },
+      {
+        category: 'Community',
+        rows: [
+          { name: 'Leveling & role rewards', free: 'Full', premium: 'Full' },
+          { name: 'Giveaways', free: 'Full', premium: 'Full' },
+          { name: 'Welcome messages', free: 'Up to 1', premium: 'Up to 5' },
+          { name: 'Boost messages', free: 'Up to 1', premium: 'Up to 5' },
+          { name: 'Custom color for welcome, goodbye & boost messages', free: false, premium: true },
+          { name: 'Auto roles (members & bots)', free: '2 per list', premium: '5 per list' },
+          { name: 'Reaction roles: basic mode', free: 'All roles selectable', premium: 'All roles selectable' },
+          { name: 'Reaction roles: custom server emojis', free: true, premium: true },
+          { name: 'Reaction roles: dropdown menu', free: false, premium: true },
+          { name: 'Reaction roles: exclusive groups (either/or)', free: false, premium: true },
+        ],
+      },
+      {
+        category: 'Embeds',
+        rows: [
+          { name: 'Saved embeds', free: 'Up to 5', premium: 'Up to 100' },
+          { name: 'Embed colors & styling', free: 'Standard mint green', premium: 'Free color choice (hex) & custom' },
+          { name: 'Scheduled embeds', free: false, premium: true },
+        ],
+      },
+      {
+        category: 'Tickets',
+        rows: [
+          { name: 'Ticket categories', free: 'Up to 2', premium: 'Up to 10' },
+          { name: 'Ticket panels', free: 'Up to 1', premium: 'Up to 5' },
+          { name: 'Ticket forms', free: 'Up to 1', premium: 'Up to 10' },
+          { name: 'Ticket workflow (auto-close, DM transcript & auto-delete)', free: 'Full', premium: 'Full' },
+        ],
+      },
     ],
+    detailsLink: 'See every difference in detail',
     finalCtaText: 'Ready to secure and upgrade your server?',
     finalCtaButton: 'Add Nexus to Discord',
   },
@@ -189,7 +222,7 @@ export const en: Dictionary = {
           },
           {
             title: 'Anti-Nuke Auto-Restore',
-            description: 'Detects attacks automatically and restores deleted channels, roles and permissions as well as the server name, icon and banner without any data loss.',
+            description: 'Detects attacks automatically, stops the attackers right away and restores deleted channels and roles as well as the server name, icon and banner. With Administrator permissions, including all their permissions.',
             tag: 'free',
           },
         ],
@@ -244,7 +277,7 @@ export const en: Dictionary = {
           },
           {
             title: 'Stream Alerts',
-            description: 'Live notifications for Twitch, Kick and YouTube as soon as your streamer goes live.',
+            description: 'Live notifications for Twitch, Kick and YouTube as soon as your streamer goes live. Linked channels turn a multistream into a single alert, and on YouTube you can also announce new videos & Shorts.',
             tag: 'free',
           },
           {
@@ -259,7 +292,7 @@ export const en: Dictionary = {
         features: [
           {
             title: 'Ticket System',
-            description: 'Multiple ticket panels with buttons or a dropdown, each with its own categories. Plus automatic closing after 72h and a DM transcript once resolved.',
+            description: 'Multiple ticket panels with buttons or a dropdown, each with its own categories. Plus automatic closing after a time you choose and a DM transcript once resolved.',
             tag: 'free',
           },
           {
@@ -315,7 +348,7 @@ export const en: Dictionary = {
     },
     card4: {
       title: 'Full control, one click away.',
-      description: 'Turn individual modules on or off instantly with the /module command. Anything you don\u2019t enable stays completely invisible. No command clutter on your server, no annoying bot spam in chat.',
+      description: 'Turn individual modules on or off instantly with /module or in the dashboard. Anything you switch off stays completely idle: no messages, no tracking, no bot spam in chat.',
     },
     fullListLink: 'See all features in detail',
   },
@@ -334,24 +367,24 @@ export const en: Dictionary = {
     subtitle: 'We play with an open hand and answer your questions.',
     fallback: [
       {
-        question: 'Why does the invite request Administrator permissions?',
-        answer: "So Nexus works right away across all channels, without you having to adjust channel permissions manually. You can uncheck that box when inviting and grant permissions manually instead. For security, we recommend placing the 'Nexus' role just ABOVE your moderator role in the hierarchy, but BELOW admins. That way the bot can moderate perfectly while your server stays fully protected from potential exploits.",
+        question: 'Does Nexus require Administrator permissions on my server?',
+        answer: '<p><strong>No, not for standard operation.</strong> During the invite, Nexus only requests the permissions strictly needed for moderation, automod, leveling, tickets, and stream alerts—following the principle of least privilege.</p><p><strong>The only exception is Nexus Shield:</strong> The anti-nuke module detects attacks and stops bad actors even without Administrator rights. However, to restore deleted roles and channels alongside their permissions after an attack, Nexus does require Administrator permissions. As the server owner, you grant this deliberately and manually in your server\'s role settings.</p><p>For optimal security, we recommend placing the Nexus role in the hierarchy just above your moderators, but below your server leadership. You can run <code>/diagnose</code> at any time to verify whether Nexus has all necessary permissions and is correctly positioned in the role hierarchy.</p>',
       },
       {
-        question: 'Is the bot really completely free?',
-        answer: 'Yes, all core features like leveling, moderation and reaction roles are 100% free with no paywall. Premium adds higher limits and convenience features like scheduled embeds \u2013 what is free today stays free.',
+        question: 'Is Nexus really free to use?',
+        answer: '<p>Yes, you can use Nexus on your server completely free of charge. All base features, such as moderation, the leveling system, or stream alerts, are fully available without restrictions. Our optional Premium tier is designed for power users who want extra capacity or cosmetic customizations, the core features remain free for everyone.</p>',
       },
       {
-        question: 'Is my server data or chat log ever sold?',
-        answer: 'Never. Privacy is the main reason Nexus exists. We don\u2019t track user profiles across servers, we don\u2019t sell data to brokers, and we only log what\u2019s strictly necessary for features like moderation logs. Safe and transparent.',
+        question: 'Are my server data or chat logs being sold?',
+        answer: '<p>Never. Privacy and data protection are fundamental core principles of Nexus. We do not build cross-server user profiles, we never sell data to brokers or advertisers, and we do not monitor or store your private chat history. We only store what is strictly necessary for bot functionality (such as your configured moderation logs or XP progress) - secure, transparent, and without hidden tracking.</p>',
       },
       {
-        question: 'How do I set up Nexus after inviting it?',
-        answer: "It's easy: just run the '/setup' command on your server. Nexus walks you through activating each module step by step, all through intuitive slash commands.",
+        question: 'How do I set up Nexus after inviting the bot?',
+        answer: '<p>You can configure Nexus either directly within Discord or via our web interface:</p><ul><li><p><strong>Directly in Discord:</strong> Simply run the <code>/setup</code> slash command. Nexus guides you step-by-step through module activation and baseline settings.</p></li><li><p><strong>Via the Web Dashboard:</strong> Log in to the <a href="https://dashboard.trynexus.de" target="_blank" rel="noopener noreferrer">Web Dashboard</a> using your Discord account. Here you can fine-tune every feature - from leveling and automod to stream alerts—in a clean, visual interface.</p></li></ul>',
       },
       {
         question: 'Can I completely disable individual modules (e.g. leveling)?',
-        answer: "Yes, and that's the best part: the '/module' command gives you full control. Any module you disable goes fully dormant in the background. No spam, no unused commands, no clutter.",
+        answer: '<p>Yes, you have full control: Using the <code>/module</code> command or via the Web Dashboard, you can toggle every feature on or off independently. Disabled modules are completely shut down in the background—no events are processed, no messages tracked, and no alerts fired. If someone runs a command belonging to a disabled module, Nexus simply responds with a short notice that the feature is currently inactive.</p>',
       },
     ],
   },

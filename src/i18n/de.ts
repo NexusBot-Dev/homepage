@@ -140,27 +140,60 @@ export const de: Dictionary = {
     tableFeature: 'Feature',
     tableFree: 'Free',
     tablePremium: 'Premium',
-    tableRows: [
-      { name: 'Moderation, Leveling & Rollen', free: 'Vollständig', premium: 'Vollständig' },
-      { name: 'Stream-Alerts (Twitch, Kick & YouTube)', free: '1x je Plattform', premium: '5x Twitch, 5x Kick, 3x YT' },
-      { name: 'Smart Roles (getrennte Pings für Twitch, Kick & YT)', free: false, premium: true },
-      { name: 'Twitch-Streamplan als Server-Events', free: '1 Streamer', premium: 'Bis zu 5 Streamer' },
-      { name: 'Streamplan-Events mit eigenem Text & Bild', free: false, premium: true },
-      { name: 'Gespeicherte Embeds', free: 'Bis zu 5', premium: 'Bis zu 100' },
-      { name: 'Embed-Farben & Styling', free: 'Standard Mintgrün', premium: 'Freie Farbwahl (Hex) & Custom' },
-      { name: 'Zeitgesteuerte Embeds (Schedules)', free: false, premium: true },
-      { name: 'Welcome-Nachrichten', free: 'Bis zu 1', premium: 'Bis zu 5' },
-      { name: 'Boost-Nachrichten', free: 'Bis zu 1', premium: 'Bis zu 5' },
-      { name: 'Auto-Rollen (Mitglieder & Bots)', free: '2 je Liste', premium: '5 je Liste' },
-      { name: 'Reaction Roles: Basis-Modus', free: 'Alle Rollen wählbar', premium: 'Alle Rollen wählbar' },
-      { name: 'Reaction Roles: eigene Server-Emojis', free: true, premium: true },
-      { name: 'Reaction Roles: Dropdown-Menü', free: false, premium: true },
-      { name: 'Reaction Roles: Exklusiv-Gruppen (Entweder-Oder)', free: false, premium: true },
-      { name: 'Ticket-Kategorien', free: 'Bis zu 2', premium: 'Bis zu 10' },
-      { name: 'Ticket-Panels', free: 'Bis zu 1', premium: 'Bis zu 5' },
-      { name: 'Ticket-Formulare', free: 'Bis zu 1', premium: 'Bis zu 10' },
-      { name: 'Ticket-Workflow (72h-Close, DM-Transkript & Auto-Delete)', free: 'Vollständig', premium: 'Vollständig' },
+    tableGroups: [
+      {
+        category: 'Streaming',
+        rows: [
+          { name: 'Stream-Alerts (Twitch, Kick & YouTube)', free: '1x je Plattform', premium: '5x Twitch, 5x Kick, 3x YT' },
+          { name: 'Multi-Streaming: ein Alert für mehrere Plattformen', free: true, premium: true },
+          { name: 'YouTube: neue Videos & Shorts', free: true, premium: true },
+          { name: 'Smart Roles (getrennte Pings für Twitch, Kick & YT)', free: false, premium: true },
+          { name: 'Twitch-Streamplan als Server-Events', free: '1 Streamer', premium: 'Bis zu 5 Streamer' },
+          { name: 'Streamplan-Events mit eigenem Text & Bild', free: false, premium: true },
+        ],
+      },
+      {
+        category: 'Moderation',
+        rows: [
+          { name: 'Moderation, Logs & Anti-Nuke', free: 'Vollständig', premium: 'Vollständig' },
+          { name: 'AutoMod (Filter, Presets & Honeypot)', free: 'Vollständig', premium: 'Vollständig' },
+          { name: 'AutoMod-Eskalation', free: '1 Stufe', premium: 'Bis zu 5 Stufen' },
+        ],
+      },
+      {
+        category: 'Community',
+        rows: [
+          { name: 'Leveling & Rollen-Rewards', free: 'Vollständig', premium: 'Vollständig' },
+          { name: 'Giveaways', free: 'Vollständig', premium: 'Vollständig' },
+          { name: 'Welcome-Nachrichten', free: 'Bis zu 1', premium: 'Bis zu 5' },
+          { name: 'Boost-Nachrichten', free: 'Bis zu 1', premium: 'Bis zu 5' },
+          { name: 'Eigene Farbe für Welcome-, Abschieds- & Boost-Nachrichten', free: false, premium: true },
+          { name: 'Auto-Rollen (Mitglieder & Bots)', free: '2 je Liste', premium: '5 je Liste' },
+          { name: 'Reaction Roles: Basis-Modus', free: 'Alle Rollen wählbar', premium: 'Alle Rollen wählbar' },
+          { name: 'Reaction Roles: eigene Server-Emojis', free: true, premium: true },
+          { name: 'Reaction Roles: Dropdown-Menü', free: false, premium: true },
+          { name: 'Reaction Roles: Exklusiv-Gruppen (Entweder-Oder)', free: false, premium: true },
+        ],
+      },
+      {
+        category: 'Embeds',
+        rows: [
+          { name: 'Gespeicherte Embeds', free: 'Bis zu 5', premium: 'Bis zu 100' },
+          { name: 'Embed-Farben & Styling', free: 'Standard Mintgrün', premium: 'Freie Farbwahl (Hex) & Custom' },
+          { name: 'Zeitgesteuerte Embeds (Schedules)', free: false, premium: true },
+        ],
+      },
+      {
+        category: 'Tickets',
+        rows: [
+          { name: 'Ticket-Kategorien', free: 'Bis zu 2', premium: 'Bis zu 10' },
+          { name: 'Ticket-Panels', free: 'Bis zu 1', premium: 'Bis zu 5' },
+          { name: 'Ticket-Formulare', free: 'Bis zu 1', premium: 'Bis zu 10' },
+          { name: 'Ticket-Workflow (Auto-Close, DM-Transkript & Auto-Delete)', free: 'Vollständig', premium: 'Vollständig' },
+        ],
+      },
     ],
+    detailsLink: 'Alle Unterschiede im Detail ansehen',
     finalCtaText: 'Bereit, deinen Server abzusichern und aufzuwerten?',
     finalCtaButton: 'Nexus zu Discord hinzufügen',
   },
@@ -189,7 +222,7 @@ export const de: Dictionary = {
           },
           {
             title: 'Anti-Nuke Auto-Restore',
-            description: 'Erkennt Angriffe automatisch und stellt gelöschte Kanäle, Rollen und Berechtigungen sowie Servername, Icon und Banner ohne Datenverlust wieder her.',
+            description: 'Erkennt Angriffe automatisch, stoppt die Täter sofort und stellt gelöschte Kanäle und Rollen sowie Servername, Icon und Banner wieder her. Mit Administrator-Rechten auch samt allen Berechtigungen.',
             tag: 'free',
           },
         ],
@@ -244,7 +277,7 @@ export const de: Dictionary = {
           },
           {
             title: 'Stream-Alerts',
-            description: 'Live-Benachrichtigungen für Twitch, Kick und YouTube, sobald dein Streamer online geht.',
+            description: 'Live-Benachrichtigungen für Twitch, Kick und YouTube, sobald dein Streamer online geht. Mit verknüpften Kanälen gibt es bei Multistreams nur einen Alert, bei YouTube auf Wunsch auch für neue Videos & Shorts.',
             tag: 'free',
           },
           {
@@ -259,7 +292,7 @@ export const de: Dictionary = {
         features: [
           {
             title: 'Ticket-System',
-            description: 'Mehrere Ticket-Panels mit Buttons oder Dropdown, jedes mit eigenen Kategorien. Dazu automatisches Schließen nach 72 h und ein DM-Transkript nach Abschluss.',
+            description: 'Mehrere Ticket-Panels mit Buttons oder Dropdown, jedes mit eigenen Kategorien. Dazu automatisches Schließen nach einstellbarer Zeit und ein DM-Transkript nach Abschluss.',
             tag: 'free',
           },
           {
@@ -315,7 +348,7 @@ export const de: Dictionary = {
     },
     card4: {
       title: 'Volle Kontrolle per Mausklick.',
-      description: 'Aktiviere oder deaktiviere einzelne Module blitzschnell mit dem /module-Befehl. Was du nicht einschaltest, bleibt komplett unsichtbar. Kein Befehls-Chaos auf dem Server und keine nervigen Bot-Spams im Chat.',
+      description: 'Aktiviere oder deaktiviere einzelne Module blitzschnell mit /module oder im Dashboard. Was du ausschaltest, ruht komplett: keine Nachrichten, kein Tracking, kein Bot-Spam im Chat.',
     },
     fullListLink: 'Alle Features im Detail ansehen',
   },
@@ -334,24 +367,24 @@ export const de: Dictionary = {
     subtitle: 'Wir spielen mit offenen Karten und beantworten deine Fragen.',
     fallback: [
       {
-        question: 'Warum fordert die Einladung Administrator-Rechte an?',
-        answer: "Damit Nexus sofort auf allen Kanälen funktioniert, ohne dass du Channel-Rechte manuell anpassen musst. Du kannst den Haken beim Einladen aber auch entfernen und Berechtigungen manuell vergeben. Aus Sicherheitsgründen empfehlen wir ohnehin, die Rolle 'Nexus' in der Hierarchie nur knapp ÜBER deine Moderatoren-Rolle zu schieben, aber UNTER den Admins zu lassen. So kann der Bot perfekt moderieren, aber dein Server bleibt absolut sicher vor potenziellen Exploits.",
+        question: 'Benötigt Nexus Administrator-Rechte auf meinem Server?',
+        answer: '<p><strong>Nein, für den regulären Betrieb nicht.</strong> Bei der Einladung fordert Nexus nur die Berechtigungen an, die für Moderation, Automod, Leveling, Tickets und Stream-Alerts benötigt werden, ganz nach dem Prinzip der minimalen Rechtevergabe.</p><p><strong>Einzige Ausnahme ist Nexus Shield: </strong>Das Anti-Nuke-Modul erkennt Angriffe und stoppt die Täter auch ohne Administrator. Um gelöschte Rollen und Kanäle nach einem Angriff inklusive ihrer Berechtigungen wiederherzustellen, braucht Nexus allerdings Administrator-Rechte. Diese vergibst du als Server-Owner bewusst und manuell in den Rollen-Einstellungen.</p><p>Für maximale Sicherheit empfehlen wir, die Nexus-Rolle in der Hierarchie knapp über deine Moderatoren, aber unter die Serverleitung zu setzen. Mit <code>/diagnose</code> prüfst du jederzeit, ob Nexus alle nötigen Rechte hat und richtig in der Hierarchie steht.</p>',
       },
       {
-        question: 'Ist der Bot wirklich komplett kostenlos?',
-        answer: 'Ja, alle grundlegenden Kernfunktionen wie Leveling, Moderation und Reaction Roles sind zu 100 % kostenlos und ohne Paywall nutzbar. Premium erweitert den Bot um höhere Limits und Komfort-Funktionen wie zeitgesteuerte Embeds - was heute kostenlos ist, bleibt kostenlos.',
+        question: 'Ist Nexus wirklich kostenlos nutzbar?',
+        answer: '<p>Ja, du kannst Nexus vollkommen kostenlos auf deinem Server einsetzen. Sämtliche Basisfunktionen wie Moderation, Level-System oder Stream-Alerts sind uneingeschränkt verfügbar. Unser optionales Premium-Modell richtet sich an Power-User, die zusätzliche Kapazitäten oder kosmetische Anpassungen möchten, die Kernfunktionen bleiben für alle frei.</p>',
       },
       {
         question: 'Werden meine Serverdaten oder Chatlogs verkauft?',
-        answer: 'Niemals. Datenschutz ist der Hauptgrund, warum Nexus existiert. Wir tracken keine User profile übergreifend, wir verkaufen keine Daten an Broker und wir loggen nur das, was für die Funktionen (wie Moderation-Logs) zwingend notwendig ist. Sicher und transparent.',
+        answer: '<p>Niemals. Privatsphäre und Datenschutz sind fundamentale Grundsätze von Nexus. Wir erstellen keine serverübergreifenden Nutzerprofile, verkaufen keinerlei Daten an Werbenetzwerke oder Datenbroker und lesen keine Chatverläufe mit. Gespeichert wird ausschließlich das, was für die technische Funktion (wie von dir konfigurierte Moderations-Logs oder XP-Stände) zwingend erforderlich ist - sicher, transparent und ohne verstecktes Tracking.</p>',
       },
       {
         question: 'Wie richte ich Nexus nach dem Einladen ein?',
-        answer: "Das ist kinderleicht: Tippe einfach auf deinem Server den Befehl '/setup' ein. Nexus führt dich Schritt für Schritt durch die Aktivierung der einzelnen Module. Alles läuft direkt über intuitive Slash-Commands.",
+        answer: '<p>Du kannst Nexus wahlweise direkt im Chat oder bequem über das Webinterface einrichten:</p><ul><li><p><strong>Direkt in Discord:</strong> Führe einfach den Befehl <code>/setup</code> aus. Nexus führt dich Schritt für Schritt durch die grundlegende Konfiguration und Modul-Aktivierung.</p></li><li><p><strong>Über das Dashboard:</strong> Melde dich im <a href="https://dashboard.trynexus.de" target="_blank" rel="noopener noreferrer">Web-Dashboard</a> mit deinem Discord-Account an. Dort kannst du alle Module - von Level-System über Automod bis Stream-Alerts – mit einer übersichtlichen Oberfläche im Detail anpassen.</p></li></ul>',
       },
       {
         question: 'Kann ich einzelne Module (z. B. Leveling) komplett ausschalten?',
-        answer: "Ja, und das ist das Beste: Mit dem Befehl '/module' hast du die volle Kontrolle. Jedes Modul, das du deaktivierst, schläft komplett im Hintergrund. Kein Spam, keine ungenutzten Commands, kein Chaos.",
+        answer: '<p>Ja, du hast die volle Kontrolle: Mit dem Befehl <code>/module</code> oder über das Web-Dashboard kannst du jedes Feature separat ein- und ausschalten. Deaktivierte Module sind im Hintergrund vollständig inaktiv – es werden keine Events verarbeitet, keine Nachrichten getrackt und keine Benachrichtigungen gesendet. Führst du dennoch einen Befehl eines inaktiven Moduls aus, weist Nexus dich freundlich darauf hin, dass das Modul aktuell ausgeschaltet ist.</p>',
       },
     ],
   },
