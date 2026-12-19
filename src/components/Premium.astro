@@ -40,9 +40,7 @@ const features = t.premium.tableRows;
           <span class="text-5xl font-heading font-extrabold text-white">$0</span>
           <span class="text-slate-400 font-medium"> {t.premium.free.priceSuffix}</span>
         </div>
-        <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" class="w-full block">
-          <Button variant="outline" class="w-full mb-8">{t.premium.free.cta}</Button>
-        </a>
+        <Button href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" variant="outline" class="w-full mb-8">{t.premium.free.cta}</Button>
         <ul class="space-y-4 text-sm text-slate-300 flex-grow">
           {t.premium.free.features.map((feature) => (
             <li class="flex gap-3"><svg class="h-5 w-5 text-primary-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg> {feature}</li>

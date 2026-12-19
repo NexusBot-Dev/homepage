@@ -3,6 +3,9 @@ import type { HTMLAttributes } from 'astro/types';
 
 interface Props extends HTMLAttributes<'button'> {
   href?: string;
+  /** Nur mit href (dann ist es ein Link) */
+  target?: HTMLAttributes<'a'>['target'];
+  rel?: string;
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
   class?: string;
