@@ -24,14 +24,17 @@ for (const [lang, dict] of [['de', de], ['en', en]] as const) {
     test('Wiki-Links passen zur Karte', async ({ page }) => {
       await page.goto(`/${lang}/features/`);
       const expected: [string, string][] = [
-        [dict.featureList.groups[1].features[2].title, `/${lang}/wiki/dokumentation/welcome/`],
-        [dict.featureList.groups[1].features[3].title, `/${lang}/wiki/guides/auto-roles/`],
-        [dict.featureList.groups[1].features[4].title, `/${lang}/wiki/dokumentation/boost/`],
-        [dict.featureList.groups[1].features[5].title, `/${lang}/wiki/dokumentation/giveaways/`],
+        [dict.featureList.groups[1].features[1].title, `/${lang}/wiki/guides/switch-from-mee6/`],
+        [dict.featureList.groups[1].features[3].title, `/${lang}/wiki/dokumentation/welcome/`],
+        [dict.featureList.groups[1].features[4].title, `/${lang}/wiki/guides/auto-roles/`],
+        [dict.featureList.groups[1].features[5].title, `/${lang}/wiki/dokumentation/boost/`],
+        [dict.featureList.groups[1].features[6].title, `/${lang}/wiki/dokumentation/giveaways/`],
         [dict.featureList.groups[2].features[3].title, `/${lang}/wiki/guides/twitch-schedule-discord-events/`],
         [dict.featureList.groups[3].features[0].title, `/${lang}/wiki/dokumentation/tickets/`],
         [dict.featureList.groups[3].features[1].title, `/${lang}/wiki/dokumentation/tickets/`],
         [dict.featureList.groups[3].features[3].title, `/${lang}/wiki/dokumentation/general/`],
+        [dict.featureList.groups[3].features[4].title, `/${lang}/wiki/dokumentation/general/`],   // /diagnose
+        [dict.featureList.groups[3].features[5].title, `/${lang}/wiki/dokumentation/general/`],   // /language
       ];
       for (const [title, href] of expected) {
         await expect(card(page, title).getByRole('link'), title).toHaveAttribute('href', href);
@@ -41,7 +44,7 @@ for (const [lang, dict] of [['de', de], ['en', en]] as const) {
     });
 
     test('Auto-Rollen als Karte und in der Premium-Tabelle', async ({ page }) => {
-      const autoRoles = dict.featureList.groups[1].features[3];
+      const autoRoles = dict.featureList.groups[1].features[4];
       expect(autoRoles.title).toBe(lang === 'de' ? 'Auto-Rollen' : 'Auto Roles');
       await page.goto(`/${lang}/features/`);
       await expect(card(page, autoRoles.title)).toContainText(autoRoles.description);
@@ -71,5 +74,25 @@ for (const [lang, dict] of [['de', de], ['en', en]] as const) {
       }
       await expect(page.locator('tr').filter({ hasText: /Kategorien \/ Panels|categories \/ panels/ })).toHaveCount(0);
     });
+  });
+}
+
+// Neue Karten: MEE6-Import, /diagnose, vier Sprachen (Fakten aus dem Bot: cogs/mee6_import.py, cogs/diagnose.py,
+// /language in cogs/admin_commands.py)
+for (const [lang, dict] of [['de', de], ['en', en]] as const) {
+  test(`/${lang}/features/ zeigt MEE6-Import, Diagnose und Sprachen`, async ({ page }) => {
+    await page.goto(`/${lang}/features/`);
+    const titles = (g: number) => dict.featureList.groups[g].features.map((f) => f.title);
+    const expected = lang === 'de'
+      ? { mee6: 'Von MEE6 wechseln', diagnose: 'Diagnose & Hinweise', languages: 'Vier Sprachen' }
+      : { mee6: 'Switch from MEE6', diagnose: 'Diagnostics & Alerts', languages: 'Four Languages' };
+    expect(titles(1).slice(0, 2)).toEqual([dict.featureList.groups[1].features[0].title, expected.mee6]);   // neben Leveling
+    expect(titles(3).slice(-2)).toEqual([expected.diagnose, expected.languages]);
+    for (const title of Object.values(expected)) {
+      await expect(page.getByRole('heading', { level: 3, name: title, exact: true })).toHaveCount(1);
+    }
+    for (const command of ['/import_mee6', '/diagnose', '/language']) {
+      await expect(page.locator('main, body').first()).toContainText(command);
+    }
   });
 }

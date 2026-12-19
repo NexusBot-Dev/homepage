@@ -237,13 +237,18 @@ export const en: Dictionary = {
             tag: 'free',
           },
           {
+            title: 'Switch from MEE6',
+            description: 'With /import_mee6 you bring over XP and level roles from your public MEE6 leaderboard. Your community doesn’t start from zero.',
+            tag: 'free',
+          },
+          {
             title: 'Reaction Roles',
             description: 'Role assignment via emoji reactions, with standard and server emojis. With Premium also as a dropdown menu and with exclusive either/or groups.',
             tag: 'free',
           },
           {
             title: 'Welcome & Goodbye',
-            description: 'Custom welcome and farewell messages, posted automatically when someone joins or leaves the server.',
+            description: 'Custom welcome and goodbye messages, as an embed or plain text, with your own title and an image or GIF. If you like, Nexus only greets new members once they have accepted your rules.',
             tag: 'free',
           },
           {
@@ -253,7 +258,7 @@ export const en: Dictionary = {
           },
           {
             title: 'Boost Messages',
-            description: 'Custom thank-you messages for server boosters, fully configurable from the dashboard.',
+            description: 'Custom thank-you messages for server boosters, fully customizable in the dashboard. If you like, Nexus also announces when the server reaches a new boost level.',
             tag: 'free',
           },
           {
@@ -278,7 +283,7 @@ export const en: Dictionary = {
           },
           {
             title: 'Stream Alerts',
-            description: 'Live notifications for Twitch, Kick and YouTube as soon as your streamer goes live. Linked channels turn a multistream into a single alert, and on YouTube you can also announce new videos & Shorts.',
+            description: 'Live notifications for Twitch, Kick and YouTube as soon as your streamer goes live. Title, category and preview image stay up to date during the stream. Linked channels turn a multistream into a single alert, and on YouTube you can also announce new videos & Shorts.',
             tag: 'free',
           },
           {
@@ -308,7 +313,17 @@ export const en: Dictionary = {
           },
           {
             title: 'Privacy Commands',
-            description: 'With /delete_my_data, users can delete their own leveling data at any time.',
+            description: 'With /delete_my_data, users can delete their own level data at any time. When someone leaves the server, Nexus automatically deletes their data there: levels, warnings and giveaway entries.',
+            tag: 'free',
+          },
+          {
+            title: 'Diagnostics & Alerts',
+            description: '/diagnose checks permissions, channels and roles and tells you exactly what is missing. In the dashboard, the bell shows open issues.',
+            tag: 'free',
+          },
+          {
+            title: 'Four Languages',
+            description: 'Bot and dashboard speak German, English, Spanish and Portuguese. Nexus starts in your server’s language, and /language lets you switch at any time.',
             tag: 'free',
           },
         ],

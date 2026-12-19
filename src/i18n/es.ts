@@ -238,13 +238,18 @@ export const es: Dictionary = {
             tag: 'free',
           },
           {
+            title: 'Cambiar desde MEE6',
+            description: 'Con /import_mee6 traes la EXP y los roles de nivel de tu tabla de clasificación pública de MEE6. Tu comunidad no empieza desde cero.',
+            tag: 'free',
+          },
+          {
             title: 'Roles por reacción',
             description: 'Asignación de roles mediante reacciones con emojis estándar y del servidor. Con Premium, también como menú desplegable y con grupos exclusivos de uno u otro.',
             tag: 'free',
           },
           {
             title: 'Bienvenida y despedida',
-            description: 'Mensajes de bienvenida y despedida personalizados, publicados automáticamente cuando alguien entra o sale del servidor.',
+            description: 'Mensajes de bienvenida y despedida personalizados, como embed o texto, con tu propio título y una imagen o GIF. Si quieres, Nexus solo saluda a los nuevos miembros cuando han aceptado tus reglas.',
             tag: 'free',
           },
           {
@@ -254,7 +259,7 @@ export const es: Dictionary = {
           },
           {
             title: 'Mensajes de boost',
-            description: 'Mensajes de agradecimiento personalizados para quienes mejoran el servidor, totalmente configurables desde el panel.',
+            description: 'Mensajes de agradecimiento personalizados para quienes mejoran el servidor, totalmente configurables desde el panel. Si quieres, Nexus también avisa cuando el servidor alcanza un nuevo nivel de boost.',
             tag: 'free',
           },
           {
@@ -279,7 +284,7 @@ export const es: Dictionary = {
           },
           {
             title: 'Avisos de directo',
-            description: 'Notificaciones en vivo para Twitch, Kick y YouTube en cuanto tu streamer empieza a emitir. Con canales vinculados, un multistream genera un solo aviso, y en YouTube también puedes anunciar nuevos vídeos y Shorts.',
+            description: 'Notificaciones en vivo para Twitch, Kick y YouTube en cuanto tu streamer empieza a emitir. El título, la categoría y la miniatura se mantienen al día durante el directo. Con canales vinculados, un multistream genera un solo aviso, y en YouTube también puedes anunciar nuevos vídeos y Shorts.',
             tag: 'free',
           },
           {
@@ -309,7 +314,17 @@ export const es: Dictionary = {
           },
           {
             title: 'Comandos de privacidad',
-            description: 'Con /delete_my_data, cada usuario puede borrar sus propios datos de niveles en cualquier momento.',
+            description: 'Con /delete_my_data, cada usuario puede borrar sus propios datos de niveles en cualquier momento. Cuando alguien sale del servidor, Nexus borra automáticamente sus datos allí: niveles, advertencias y participaciones en sorteos.',
+            tag: 'free',
+          },
+          {
+            title: 'Diagnóstico y avisos',
+            description: '/diagnose revisa permisos, canales y roles y te dice exactamente qué falta. En el panel, la campana muestra los problemas pendientes.',
+            tag: 'free',
+          },
+          {
+            title: 'Cuatro idiomas',
+            description: 'El bot y el panel hablan alemán, inglés, español y portugués. Nexus empieza en el idioma de tu servidor y con /language lo cambias cuando quieras.',
             tag: 'free',
           },
         ],

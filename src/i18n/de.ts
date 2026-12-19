@@ -237,13 +237,18 @@ export const de: Dictionary = {
             tag: 'free',
           },
           {
+            title: 'Von MEE6 wechseln',
+            description: 'Mit /import_mee6 übernimmst du XP und Level-Rollen aus deinem öffentlichen MEE6-Leaderboard. Deine Community fängt nicht bei null an.',
+            tag: 'free',
+          },
+          {
             title: 'Reaction Roles',
             description: 'Rollenvergabe per Emoji-Reaktion, mit Standard- und Server-Emojis. Mit Premium auch als Dropdown-Menü und mit exklusiven Entweder-Oder-Gruppen.',
             tag: 'free',
           },
           {
             title: 'Welcome & Goodbye',
-            description: 'Individuelle Begrüßungs- und Abschiedsnachrichten, die automatisch beim Server-Beitritt bzw. -Austritt gepostet werden.',
+            description: 'Individuelle Begrüßungs- und Abschiedsnachrichten, als Embed oder Text, mit eigenem Titel und Bild oder GIF. Auf Wunsch begrüßt Nexus neue Mitglieder erst, wenn sie die Regeln bestätigt haben.',
             tag: 'free',
           },
           {
@@ -253,7 +258,7 @@ export const de: Dictionary = {
           },
           {
             title: 'Boost-Nachrichten',
-            description: 'Eigene Danke-Nachrichten für Server-Booster, frei konfigurierbar im Dashboard.',
+            description: 'Eigene Danke-Nachrichten für Server-Booster, frei gestaltbar im Dashboard. Auf Wunsch meldet Nexus auch, wenn der Server eine neue Boost-Stufe erreicht.',
             tag: 'free',
           },
           {
@@ -278,7 +283,7 @@ export const de: Dictionary = {
           },
           {
             title: 'Stream-Alerts',
-            description: 'Live-Benachrichtigungen für Twitch, Kick und YouTube, sobald dein Streamer online geht. Mit verknüpften Kanälen gibt es bei Multistreams nur einen Alert, bei YouTube auf Wunsch auch für neue Videos & Shorts.',
+            description: 'Live-Benachrichtigungen für Twitch, Kick und YouTube, sobald dein Streamer online geht. Titel, Kategorie und Vorschaubild bleiben während des Streams aktuell. Verknüpfte Kanäle melden einen Multistream mit nur einem Alert, bei YouTube auf Wunsch auch neue Videos & Shorts.',
             tag: 'free',
           },
           {
@@ -308,7 +313,17 @@ export const de: Dictionary = {
           },
           {
             title: 'Datenschutz-Befehle',
-            description: 'Mit /delete_my_data können Nutzer ihre Level-Daten jederzeit selbst löschen.',
+            description: 'Mit /delete_my_data löschen Nutzer ihre Level-Daten jederzeit selbst. Verlässt jemand den Server, löscht Nexus seine Daten dort automatisch: Level, Verwarnungen und Giveaway-Teilnahmen.',
+            tag: 'free',
+          },
+          {
+            title: 'Diagnose & Hinweise',
+            description: '/diagnose prüft Rechte, Channels und Rollen und sagt genau, was fehlt. Im Dashboard zeigt die Glocke offene Probleme an.',
+            tag: 'free',
+          },
+          {
+            title: 'Vier Sprachen',
+            description: 'Bot und Dashboard sprechen Deutsch, Englisch, Spanisch und Portugiesisch. Nexus startet in der Sprache deines Servers, mit /language stellst du jederzeit um.',
             tag: 'free',
           },
         ],
