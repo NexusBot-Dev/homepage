@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PremiumComparison from '../../../components/PremiumComparison.astro';
+import { useTranslations, pageLang } from '../../../i18n';
+
+const lang = pageLang(Astro.locals);
+const t = useTranslations(lang);
+---
+
+<BaseLayout title={t.meta.compareTitle} description={t.meta.compare}>
+  <PremiumComparison lang={lang} />
+</BaseLayout>

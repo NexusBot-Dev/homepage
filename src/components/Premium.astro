@@ -9,15 +9,12 @@ interface Props {
   lang: string;
   /** Auf der eigenen Premium-Seite ist die Überschrift die H1 der Seite, auf der Startseite eine H2 */
   asPageTitle?: boolean;
-  /** Vollständige Vergleichstabelle (nur /premium); ohne sie verlinken die Karten auf /premium */
-  withComparison?: boolean;
 }
 
-const { lang, asPageTitle = false, withComparison = false } = Astro.props;
+const { lang, asPageTitle = false } = Astro.props;
 const Heading = asPageTitle ? 'h1' : 'h2';
 const SubHeading = asPageTitle ? 'h2' : 'h3';
 const t = useTranslations(lang);
-const groups = t.premium.tableGroups;
 ---
 
 <section id="premium" class="py-32 bg-[#0c0c0f] border-t border-slate-800">
@@ -33,7 +30,7 @@ const groups = t.premium.tableGroups;
     </div>
 
     <!-- Pricing Cards -->
-    <div class:list={['grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto', withComparison ? 'mb-24' : 'mb-14']}>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-14">
 
       <!-- Free Plan -->
       <div class="glass-panel rounded-3xl p-8 flex flex-col reveal-on-scroll">
@@ -75,95 +72,15 @@ const groups = t.premium.tableGroups;
       </div>
     </div>
 
-    <!-- /premium: Vergleichstabelle nach Bereichen gruppiert. Startseite: nur die Karten und ein Link auf /premium -->
-    {withComparison ? (
-    <div class="max-w-4xl mx-auto reveal-on-scroll">
-      <div class="text-center mb-10">
-        <SubHeading class="text-2xl md:text-3xl font-heading font-bold text-white mb-3">
-          {t.premium.comparisonTitle}
-        </SubHeading>
-        <p class="text-slate-400 text-sm">
-          {t.premium.comparisonSubtitle}
-        </p>
-      </div>
-
-      <div class="glass-panel rounded-3xl overflow-hidden border border-slate-800">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead>
-              <tr class="border-b border-slate-800/80 bg-white/[0.02]">
-                <th class="py-4 px-6 font-semibold text-white">{t.premium.tableFeature}</th>
-                <th class="py-4 px-6 font-semibold text-white w-1/4 text-center">{t.premium.tableFree}</th>
-                <th class="py-4 px-6 font-semibold text-primary-400 w-1/4 text-center bg-primary-500/[0.03]">{t.premium.tablePremium}</th>
-              </tr>
-            </thead>
-            {groups.map((group) => (
-            <tbody class="divide-y divide-slate-800/60 border-t border-slate-800/60">
-              <tr>
-                <th scope="rowgroup" colspan="3" class="pt-6 pb-3 px-6 text-xs font-semibold uppercase tracking-wider text-primary-400">
-                  {group.category}
-                </th>
-              </tr>
-              {group.rows.map((feature) => (
-                <tr class="hover:bg-white/[0.01] transition-colors">
-                  <td class="py-4 px-6 font-medium text-slate-200">
-                    {feature.name}
-                  </td>
-                  <td class="py-4 px-6 text-center text-slate-400">
-                    {feature.free === true ? (
-                      <svg class="h-5 w-5 text-primary-500 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                      </svg>
-                    ) : feature.free === false ? (
-                      <svg class="h-5 w-5 text-slate-600 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    ) : (
-                      feature.free
-                    )}
-                  </td>
-                  <td class="py-4 px-6 text-center font-medium text-white bg-primary-500/[0.03]">
-                    {feature.premium === true ? (
-                      <svg class="h-5 w-5 text-primary-500 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                      </svg>
-                    ) : feature.premium === false ? (
-                      <svg class="h-5 w-5 text-slate-600 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    ) : (
-                      <span class="text-primary-400">{feature.premium}</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            ))}
-          </table>
-        </div>
-      </div>
-      <div class="mt-12 text-center reveal-on-scroll">
-        <p class="text-slate-400 text-sm mb-4">
-          {t.premium.finalCtaText}
-        </p>
-        <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-slate-950 font-bold px-8 py-3.5 rounded-2xl transition-all duration-200 transform hover:-translate-y-0.5 shadow-xl shadow-primary-500/20 cursor-pointer">
-          {t.premium.finalCtaButton}
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-          </svg>
-        </a>
-      </div>
-    </div>
-    ) : (
+    <!-- Alle Unterschiede stehen auf der Vergleichsseite (PremiumComparison.astro) -->
     <div class="text-center reveal-on-scroll">
       <a
-        href={localizedPath(lang, '/premium/')}
+        href={localizedPath(lang, '/premium/compare/')}
         class="inline-flex items-center gap-2 text-primary-400 font-semibold hover:text-primary-300 transition-colors"
       >
         {t.premium.detailsLink}
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
       </a>
     </div>
-    )}
   </div>
 </section>

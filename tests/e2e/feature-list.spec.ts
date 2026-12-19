@@ -46,7 +46,7 @@ for (const [lang, dict] of [['de', de], ['en', en]] as const) {
       await page.goto(`/${lang}/features/`);
       await expect(card(page, autoRoles.title)).toContainText(autoRoles.description);
 
-      await page.goto(`/${lang}/premium/`);
+      await page.goto(`/${lang}/premium/compare/`);
       const row = page.locator('tr').filter({ hasText: lang === 'de' ? 'Auto-Rollen' : 'Auto roles' });
       await expect(row).toHaveCount(1);
       await expect(row).toContainText(lang === 'de' ? '2 je Liste' : '2 per list');
@@ -61,7 +61,7 @@ for (const [lang, dict] of [['de', de], ['en', en]] as const) {
       await expect(card(page, tickets.title)).toContainText(lang === 'de' ? 'Mehrere Ticket-Panels' : 'Multiple ticket panels');
       await expect(card(page, forms.title)).toContainText(forms.description);
 
-      await page.goto(`/${lang}/premium/`);
+      await page.goto(`/${lang}/premium/compare/`);
       const rows: [string, string, string][] = lang === 'de'
         ? [['Ticket-Kategorien', 'Bis zu 2', 'Bis zu 10'], ['Ticket-Panels', 'Bis zu 1', 'Bis zu 5'], ['Ticket-Formulare', 'Bis zu 1', 'Bis zu 10']]
         : [['Ticket categories', 'Up to 2', 'Up to 10'], ['Ticket panels', 'Up to 1', 'Up to 5'], ['Ticket forms', 'Up to 1', 'Up to 10']];

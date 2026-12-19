@@ -2,29 +2,36 @@ import { expect, test } from '@playwright/test';
 import { SUPPORTED_LANGS } from '../../src/i18n/config';
 import { useTranslations } from '../../src/i18n';
 
-// Startseite: nur die Preiskarten und ein Link. Die vollständige Vergleichstabelle steht auf /premium, nach Bereichen gruppiert.
+// Startseite und /premium: nur die Preiskarten und ein Link. Die vollständige Vergleichstabelle steht auf einer
+// eigenen Seite (/premium/compare/), nach Bereichen gruppiert.
 
 for (const lang of SUPPORTED_LANGS) {
   const t = useTranslations(lang);
 
   test.describe(`/${lang}/ Premium`, () => {
-    test('Startseite zeigt keine Tabelle, nur den Link auf /premium', async ({ page }) => {
-      await page.goto(`/${lang}/`);
-      const section = page.locator('#premium');
-      await expect(section.getByRole('heading', { name: t.premium.free.name, exact: true })).toHaveCount(1);
-      await expect(section.locator('table')).toHaveCount(0);
-      await expect(section.getByRole('link', { name: t.premium.detailsLink })).toHaveAttribute('href', `/${lang}/premium/`);
-    });
+    for (const path of ['', 'premium/']) {
+      test(`/${lang}/${path} zeigt die Karten ohne Tabelle und verlinkt den Vergleich`, async ({ page }) => {
+        await page.goto(`/${lang}/${path}`);
+        const section = page.locator('#premium');
+        await expect(section.getByRole('heading', { name: t.premium.free.name, exact: true })).toHaveCount(1);
+        await expect(page.locator('table')).toHaveCount(0);
+        await expect(section.getByRole('link', { name: t.premium.detailsLink }))
+          .toHaveAttribute('href', `/${lang}/premium/compare/`);
+      });
+    }
 
-    test('/premium zeigt jede Zeile in ihrem Bereich', async ({ page }) => {
-      await page.goto(`/${lang}/premium/`);
-      const groups = page.locator('#premium table tbody');
+    test('Vergleichsseite zeigt jede Zeile in ihrem Bereich', async ({ page }) => {
+      await page.goto(`/${lang}/premium/compare/`);
+      await expect(page.getByRole('heading', { level: 1 }))
+        .toHaveText(`${t.premium.comparisonTitle} ${t.premium.comparisonTitleHighlight}`);
+      const groups = page.locator('table tbody');
       await expect(groups).toHaveCount(t.premium.tableGroups.length);
       for (const [i, group] of t.premium.tableGroups.entries()) {
         await expect(groups.nth(i).locator('th')).toHaveText(group.category);
         await expect(groups.nth(i).locator('td:first-child')).toHaveText(group.rows.map((row) => row.name));
       }
-      await expect(page.getByRole('link', { name: t.premium.detailsLink })).toHaveCount(0);
+      await expect(page.locator('#premium')).toHaveCount(0);   // keine Preiskarten noch einmal
+      await expect(page.getByRole('link', { name: t.premium.finalCtaButton })).toHaveCount(1);
     });
 
     test('Kopf- und Fußzeile führen auf die Premium-Seite', async ({ page }) => {
@@ -41,7 +48,7 @@ for (const lang of SUPPORTED_LANGS) {
 }
 
 test('AutoMod-Eskalation steht mit ihren Limits in der Tabelle', async ({ page }) => {
-  await page.goto('/de/premium/');
+  await page.goto('/de/premium/compare/');
   const name = 'AutoMod-Eskalation';
   const cells = page.locator('tr').filter({ has: page.getByRole('cell', { name, exact: true }) }).getByRole('cell');
   await expect(cells).toHaveText([name, '1 Stufe', 'Bis zu 5 Stufen']);

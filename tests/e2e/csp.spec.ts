@@ -9,7 +9,7 @@ function watchCsp(page: Page) {
   return violations;
 }
 
-const pages = ['/de/', '/en/', '/de/features/', '/de/premium/', '/de/changelog/', '/de/wiki/', '/de/wiki/dokumentation/stream-alerts/', '/de/privacy/', '/de/gibtsnicht/'];
+const pages = ['/de/', '/en/', '/de/features/', '/de/premium/', '/de/premium/compare/', '/de/changelog/', '/de/wiki/', '/de/wiki/dokumentation/stream-alerts/', '/de/privacy/', '/de/gibtsnicht/'];
 
 test.describe('Strikte CSP', () => {
   // Keine echten Aufrufe an Matomo aus Tests (würde die Statistik verfälschen)

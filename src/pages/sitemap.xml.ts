@@ -8,6 +8,7 @@ const localizedStaticPaths: string[] = [
   '/',
   '/features/',
   '/premium/',
+  '/premium/compare/',
   '/wiki/',
   '/terms/',
   '/changelog/',

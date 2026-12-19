@@ -119,12 +119,14 @@ export interface Dictionary {
       cta: string;
       features: string[];
     };
+    /** Überschrift der Vergleichsseite /premium/compare/ (H1), Hervorhebung wie auf der Feature-Seite */
     comparisonTitle: string;
+    comparisonTitleHighlight: string;
     comparisonSubtitle: string;
     tableFeature: string;
     tableFree: string;
     tablePremium: string;
-    /** Vollständige Tabelle, nur auf /premium; die Startseite zeigt die Karten und detailsLink */
+    /** Vollständige Tabelle auf /premium/compare/; Startseite und /premium zeigen die Karten und detailsLink */
     tableGroups: {
       category: string;
       rows: { name: string; free: string | boolean; premium: string | boolean }[];
@@ -211,6 +213,8 @@ export interface Dictionary {
     features: string;
     premiumTitle: string;
     premium: string;
+    compareTitle: string;
+    compare: string;
     /** <title> der Changelog-Seite (ohne „| Nexus Bot“) */
     changelogTitle: string;
     changelog: string;

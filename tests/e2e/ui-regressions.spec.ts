@@ -75,6 +75,7 @@ test.describe('seo regressions', () => {
     '': 'homeDescription',
     'features/': 'features',
     'premium/': 'premium',
+    'premium/compare/': 'compare',
     'changelog/': 'changelog',
     'changelog/archive/': 'changelog',
     'wiki/': 'wiki',
@@ -108,6 +109,9 @@ test.describe('seo regressions', () => {
         await expect(page.getByRole('heading', { level: 1 }), `/${lang}/${path}`).toHaveCount(1);
       }
       await expect(page.getByRole('heading', { level: 1 })).toContainText(dict.premium.headingHighlight);
+      await page.goto(`/${lang}/premium/compare/`);
+      await expect(page).toHaveTitle(`${dict.meta.compareTitle} | Nexus Bot`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
       await page.goto(`/${lang}/`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);   // Premium-Abschnitt dort bleibt H2
     });
@@ -127,8 +131,9 @@ test.describe('seo regressions', () => {
       expect(dict.meta.homeTitle.length).toBeLessThanOrEqual(60);
       expect(dict.meta.homeDescription.length).toBeLessThanOrEqual(160);
       expect(dict.meta.premium.length).toBeLessThanOrEqual(160);
+      expect(dict.meta.compare.length).toBeLessThanOrEqual(160);
       // Google kürzt Titel ab ~60 Zeichen; „ | Nexus Bot“ kommt dazu
-      for (const title of [dict.meta.featuresTitle, dict.meta.premiumTitle, dict.meta.wikiTitle, dict.meta.changelogTitle]) {
+      for (const title of [dict.meta.featuresTitle, dict.meta.premiumTitle, dict.meta.compareTitle, dict.meta.wikiTitle, dict.meta.changelogTitle]) {
         expect(`${title} | Nexus Bot`.length, title).toBeLessThanOrEqual(62);
       }
       for (const description of [dict.meta.wiki, dict.meta.changelog]) {
@@ -139,7 +144,7 @@ test.describe('seo regressions', () => {
   }
 
   // Überschriften ohne Sprünge: Mockup- und Footer-Titel sind keine Überschriften, jede H3 folgt einer H2
-  for (const path of ['/de/', '/en/', '/de/features/', '/de/premium/']) {
+  for (const path of ['/de/', '/en/', '/de/features/', '/de/premium/', '/de/premium/compare/']) {
     test(`${path} heading levels do not skip`, async ({ page }) => {
       await page.goto(path);
       // querySelectorAll statt Locator: der würde auch ins Shadow-DOM der Astro-Dev-Toolbar schauen
@@ -227,7 +232,7 @@ test.describe('seo regressions', () => {
     const sitemap = await page.goto('/sitemap.xml');
     expect(sitemap?.ok()).toBe(true);
     for (const lang of ['de', 'en', 'es', 'pt']) {
-      for (const path of ['', 'features/', 'premium/']) {
+      for (const path of ['', 'features/', 'premium/', 'premium/compare/']) {
         await expect(page.locator('body')).toContainText(`https://trynexus.de/${lang}/${path}`);
       }
     }
