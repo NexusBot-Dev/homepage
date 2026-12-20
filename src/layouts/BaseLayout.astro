@@ -186,5 +186,11 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
         });
       }
     </script>
+
+    <!-- E-Mail-Adressen aus dem CMS wieder zusammensetzen (src/lib/email.ts) -->
+    <script>
+      import { revealEmails } from '../scripts/reveal-emails';
+      revealEmails();
+    </script>
   </body>
 </html>

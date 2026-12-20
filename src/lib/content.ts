@@ -6,18 +6,19 @@
 
 import { cached } from './cache';
 import { directus, readItems, readSingleton } from './directus';
+import { protectEmails } from './email';
 import { sanitizeHtml } from './sanitize';
 import { localize, type Translatable } from './translation';
 import { categoryIdOf, localizeArticle } from './wiki';
 
 const WITH_TRANSLATIONS = ['*', 'translations.*', 'translations.languages_code.*'];
 
-/** HTML-Felder des Eintrags und aller seiner Übersetzungen bereinigen. */
+/** HTML-Felder des Eintrags und aller seiner Übersetzungen bereinigen, E-Mail-Adressen darin verschleiern. */
 function sanitizeFields<T extends Translatable>(item: T, fields: readonly string[]): T {
   const clean = <U extends Record<string, unknown>>(source: U): U => {
     const copy: Record<string, unknown> = { ...source };
     for (const field of fields) {
-      if (field in copy) copy[field] = sanitizeHtml(copy[field]);
+      if (field in copy) copy[field] = protectEmails(sanitizeHtml(copy[field]));
     }
     return copy as U;
   };

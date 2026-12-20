@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, passthroughImageService } from 'astro/config';
+import { defineConfig, envField, passthroughImageService } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import node from '@astrojs/node';
 import mdx from '@astrojs/mdx';
@@ -29,6 +29,14 @@ export default defineConfig({
   // Strikte CSP für Scripts: Astro schickt sie bei SSR als HTTP-Header (Hashes für eventuelle Inline-Scripts).
   // Inline-Event-Handler (onclick=…) und eingeschleuste Scripts laufen damit nicht mehr.
   // Gilt zusätzlich zur CSP aus nginx (beide müssen erfüllt sein). Abschalten: csp-Block entfernen.
+  // Lesetoken für Directus (src/lib/directus.ts). access: 'secret' → wird erst beim Start aus process.env gelesen und
+  // nie ins Build geschrieben, auch wenn er beim Bauen gesetzt ist. Optional: ohne Token liest die Seite als Public.
+  env: {
+    schema: {
+      DIRECTUS_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true })
+    }
+  },
+
   security: {
     csp: {
       scriptDirective: {

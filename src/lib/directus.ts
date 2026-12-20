@@ -1,4 +1,5 @@
-import { createDirectus, rest, readSingleton, readItems } from '@directus/sdk';
+import { createDirectus, rest, readSingleton, readItems, staticToken } from '@directus/sdk';
+import { DIRECTUS_TOKEN } from 'astro:env/server';
 
 // Liest die Live-Variable aus dem Docker-Container (process.env) oder import.meta.env
 const DIRECTUS_URL =
@@ -12,5 +13,9 @@ const REQUEST_TIMEOUT_MS = 5_000;
 const fetchWithTimeout: typeof fetch = (input, init) =>
   fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
 
-export const directus = createDirectus(DIRECTUS_URL, { globals: { fetch: fetchWithTimeout } }).with(rest());
+// Mit Token liest die Seite als eigener Directus-Benutzer (nur Leserechte), die Public-Rolle braucht dann keine Rechte mehr.
+// Ohne Token: anonym über die Public-Rolle wie bisher.
+const client = createDirectus(DIRECTUS_URL, { globals: { fetch: fetchWithTimeout } });
+
+export const directus = DIRECTUS_TOKEN ? client.with(staticToken(DIRECTUS_TOKEN)).with(rest()) : client.with(rest());
 export { readSingleton, readItems };

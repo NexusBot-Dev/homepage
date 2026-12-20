@@ -23,6 +23,7 @@ Website for [Nexus](https://trynexus.de), the focused Discord bot for streamers 
 | Variable | Purpose |
 |---|---|
 | `DIRECTUS_URL` | Directus instance for wiki, changelog, FAQ and legal pages |
+| `DIRECTUS_TOKEN` | Optional. Static token of a read-only Directus user; without it the site reads as the Public role. Read at runtime, never baked into the build |
 | `HOST`, `PORT` | Address the server listens on |
 
 If Directus is unreachable, the pages fall back to built-in content where available.
