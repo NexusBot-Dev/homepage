@@ -7,6 +7,7 @@ import { SITE_URL } from '../config';
 //
 // Absichtlich nicht erlaubt: script/style/iframe/form/input, Event-Handler (on…), javascript:/protokoll-relative Links
 // und beliebige Klassen (mit Tailwind-Klassen wie „fixed inset-0 z-50“ ließe sich sonst die ganze Seite überdecken).
+// Auch keine style-Attribute: die CSP erlaubt nur CSS-Dateien (style-src 'self'). text-align wird zur Klasse.
 // Bilder nur von dieser Website (fremde Hosts wären Tracking-Pixel an Matomo vorbei), name-Attribute gar nicht und
 // Überschriften-IDs nur mit Präfix (sonst überschreibt <h2 id="_paq"> globale Variablen: DOM-Clobbering).
 
@@ -41,6 +42,16 @@ const withContentId: sanitize.Transformer = (tagName, attribs) => {
   return { tagName, attribs: safeId ? { ...rest, id: safeId } : rest };
 };
 
+const TEXT_ALIGN = /(?:^|;)\s*text-align\s*:\s*(left|right|center|justify)\s*(?:;|$)/i;
+
+/** Ausrichtung aus dem WYSIWYG (style="text-align: center") als Klasse (text-center); der Rest von style fällt weg. */
+const alignAsClass: sanitize.Transformer = (tagName, attribs) => {
+  const { style, ...rest } = attribs;
+  const align = style?.match(TEXT_ALIGN)?.[1]?.toLowerCase();
+  if (align) rest.class = [rest.class, `text-${align}`].filter(Boolean).join(' ');
+  return { tagName, attribs: rest };
+};
+
 /**
  * Tailwind-Klassen, die Inhalte aus Directus verwenden dürfen: nur Schrift, Farbe, Abstand und Tabellen-Layout.
  * Neue Klasse? Hier UND in src/styles/global.css (@source inline) eintragen — sonst erzeugt Tailwind kein CSS dafür,
@@ -48,7 +59,7 @@ const withContentId: sanitize.Transformer = (tagName, attribs) => {
  */
 export const CMS_CLASSES = [
   // Tabellen
-  'w-full', 'border-collapse', 'text-left', 'text-center', 'text-right',
+  'w-full', 'border-collapse', 'text-left', 'text-center', 'text-right', 'text-justify',
   // Abstände in Zellen
   'p-2', 'p-3', 'p-4',
   // Schrift
@@ -69,18 +80,14 @@ const OPTIONS: sanitize.IOptions = {
     a: ['href', 'title', 'target', 'rel'],
     img: ['src', 'alt', 'title', 'width', 'height', 'loading'],
     h1: ['id'], h2: ['id'], h3: ['id'], h4: ['id'], h5: ['id'], h6: ['id'],
-    td: ['colspan', 'rowspan', 'style'],
-    th: ['colspan', 'rowspan', 'scope', 'style'],
-    p: ['style'],
+    td: ['colspan', 'rowspan'],
+    th: ['colspan', 'rowspan', 'scope'],
     ol: ['start', 'type'],
     time: ['datetime'],
     '*': ['lang', 'dir'],
   },
   // Nur die Klassen aus CMS_CLASSES, bei code zusätzlich Syntax-Hervorhebung (language-js usw.)
   allowedClasses: { '*': [...CMS_CLASSES], code: ['language-*'] },
-  allowedStyles: {
-    '*': { 'text-align': [/^(left|right|center|justify)$/] },
-  },
   allowedSchemes: ['https', 'http', 'mailto', 'tel'],
   allowedSchemesByTag: { img: ['https'] },
   allowProtocolRelative: false,
@@ -95,6 +102,7 @@ const OPTIONS: sanitize.IOptions = {
       return { tagName, attribs: result };
     },
     h1: withContentId, h2: withContentId, h3: withContentId, h4: withContentId, h5: withContentId, h6: withContentId,
+    p: alignAsClass, td: alignAsClass, th: alignAsClass,
   },
   // Bilder fremder Hosts (und ohne src) ganz entfernen
   exclusiveFilter: (frame) => frame.tag === 'img' && !isOwnImage(frame.attribs.src),

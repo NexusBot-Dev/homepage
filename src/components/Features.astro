@@ -104,7 +104,7 @@ const h = t.highlights;
       </div> <!-- Ende Feature 1 (Bento Box) -->
 
       <!-- Feature 2: Standard Span -->
-      <div class="glass-panel rounded-3xl p-8 flex flex-col hover-glow reveal-on-scroll min-h-[320px] lg:min-h-0" style="transition-delay: 100ms;">
+      <div class="glass-panel rounded-3xl p-8 flex flex-col hover-glow reveal-on-scroll reveal-delay-100 min-h-[320px] lg:min-h-0">
         <div class="w-12 h-12 bg-accent-900/40 text-accent-400 rounded-2xl flex items-center justify-center mb-6" set:html={`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`} />
         <h3 class="text-xl font-heading font-bold text-white mb-3">{h.card2.title}</h3>
         <p class="text-slate-400 leading-relaxed">
@@ -113,7 +113,7 @@ const h = t.highlights;
       </div>
 
       <!-- Feature 3: Standard Span -->
-      <div class="glass-panel rounded-3xl p-8 flex flex-col hover-glow reveal-on-scroll min-h-[320px] lg:min-h-0" style="transition-delay: 200ms;">
+      <div class="glass-panel rounded-3xl p-8 flex flex-col hover-glow reveal-on-scroll reveal-delay-200 min-h-[320px] lg:min-h-0">
         <div class="w-12 h-12 bg-purple-900/40 text-purple-400 rounded-2xl flex items-center justify-center mb-6" set:html={`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>`} />
         <h3 class="text-xl font-heading font-bold text-white mb-3">{h.card3.title}</h3>
         <p class="text-slate-400 leading-relaxed">
@@ -122,7 +122,7 @@ const h = t.highlights;
       </div>
 
       <!-- Feature 4: Horizontal Span -->
-      <div class="md:col-span-2 lg:col-start-3 lg:row-start-2 glass-panel rounded-3xl p-8 flex flex-col sm:flex-row items-center gap-8 hover-glow reveal-on-scroll min-h-[280px] lg:min-h-0" style="transition-delay: 300ms;">
+      <div class="md:col-span-2 lg:col-start-3 lg:row-start-2 glass-panel rounded-3xl p-8 flex flex-col sm:flex-row items-center gap-8 hover-glow reveal-on-scroll reveal-delay-300 min-h-[280px] lg:min-h-0">
         <div class="flex-grow">
           <div class="w-12 h-12 bg-blue-900/40 text-blue-400 rounded-2xl flex items-center justify-center mb-6" set:html={`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>`} />
           <h3 class="text-2xl font-heading font-bold text-white mb-3">{h.card4.title}</h3>

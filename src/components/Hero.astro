@@ -55,8 +55,8 @@ const scenes = [
 <!-- Mockup: Discord-Server eines Streamers mit drei Kanälen (Live-Alerts, Security, Leveling).
          Inhalte wie die echten Nachrichten des Bots (systems/live_embed.py, systems/automod_log.py, cogs/levels.py, /rank).
          Ohne JavaScript bleibt die Live-Szene stehen. -->
-    <div class="relative mx-auto max-w-6xl reveal-on-scroll w-full text-left" style="transition-delay: 200ms;" data-hero-mockup>
-      <div class="w-full rounded-3xl shadow-2xl border border-slate-800/60 flex flex-col md:flex-row relative overflow-hidden isolate [contain:paint] select-none md:h-[640px]" style="background-color: #313338;">
+    <div class="relative mx-auto max-w-6xl reveal-on-scroll reveal-delay-200 w-full text-left" data-hero-mockup>
+      <div class="w-full rounded-3xl shadow-2xl border border-slate-800/60 flex flex-col md:flex-row relative overflow-hidden isolate [contain:paint] select-none md:h-[640px] bg-[#313338]">
 
         <!-- Mac window dots -->
         <div class="absolute top-4 left-4 flex gap-2 z-30" aria-hidden="true">
@@ -69,7 +69,7 @@ const scenes = [
         <div class="absolute right-12 md:right-24 lg:right-48 top-1/4 w-[300px] md:w-[450px] h-[220px] bg-primary-500/10 rounded-full blur-[100px] z-0 pointer-events-none" aria-hidden="true"></div>
 
         <!-- Kanäle: Sidebar ab md, darunter eine Chip-Leiste -->
-        <div class="md:w-60 md:flex-shrink-0 md:border-r border-b md:border-b-0 border-[#1e1f22]/50 pt-12 md:pt-16 px-3 pb-3 md:pb-4 flex flex-col gap-3 md:gap-4 z-10" style="background-color: #2b2d31;">
+        <div class="md:w-60 md:flex-shrink-0 md:border-r border-b md:border-b-0 border-[#1e1f22]/50 pt-12 md:pt-16 px-3 pb-3 md:pb-4 flex flex-col gap-3 md:gap-4 z-10 bg-[#2b2d31]">
           <div class="hidden md:flex gap-2 items-center pb-3 border-b border-[#1e1f22]/40">
             <div class="w-7 h-7 rounded-full bg-amber-400 flex items-center justify-center font-bold text-slate-900 text-xs" aria-hidden="true">M</div>
             <span class="text-white font-semibold text-sm tracking-wide">{m.serverName}</span>
@@ -107,7 +107,7 @@ const scenes = [
                   <span class="text-xs text-[#949ba4]">{m.timeLive}</span>
                 </div>
                 <p class="text-[#dbdee1] text-sm mt-0.5"><span class="rounded px-0.5 bg-[#5865f2]/30 text-[#c9cdfb] font-medium">{m.pingRole}</span> {m.liveCustomMessage} <span class="text-[10px] text-[#949ba4]" data-hero-edited>{m.edited}</span></p>
-                <div class="mt-2 max-w-lg rounded border-l-4 p-3 md:p-4" style="background-color: #2b2d31; border-color: #9b59b6;">
+                <div class="mt-2 max-w-lg rounded border-l-4 p-3 md:p-4 bg-[#2b2d31] border-[#9b59b6]">
                   <div class="flex gap-3">
                     <div class="min-w-0 flex-1">
                       <p class="text-white font-bold text-sm md:text-base">{m.liveTitle}</p>
@@ -143,7 +143,7 @@ const scenes = [
                   <span class="bg-[#5865f2] text-white text-[10px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider">Bot</span>
                   <span class="text-xs text-[#949ba4]">{m.timeModLog}</span>
                 </div>
-                <div class="mt-2 max-w-xl rounded border-l-4 border-primary-500 p-3 md:p-4" style="background-color: #2b2d31;">
+                <div class="mt-2 max-w-xl rounded border-l-4 border-primary-500 p-3 md:p-4 bg-[#2b2d31]">
                   <p class="text-white font-bold text-sm md:text-base">{m.automodTitle}</p>
                   <dl class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 text-xs md:text-sm">
                     <div><dt class="font-bold text-[#dbdee1]">{m.fieldUser}</dt><dd class="text-[#c9cdfb]">@spam_bot_42</dd></div>
@@ -173,7 +173,7 @@ const scenes = [
                   <span class="bg-[#5865f2] text-white text-[10px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider">Bot</span>
                   <span class="text-xs text-[#949ba4]">{m.timeLevelUps}</span>
                 </div>
-                <div class="mt-2 max-w-md rounded border-l-4 border-primary-500 p-3 flex gap-3" style="background-color: #2b2d31;">
+                <div class="mt-2 max-w-md rounded border-l-4 border-primary-500 p-3 flex gap-3 bg-[#2b2d31]">
                   <div class="min-w-0 flex-1">
                     <p class="text-white font-bold text-sm md:text-base">{m.levelUpTitle}</p>
                     <p class="text-[#dbdee1] text-xs md:text-sm mt-1"><span class="rounded px-0.5 bg-[#5865f2]/30 text-[#c9cdfb] font-medium">@Lea</span>{m.levelUpBefore}<strong class="text-white">{m.levelUpLevel}</strong>{m.levelUpAfter}</p>

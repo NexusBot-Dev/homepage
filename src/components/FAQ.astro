@@ -19,6 +19,10 @@ try {
 } catch (error) {
   console.warn('Directus FAQ fetch failed, using fallback:', error);
 }
+
+// Fragen nacheinander einblenden, 50 ms Abstand, höchstens 300 ms. Klassen ausgeschrieben, damit Tailwind sie findet.
+const REVEAL_DELAYS = ['reveal-delay-0', 'reveal-delay-50', 'reveal-delay-100', 'reveal-delay-150', 'reveal-delay-200', 'reveal-delay-250', 'reveal-delay-300'];
+const revealDelay = (index: number) => REVEAL_DELAYS[Math.min(index, REVEAL_DELAYS.length - 1)];
 ---
 
 <section class="py-32 bg-[#09090b] relative overflow-hidden">
@@ -35,7 +39,7 @@ try {
 
     <div class="space-y-4">
       {faqs.map((faq, index) => (
-        <details class="group glass-panel rounded-2xl [&_summary::-webkit-details-marker]:hidden reveal-on-scroll" style={`transition-delay: ${index * 50}ms;`}>
+        <details class={`group glass-panel rounded-2xl [&_summary::-webkit-details-marker]:hidden reveal-on-scroll ${revealDelay(index)}`}>
           <summary class="flex cursor-pointer items-center justify-between gap-1.5 p-6 text-white font-medium">
             <h3 class="text-lg font-heading font-bold">{faq.question}</h3>
             <span class="relative h-5 w-5 shrink-0 text-slate-400 group-open:text-primary-400 transition-colors">

@@ -10,7 +10,7 @@ import { localize } from '../../src/lib/translation';
 
 test.describe('sanitizeHtml', () => {
   test('keeps normal formatting', () => {
-    const html = '<h2>Setup</h2><p style="text-align:center">Text mit <strong>fett</strong> und '
+    const html = '<h2>Setup</h2><p class="text-center">Text mit <strong>fett</strong> und '
       + '<a href="https://discord.com/">Link</a></p><ul><li>Eins</li></ul><pre><code class="language-js">x</code></pre>';
     expect(sanitizeHtml(html)).toBe(html);
   });
@@ -54,6 +54,18 @@ test.describe('sanitizeHtml', () => {
 
   test('drops classes and styles that could cover the page', () => {
     expect(sanitizeHtml('<div class="fixed inset-0 z-[100]" style="position:fixed">x</div>')).toBe('<div>x</div>');
+  });
+
+  // Die CSP erlaubt keine style-Attribute (style-src 'self'): Ausrichtung aus dem WYSIWYG wird zur Klasse
+  test('text-align becomes a class, no style attribute survives', () => {
+    expect(sanitizeHtml('<p style="text-align: center;">x</p>')).toBe('<p class="text-center">x</p>');
+    expect(sanitizeHtml('<p style="text-align:justify">x</p>')).toBe('<p class="text-justify">x</p>');
+    expect(sanitizeHtml('<th style="color:red; TEXT-ALIGN: Right">x</th>')).toBe('<th class="text-right">x</th>');
+    expect(sanitizeHtml('<td class="p-2 fixed" style="text-align:left;position:fixed">x</td>')).toBe('<td class="p-2 text-left">x</td>');
+    for (const style of ['color:red', 'text-align:start', 'text-align:center !important', 'background:url(x)']) {
+      expect(sanitizeHtml(`<p style="${style}">x</p>`), style).toBe('<p>x</p>');
+    }
+    expect(sanitizeHtml('<h2 style="text-align:center">x</h2><div style="text-align:center">y</div>')).toBe('<h2>x</h2><div>y</div>');
   });
 
   test('wiki tables keep their Tailwind classes (permission column green / yellow / red)', () => {

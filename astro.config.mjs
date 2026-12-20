@@ -16,7 +16,9 @@ export default defineConfig({
   trailingSlash: 'always',
 
   build: {
-    inlineStylesheets: 'always'
+    // CSS immer als Datei unter /_astro/ statt als <style> ins HTML: dann reicht in der CSP `style-src 'self'` ohne
+    // 'unsafe-inline' (nginx kennt keine Hashes), und der Browser cacht das CSS über alle Seiten hinweg
+    inlineStylesheets: 'never'
   },
 
   // Keine Bildumrechnung zur Laufzeit: über /_image konnte jeder beliebige Formate und Qualitäten anfordern, eine einzige
@@ -43,8 +45,9 @@ export default defineConfig({
         resources: ["'self'", 'https://matomo.trynexus.de']
       },
       styleDirective: {
-        // style="…"-Attribute und eingebettete Styles bleiben erlaubt – das Risiko liegt bei Scripts
-        resources: ["'self'", "'unsafe-inline'"]
+        // Nur CSS-Dateien von hier: keine <style>-Blöcke und keine style="…"-Attribute im HTML (auch nicht aus
+        // Directus, siehe src/lib/sanitize.ts). Gestaltung immer über Klassen.
+        resources: ["'self'"]
       }
     }
   },
@@ -62,6 +65,12 @@ export default defineConfig({
       allowedHosts: ['trynexus.de', 'www.trynexus.de']
     },
     plugins: [tailwindcss()]
+  },
+
+  // Kein Markdown im Projekt (Codeblöcke kommen fertig aus Directus). Shiki färbt per style="…", das die CSP blockiert:
+  // abgeschaltet, sonst warnt der Build bei jedem Lauf. Wird Markdown mit Codeblöcken gebraucht: 'prism' (Klassen).
+  markdown: {
+    syntaxHighlight: false
   },
 
   // Es gibt keine .mdx-Dateien, die Integration muss trotzdem bleiben: ohne sie bündelt Vite @astrojs/internal-helpers

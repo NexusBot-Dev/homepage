@@ -90,12 +90,11 @@ const articleJsonLd = wikiArticleJsonLd({
             <span>{t.wiki.navToggle}{currentCategory?.title ? ` · ${currentCategory.title}` : ''}</span>
             <svg class="w-4 h-4 transition-transform" data-wiki-nav-chevron xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
-          <noscript><style>#wiki-nav-list { display: block !important; }</style></noscript>
-
+          <!-- Ohne JavaScript lässt sich die Liste nicht aufklappen: dann immer zeigen (noscript: = @media (scripting: none)) -->
           <div
             id="wiki-nav-list"
             data-wiki-nav-list
-            class="hidden lg:block mt-4 lg:mt-0 space-y-4 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-2"
+            class="hidden noscript:block lg:block mt-4 lg:mt-0 space-y-4 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-2"
           >
             {categories.map((cat: any) => {
               if (!cat.articles || cat.articles.length === 0) return null;

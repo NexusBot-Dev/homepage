@@ -18,12 +18,14 @@ test.describe('Strikte CSP', () => {
       route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
   });
 
-  test('CSP-Header ohne unsafe-inline bei Scripts', async ({ request }) => {
+  test('CSP-Header ohne unsafe-inline bei Scripts und Styles', async ({ request }) => {
     const res = await request.get('/de/');
     const csp = res.headers()['content-security-policy'] ?? '';
-    const scriptSrc = csp.split(';').find((d) => d.trim().startsWith('script-src')) ?? '';
-    expect(scriptSrc).toContain("'self'");
-    expect(scriptSrc).not.toContain("'unsafe-inline'");
+    for (const name of ['script-src', 'style-src']) {
+      const directive = csp.split(';').find((d) => d.trim().startsWith(`${name} `)) ?? '';
+      expect(directive, name).toContain("'self'");
+      expect(directive, name).not.toContain("'unsafe-inline'");
+    }
   });
 
   // Scripts liegen als Datei unter /_astro/ – sonst bräuchte die nginx-CSP wieder 'unsafe-inline'
@@ -35,11 +37,19 @@ test.describe('Strikte CSP', () => {
         .map(([, attrs, body]) => `${attrs.trim()} ${body.trim().slice(0, 60)}`);
       expect(inline).toEqual([]);
     });
+
+    // CSS liegt als Datei unter /_astro/ – <style>-Blöcke und style="…"-Attribute blockiert die CSP (style-src 'self')
+    test(`kein Inline-CSS im HTML von ${path}`, async ({ request }) => {
+      const html = await (await request.get(path)).text();
+      const inline = [...html.matchAll(/<style[\s>]|<[a-z][^>]*\sstyle\s*=[^>]*>/gi)].map(([match]) => match.slice(0, 120));
+      expect(inline).toEqual([]);
+      expect(html).toMatch(/<link rel="stylesheet" href="\/_astro\/[^"]+\.css"/);
+    });
   }
 
   test('läuft auch mit der strikten nginx-Richtlinie (ohne unsafe-inline)', async ({ page }) => {
-    // Simuliert den zweiten CSP-Header aus nginx – komma-getrennt gelten beide Richtlinien
-    const nginx = "default-src 'self'; img-src 'self' data: https:; script-src 'self' https://matomo.trynexus.de; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://matomo.trynexus.de; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'";
+    // Simuliert den zweiten CSP-Header aus nginx (wie in homepage.conf) – komma-getrennt gelten beide Richtlinien
+    const nginx = "default-src 'self'; img-src 'self' data: https://matomo.trynexus.de; script-src 'self' https://matomo.trynexus.de; style-src 'self'; font-src 'self' data:; connect-src 'self' https://matomo.trynexus.de; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'";
     await page.route('**/*', async (route) => {
       if (route.request().resourceType() !== 'document') return route.continue();
       const response = await route.fetch();
