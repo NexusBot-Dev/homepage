@@ -118,10 +118,14 @@ const scenes = [
                         <span data-hero-category data-before={m.categoryBefore} data-after={m.categoryAfter}>{m.categoryAfter}</span>
                       </p>
                     </div>
-                    <div class="w-12 h-12 md:w-16 md:h-16 rounded-full bg-amber-400 flex-shrink-0 flex items-center justify-center font-bold text-slate-900 text-lg" aria-hidden="true">M</div>
+                    <img src="/hero-streamer-avatar.webp" alt="" width="160" height="160" loading="lazy" decoding="async" class="w-12 h-12 md:w-16 md:h-16 rounded-full flex-shrink-0 object-cover" data-hero-streamer-avatar />
                   </div>
                   {/* sizes: unter 640px ist das Bild 100vw − 146px breit (Seitenränder, Avatar, Embed-Rahmen), darüber max. 484px */}
-                  <img src="/hero-stream-preview.webp" srcset="/hero-stream-preview-480.webp 480w, /hero-stream-preview.webp 800w" sizes="(min-width: 640px) 480px, calc(100vw - 9.125rem)" alt={m.previewAlt} width="800" height="450" loading="lazy" decoding="async" class="mt-3 w-full h-auto rounded" />
+                  {/* Zwei Bilder übereinander: unten „Just Chatting“, darüber das Spiel – blendet mit der Kategorie ein (Script unten) */}
+                  <div class="relative mt-3 overflow-hidden rounded">
+                    <img src="/hero-stream-preview-chat.webp" srcset="/hero-stream-preview-chat-480.webp 480w, /hero-stream-preview-chat.webp 800w" sizes="(min-width: 640px) 480px, calc(100vw - 9.125rem)" alt="" width="800" height="450" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover" data-hero-preview-before />
+                    <img src="/hero-stream-preview.webp" srcset="/hero-stream-preview-480.webp 480w, /hero-stream-preview.webp 800w" sizes="(min-width: 640px) 480px, calc(100vw - 9.125rem)" alt={m.previewAlt} width="800" height="450" loading="lazy" decoding="async" class="hero-preview-after relative block w-full h-auto" data-hero-preview-after />
+                  </div>
                   <p class="mt-2 text-[11px] text-[#949ba4]">{m.footer}</p>
                 </div>
                 <div class="mt-2">
@@ -227,15 +231,18 @@ const scenes = [
      visibility nimmt sie zugleich aus der Tab-Reihenfolge und für Screenreader heraus. */
   .hero-scene { transition: opacity 250ms ease, visibility 250ms; }
   .hero-scene.is-off { opacity: 0; visibility: hidden; }
+  /* Vorschaubild: das Spiel blendet weich ein, zurück zu „Just Chatting“ geht es sofort (beim erneuten Zeigen der Szene) */
+  .hero-preview-after { transition: opacity 400ms ease; }
+  .hero-preview-after.is-off { opacity: 0; transition: none; }
   @media (prefers-reduced-motion: reduce) {
-    .hero-scene { transition: none; }
+    .hero-scene, .hero-preview-after { transition: none; }
   }
 </style>
 
 <script>
   // Hero-Mockup: Kanäle schalten die Szenen um. Ohne Klick wechselt es alle 6 s von selbst – nur solange das
   // Fenster im Bild ist, nicht beim Darüberfahren und gar nicht bei reduzierter Bewegung. Nach dem ersten Klick
-  // bleibt die gewählte Szene stehen. In der Live-Szene springt die Kategorie einmal um (Live-Aktualisierung).
+  // bleibt die gewählte Szene stehen. In der Live-Szene wechseln Kategorie und Vorschaubild einmal (Live-Aktualisierung).
   const AUTO_MS = 6000;
   const CATEGORY_MS = 3000;
 
@@ -248,6 +255,7 @@ const scenes = [
     const scenes = Array.from(root.querySelectorAll<HTMLElement>('[data-hero-scene]'));
     const category = root.querySelector<HTMLElement>('[data-hero-category]');
     const edited = root.querySelector<HTMLElement>('[data-hero-edited]');
+    const previewAfter = root.querySelector<HTMLElement>('[data-hero-preview-after]');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let current = 0;
@@ -257,20 +265,18 @@ const scenes = [
     let autoTimer: number | undefined;
     let categoryTimer: number | undefined;
 
-    function playCategory() {
+    /** Live-Alert vor (Just Chatting) oder nach der Aktualisierung (Spiel, „bearbeitet“) */
+    function setUpdated(updated: boolean) {
       if (!category || !edited) return;
+      category.textContent = (updated ? category.dataset.after : category.dataset.before) ?? '';
+      edited.hidden = !updated;
+      previewAfter?.classList.toggle('is-off', !updated);
+    }
+
+    function playCategory() {
       window.clearTimeout(categoryTimer);
-      if (reduced) {
-        category.textContent = category.dataset.after ?? '';
-        edited.hidden = false;
-        return;
-      }
-      category.textContent = category.dataset.before ?? '';
-      edited.hidden = true;
-      categoryTimer = window.setTimeout(() => {
-        category.textContent = category.dataset.after ?? '';
-        edited.hidden = false;
-      }, CATEGORY_MS);
+      setUpdated(reduced);
+      if (!reduced) categoryTimer = window.setTimeout(() => setUpdated(true), CATEGORY_MS);
     }
 
     function show(index: number) {
@@ -306,6 +312,9 @@ const scenes = [
         else if (event.key === 'End') { event.preventDefault(); choose(tabs.length - 1, true); }
       });
     });
+
+    // Gleich mit dem Anfangszustand beginnen, sonst wäre beim Hinscrollen kurz schon das Spiel zu sehen
+    setUpdated(reduced);
 
     root.addEventListener('mouseenter', () => { hovered = true; schedule(); });
     root.addEventListener('mouseleave', () => { hovered = false; schedule(); });

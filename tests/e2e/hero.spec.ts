@@ -137,15 +137,45 @@ test.describe('Hero-Mockup', () => {
     await expectScene(page, 'modlog');
   });
 
-  test('Kategorie im Live-Alert aktualisiert sich', async ({ page }) => {
+  test('Kategorie und Vorschaubild im Live-Alert aktualisieren sich', async ({ page }) => {
     await openWithClock(page);
     const category = scene(page, 'live').locator('[data-hero-category]');
     const edited = scene(page, 'live').locator('[data-hero-edited]');
+    const game = scene(page, 'live').locator('[data-hero-preview-after]');
     await expect(category).toHaveText(de.hero.mockup.categoryBefore);
     await expect(edited).toBeHidden();
+    await expect(game).toHaveCSS('opacity', '0');   // darunter: Just Chatting
     await page.clock.runFor(3_100);
     await expect(category).toHaveText(de.hero.mockup.categoryAfter);
     await expect(edited).toBeVisible();
+    await expect(game).toHaveCSS('opacity', '1');
+
+    // Szene erneut öffnen: beginnt wieder mit Just Chatting
+    await tab(page, 'modlog').click();
+    await tab(page, 'live').click();
+    await expect(category).toHaveText(de.hero.mockup.categoryBefore);
+    await expect(game).toHaveCSS('opacity', '0');
+  });
+
+  test('Vor dem Hinscrollen steht schon Just Chatting da', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 300 });   // Mockup liegt unter dem sichtbaren Bereich
+    await page.goto('/de/');
+    await expect(scene(page, 'live').locator('[data-hero-category]')).toHaveText(de.hero.mockup.categoryBefore);
+    await expect(scene(page, 'live').locator('[data-hero-preview-after]')).toHaveCSS('opacity', '0');
+  });
+
+  test('Bilder der Streamerin laden: Profilbild und Just Chatting', async ({ page }) => {
+    await page.goto('/de/');
+    const width = (selector: string) => scene(page, 'live').locator(selector)
+      .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth);
+    await scene(page, 'live').locator('[data-hero-preview-before]').scrollIntoViewIfNeeded();
+    await expect.poll(() => width('[data-hero-streamer-avatar]')).toBe(160);
+    await expect.poll(() => width('[data-hero-preview-before]')).toBeGreaterThan(0);
+    for (const path of ['/hero-stream-preview-chat.webp', '/hero-stream-preview-chat-480.webp']) {
+      const res = await page.request.get(path);
+      expect(res.status()).toBe(200);
+      expect(res.headers()['content-type']).toContain('image/webp');
+    }
   });
 
   test('reduzierte Bewegung: kein automatischer Wechsel, Kategorie gleich im Endstand', async ({ page }) => {
@@ -154,6 +184,7 @@ test.describe('Hero-Mockup', () => {
     await page.mouse.move(0, 0);
     await expect(scene(page, 'live').locator('[data-hero-category]')).toHaveText(de.hero.mockup.categoryAfter);
     await expect(scene(page, 'live').locator('[data-hero-edited]')).toBeVisible();
+    await expect(scene(page, 'live').locator('[data-hero-preview-after]')).toHaveCSS('opacity', '1');
     await page.clock.runFor(7_000);
     await expectScene(page, 'live');
     await tab(page, 'levelups').click();
@@ -187,6 +218,7 @@ test.describe('Hero ohne JavaScript', () => {
     await page.goto('/de/');
     await expect(scene(page, 'live')).toBeVisible();
     await expect(scene(page, 'live').locator('[data-hero-category]')).toHaveText(de.hero.mockup.categoryAfter);
+    await expect(scene(page, 'live').locator('[data-hero-preview-after]')).toHaveCSS('opacity', '1');
     await expect(scene(page, 'modlog')).toBeHidden();
     await expect(scene(page, 'levelups')).toBeHidden();
   });
