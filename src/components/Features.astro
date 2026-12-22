@@ -1,4 +1,6 @@
 ---
+import logoImg from '../assets/logo-80.webp';
+import DiscordAppTag from './DiscordAppTag.astro';
 import { DISCORD_INVITE_URL } from '../config';
 import { localizedPath } from '../utils/navigation';
 import { useTranslations } from '../i18n';
@@ -51,11 +53,11 @@ const h = t.highlights;
 
             <!-- Bot Header -->
             <div class="flex items-center gap-3 mb-4">
-              <div class="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center font-bold text-slate-950 text-base shadow-lg shadow-primary-500/20">N</div>
+              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full flex-shrink-0 object-cover" data-bento-bot-avatar />
               <div>
                 <div class="flex items-center gap-2">
                   <span class="font-bold text-white text-base">Nexus</span>
-                  <span class="bg-[#5865f2] text-white text-[10px] px-1.5 py-0.5 rounded font-medium tracking-wider uppercase">Bot</span>
+                  <DiscordAppTag />
                 </div>
                 <span class="text-xs text-slate-400">{h.card1.mockupTimestamp}</span>
               </div>

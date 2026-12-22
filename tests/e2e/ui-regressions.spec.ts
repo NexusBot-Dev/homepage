@@ -282,3 +282,20 @@ test.describe('layout regressions', () => {
     }
   });
 });
+
+// Nachgebaute Discord-Nachrichten: Nexus mit Logo und der Kennzeichnung „✓ APP“ (früher „BOT“)
+test('Discord mockups show Nexus with its logo and the app tag', async ({ page }) => {
+  await page.goto('/de/');
+
+  const avatar = page.locator('#highlights [data-bento-bot-avatar]');
+  await avatar.scrollIntoViewIfNeeded();
+  await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(80);
+  await expect(page.locator('#highlights [data-app-tag]')).toBeVisible();
+
+  const tags = page.locator('[data-app-tag]');
+  await expect(tags).toHaveCount(5); // 4 im Hero, 1 im Bento Grid
+  for (const tag of await tags.all()) {
+    await expect(tag).toHaveText('App');
+    await expect(tag.locator('svg')).toHaveCount(1);
+  }
+});

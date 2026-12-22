@@ -2,6 +2,7 @@
 import Button from './Button.astro';
 // Bot-Avatar fertig verkleinert (80 px für 40 px Anzeige): kein <Image>, /_image ist abgeschaltet
 import logoImg from '../assets/logo-80.webp';
+import DiscordAppTag from './DiscordAppTag.astro';
 import { useTranslations } from '../i18n';
 import { DISCORD_INVITE_URL } from '../config';
 
@@ -103,7 +104,7 @@ const scenes = [
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-semibold text-white">Nexus</span>
-                  <span class="bg-[#5865f2] text-white text-[10px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider">Bot</span>
+                  <DiscordAppTag />
                   <span class="text-xs text-[#949ba4]">{m.timeLive}</span>
                 </div>
                 <p class="text-[#dbdee1] text-sm mt-0.5"><span class="rounded px-0.5 bg-[#5865f2]/30 text-[#c9cdfb] font-medium">{m.pingRole}</span> {m.liveCustomMessage} <span class="text-[10px] text-[#949ba4]" data-hero-edited>{m.edited}</span></p>
@@ -140,7 +141,7 @@ const scenes = [
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-semibold text-white">Nexus</span>
-                  <span class="bg-[#5865f2] text-white text-[10px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider">Bot</span>
+                  <DiscordAppTag />
                   <span class="text-xs text-[#949ba4]">{m.timeModLog}</span>
                 </div>
                 <div class="mt-2 max-w-xl rounded border-l-4 border-primary-500 p-3 md:p-4 bg-[#2b2d31]">
@@ -170,7 +171,7 @@ const scenes = [
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-semibold text-white">Nexus</span>
-                  <span class="bg-[#5865f2] text-white text-[10px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider">Bot</span>
+                  <DiscordAppTag />
                   <span class="text-xs text-[#949ba4]">{m.timeLevelUps}</span>
                 </div>
                 <div class="mt-2 max-w-md rounded border-l-4 border-primary-500 p-3 flex gap-3 bg-[#2b2d31]">
@@ -196,7 +197,7 @@ const scenes = [
                 <p class="text-xs text-[#949ba4]"><span class="text-amber-300">Lea</span> {m.rankUsed}</p>
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-semibold text-white">Nexus</span>
-                  <span class="bg-[#5865f2] text-white text-[10px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider">Bot</span>
+                  <DiscordAppTag />
                   <span class="text-xs text-[#949ba4]">{m.timeLevelUps}</span>
                 </div>
                 <img src="/hero-rank-card.webp" alt={m.rankAlt} width="1200" height="400" loading="lazy" decoding="async" class="mt-2 w-full max-w-md h-auto rounded-lg" />
