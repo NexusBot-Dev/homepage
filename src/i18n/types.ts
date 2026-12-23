@@ -10,7 +10,7 @@ export interface Dictionary {
     /** Tastenkürzel neben dem Suchfeld */
     searchShortcut: string;
     /** Screenreader-Text für den Menü-Knopf auf Handy und Tablet */
-    openMenu: string;
+    menu: string;
   };
   /** Suche (Strg+K) */
   search: {

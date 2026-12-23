@@ -10,7 +10,7 @@ export const en: Dictionary = {
     changelog: 'Changelog',
     language: 'Language',
     searchShortcut: 'Ctrl K',
-    openMenu: 'Open main menu',
+    menu: 'Menu',
   },
   search: {
     placeholder: 'Search the wiki, updates and more …',

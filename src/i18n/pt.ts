@@ -11,7 +11,7 @@ export const pt: Dictionary = {
     changelog: 'Novidades',
     language: 'Idioma',
     searchShortcut: 'Ctrl K',
-    openMenu: 'Abrir menu principal',
+    menu: 'Menu',
   },
   search: {
     placeholder: 'Busque na wiki, nas novidades e mais …',

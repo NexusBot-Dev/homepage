@@ -4,7 +4,7 @@
 import logoImg from '../assets/logo-64.webp';
 
 import Button from './Button.astro';
-import { BRAND_NAME } from '../config';
+import { BRAND_NAME, DISCORD_INVITE_URL } from '../config';
 import { localizedPath, resolvePath } from '../utils/navigation';
 import { LANG_META, SUPPORTED_LANGS, useTranslations, type Lang } from '../i18n';
 
@@ -28,6 +28,10 @@ const navLinks = [
 // Nur ein ganzes Kürzel am Anfang abschneiden: /de/… ja, /delta/… nicht
 const langPrefixPattern = new RegExp(`^/(${SUPPORTED_LANGS.join('|')})(?=/|$)`);
 const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/';
+
+// Aktueller Bereich: 'page' auf der Seite selbst, 'true' auf Unterseiten (Wiki-Artikel, Vergleich, Archiv)
+const currentState = (href: string) =>
+  pathWithoutLang === href ? 'page' : pathWithoutLang.startsWith(href) ? 'true' : undefined;
 ---
 
 <header class="sticky top-0 z-[90] w-full transition-colors duration-300 glass-panel border-x-0 border-t-0 rounded-none shadow-sm pointer-events-auto">
@@ -52,24 +56,28 @@ const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/'
       </div>
 
       <!-- Desktop Navigation -->
-      <nav class="hidden lg:flex items-center gap-8">
+      <nav class="hidden lg:flex items-center gap-6 xl:gap-8">
         {navLinks.map(link => (
-          <a href={localizedPath(lang, link.href)} class="text-sm font-medium text-slate-300 hover:text-primary-400 transition-colors">
+          <a
+            href={localizedPath(lang, link.href)}
+            aria-current={currentState(link.href)}
+            class="py-1 text-sm font-medium border-y-2 border-transparent text-slate-300 hover:text-primary-400 aria-[current]:text-white aria-[current]:border-b-primary-500 transition-colors"
+          >
             {link.label}
           </a>
         ))}
       </nav>
 
-      <!-- Suche, Sprache, Dashboard (ab 1024 px) bzw. Sprache, Suche, Menü (Handy und Tablet: die Links passen erst ab lg) -->
+      <!-- Suche, Sprache, Dashboard, Einladen (ab 1024 px) bzw. Sprache, Suche, Menü (Handy und Tablet: die Links passen erst ab lg) -->
       <div class="flex items-center gap-2 lg:gap-4">
         <button
           data-command-palette-toggle
-          class="hidden lg:flex items-center gap-2 bg-slate-950/80 border border-slate-800 hover:border-slate-700 rounded-lg pl-2.5 pr-1.5 py-1.5 lg:w-48 text-slate-400 hover:text-slate-200 transition-colors"
+          class="hidden lg:flex items-center gap-2 bg-slate-950/80 border border-slate-800 hover:border-slate-700 rounded-lg p-2 xl:pl-2.5 xl:pr-1.5 xl:py-1.5 xl:w-48 text-slate-400 hover:text-slate-200 transition-colors"
           aria-label={t.nav.search}
         >
           <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
-          <span class="text-sm flex-1 text-left">{t.nav.search}…</span>
-          <kbd class="text-[10px] font-semibold font-sans px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-400">
+          <span class="hidden xl:block text-sm flex-1 text-left">{t.nav.search}…</span>
+          <kbd class="hidden xl:block text-[10px] font-semibold font-sans px-1.5 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-400">
             {t.nav.searchShortcut}
           </kbd>
         </button>
@@ -110,8 +118,10 @@ const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/'
           </div>
         </div>
 
-        <div class="hidden lg:block">
-          <Button href="https://dashboard.trynexus.de/" variant="primary" size="sm">{t.nav.dashboard}</Button>
+        <!-- Einladen ist der Hauptweg für neue Besucher, das Dashboard für alle, die Nexus schon haben -->
+        <div class="hidden lg:flex items-center gap-2">
+          <Button href="https://dashboard.trynexus.de/" variant="ghost" size="sm">{t.nav.dashboard}</Button>
+          <Button href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" size="sm">{t.common.invite}</Button>
         </div>
 
         <!-- Handy und Tablet: Suche und Menü -->
@@ -119,10 +129,14 @@ const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/'
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
         </button>
 
-        <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden p-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none">
-          <span class="sr-only">{t.nav.openMenu}</span>
-          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" class="group lg:hidden p-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800">
+          <!-- Name bleibt gleich, den Zustand sagt aria-expanded an -->
+          <span class="sr-only">{t.nav.menu}</span>
+          <svg class="h-6 w-6 group-aria-expanded:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg class="hidden h-6 w-6 group-aria-expanded:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
       </div>
@@ -133,13 +147,18 @@ const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/'
   <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-800 bg-slate-900">
     <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
       {navLinks.map(link => (
-        <a href={localizedPath(lang, link.href)} class="block px-3 py-2 rounded-md text-base font-medium text-slate-300 hover:text-primary-400 hover:bg-slate-800">
+        <a
+          href={localizedPath(lang, link.href)}
+          aria-current={currentState(link.href)}
+          class="block px-3 py-2 rounded-md text-base font-medium text-slate-300 hover:text-primary-400 hover:bg-slate-800 aria-[current]:text-white aria-[current]:bg-slate-800"
+        >
           {link.label}
         </a>
       ))}
 
       <div class="mt-4 pt-4 border-t border-slate-800 flex flex-col gap-2">
-        <Button href="https://dashboard.trynexus.de/" variant="primary" size="sm">{t.nav.dashboard}</Button>
+        <Button href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{t.common.invite}</Button>
+        <Button href="https://dashboard.trynexus.de/" variant="outline">{t.nav.dashboard}</Button>
       </div>
     </div>
   </div>
@@ -151,9 +170,22 @@ const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/'
     const menu = document.getElementById('mobile-menu');
     if (!btn || !menu) return;
 
-    btn.addEventListener('click', () => {
-      const open = menu.classList.toggle('hidden') === false;
+    const setOpen = (open: boolean) => {
+      menu.classList.toggle('hidden', !open);
       btn.setAttribute('aria-expanded', String(open));
+    };
+    const isOpen = () => !menu.classList.contains('hidden');
+
+    btn.addEventListener('click', () => setOpen(!isOpen()));
+    // Klick außerhalb schließt, auch auf Sprache oder Suche in der Kopfzeile
+    document.addEventListener('click', (e) => {
+      const target = e.target as Node;
+      if (isOpen() && !menu.contains(target) && !btn.contains(target)) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !isOpen()) return;
+      setOpen(false);
+      btn.focus();
     });
   }
 
@@ -162,8 +194,7 @@ const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/'
     const dropdown = document.getElementById('lang-dropdown');
     if (!btn || !dropdown) return;
 
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
+    btn.addEventListener('click', () => {
       const open = dropdown.classList.toggle('hidden') === false;
       btn.setAttribute('aria-expanded', String(open));
     });

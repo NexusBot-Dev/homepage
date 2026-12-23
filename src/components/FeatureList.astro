@@ -1,4 +1,5 @@
 ---
+import Button from './Button.astro';
 import { DISCORD_INVITE_URL } from '../config';
 import { resolvePath } from '../utils/navigation';
 import { useTranslations } from '../i18n';
@@ -127,14 +128,9 @@ const tagLabels: Record<string, string> = {
     </div>
 
     <div class="text-center mt-20 reveal-on-scroll">
-      <a
-        href={DISCORD_INVITE_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center justify-center gap-2 text-lg bg-primary-500 hover:bg-primary-600 text-slate-950 font-bold px-8 py-4 rounded-xl transition-all duration-200 transform hover:-translate-y-0.5 shadow-lg shadow-primary-500/20"
-      >
+      <Button href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" size="lg">
         {t.featureList.inviteButton}
-      </a>
+      </Button>
     </div>
   </div>
 </section>

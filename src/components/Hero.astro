@@ -40,15 +40,10 @@ const scenes = [
     </p>
 
     <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-20 w-full max-w-md mx-auto sm:max-w-none">
-      <a
-        href={DISCORD_INVITE_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center justify-center gap-2 w-full sm:w-auto text-lg bg-primary-500 hover:bg-primary-600 text-slate-950 font-bold px-8 py-4 rounded-xl transition-all duration-200 transform hover:-translate-y-0.5 shadow-lg shadow-primary-500/20"
-      >
+      <Button href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" size="lg" class="w-full sm:w-auto">
         {t.hero.inviteCta}
-      </a>
-      <Button href="#highlights" variant="outline" size="lg" class="w-full sm:w-auto text-lg px-8 py-4 bg-slate-900/50 backdrop-blur-sm">
+      </Button>
+      <Button href="#highlights" variant="outline" size="lg" class="w-full sm:w-auto bg-slate-900/50 backdrop-blur-sm">
         {t.hero.discoverCta}
       </Button>
     </div>

@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { DISCORD_INVITE_URL } from '../../src/config';
+import { SUPPORTED_LANGS, useTranslations } from '../../src/i18n';
 
 // Kopfzeile: Sprachmenü (wie im Dashboard), Changelog-Link, Handy/Tablet mit Menü-Knopf.
 // Die Tests setzen ihre Fenstergröße selbst und laufen deshalb nur im Desktop-Projekt.
@@ -101,7 +103,83 @@ test.describe('Handy: Sprache direkt sichtbar', () => {
   });
 });
 
+test.describe('Handy-Menü', () => {
+  const button = (page: Page) => page.locator('#mobile-menu-btn');
+  const menu = (page: Page) => page.locator('#mobile-menu');
+
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/de/premium/');
+    await button(page).click();
+    await expect(menu(page)).toBeVisible();
+  });
+
+  test('das Symbol wird zum X und zurück', async ({ page }) => {
+    const icons = button(page).locator('svg');
+    await expect(icons.first()).toBeHidden();
+    await expect(icons.last()).toBeVisible();
+    await button(page).click();
+    await expect(menu(page)).toBeHidden();
+    await expect(icons.first()).toBeVisible();
+    await expect(icons.last()).toBeHidden();
+  });
+
+  test('Escape schließt und setzt den Fokus zurück auf den Knopf', async ({ page }) => {
+    await page.keyboard.press('Escape');
+    await expect(menu(page)).toBeHidden();
+    await expect(button(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(button(page)).toBeFocused();
+  });
+
+  test('Klick daneben schließt', async ({ page }) => {
+    await page.mouse.click(195, 800);
+    await expect(menu(page)).toBeHidden();
+  });
+
+  test('das Sprachmenü öffnet sich und schließt das Handy-Menü', async ({ page }) => {
+    await langButton(page).click();
+    await expect(langMenu(page)).toBeVisible();
+    await expect(menu(page)).toBeHidden();
+  });
+
+  test('markiert die aktuelle Seite und bietet das Einladen an', async ({ page }) => {
+    await expect(menu(page).locator('[aria-current]')).toHaveText(['Premium']);
+    await expect(menu(page).getByRole('link', { name: useTranslations('de').common.invite })).toHaveAttribute('href', DISCORD_INVITE_URL);
+  });
+});
+
 test.describe('Navigation', () => {
+  for (const [path, label, state] of [
+    ['/de/premium/', 'Premium', 'page'],
+    ['/de/premium/compare/', 'Premium', 'true'],
+    ['/de/changelog/archive/', 'Changelog', 'true'],
+    ['/en/wiki/', 'Wiki', 'page'],
+  ] as const) {
+    test(`${path} markiert „${label}“ als aktuellen Bereich`, async ({ page }) => {
+      await page.goto(path);
+      const current = page.locator('header nav [aria-current]');
+      await expect(current).toHaveText([label]);
+      await expect(current).toHaveAttribute('aria-current', state);
+    });
+  }
+
+  test('auf der Startseite ist kein Bereich markiert', async ({ page }) => {
+    await page.goto('/de/');
+    await expect(page.locator('header nav [aria-current]')).toHaveCount(0);
+  });
+
+  for (const lang of SUPPORTED_LANGS) {
+    test(`/${lang}/: Einladen und Dashboard passen ab 1024 px in die Kopfzeile`, async ({ page }) => {
+      const t = useTranslations(lang);
+      await page.setViewportSize({ width: 1024, height: 800 });
+      await page.goto(`/${lang}/`);
+      const header = page.getByRole('banner');
+      await expect(header.getByRole('link', { name: t.common.invite })).toHaveAttribute('href', DISCORD_INVITE_URL);
+      await expect(header.getByRole('link', { name: t.nav.dashboard })).toHaveAttribute('href', 'https://dashboard.trynexus.de/');
+      expect(await headerOverflow(page)).toEqual([]);
+    });
+  }
+
   test('Desktop: vier Links, Changelog als vierter', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/en/');
