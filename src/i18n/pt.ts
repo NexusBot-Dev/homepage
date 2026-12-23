@@ -16,8 +16,10 @@ export const pt: Dictionary = {
   search: {
     placeholder: 'Busque na wiki, nas novidades e mais …',
     emptyTitle: 'O que você está procurando?',
-    emptyText: 'Busca nos artigos da wiki e nas novidades enquanto você digita.',
+    emptyText: 'Busca nas páginas, nos artigos da wiki e nas novidades enquanto você digita.',
     noResults: 'Nenhum resultado para esta busca.',
+    loading: 'Carregando a busca …',
+    loadError: 'Não foi possível carregar a busca. Tente novamente em instantes.',
     changelogEntry: 'Atualização do Nexus nas novidades.',
   },
   footer: {

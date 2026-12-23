@@ -13,6 +13,8 @@ const t = useTranslations(Astro.props.lang).search;
   id="command-palette"
   data-base-path={resolvePath('/')}
   data-no-results={t.noResults}
+  data-loading={t.loading}
+  data-error={t.loadError}
   class="fixed inset-0 z-[100] hidden isolate overflow-y-auto p-4 sm:p-6 md:p-20"
   role="dialog"
   aria-modal="true"
@@ -90,6 +92,9 @@ const t = useTranslations(Astro.props.lang).search;
     lang?: string;
   };
 
+  /** Eintrag mit vorbereiteten Suchtexten, damit nicht jeder Tastendruck alles neu umwandelt */
+  type IndexedEntry = { entry: SearchEntry; title: string; compactTitle: string; text: string };
+
   const palette = document.getElementById('command-palette');
   const input = document.getElementById('search-input') as HTMLInputElement | null;
   const resultsList = document.getElementById('search-results');
@@ -98,38 +103,81 @@ const t = useTranslations(Astro.props.lang).search;
 
   if (palette && input && resultsList && helpState) {
     const basePath = palette.dataset.basePath ?? '/';
-    const noResultsText = palette.dataset.noResults ?? '';
-    let index: SearchEntry[] | null = null;
+    const { noResults: noResultsText = '', loading: loadingText = '', error: errorText = '' } = palette.dataset;
+    let index: IndexedEntry[] | null = null;
     let loading: Promise<void> | null = null;
 
-    const lower = (value: unknown) => String(value ?? '').toLowerCase();
+    // Klein, ohne Akzente: „configuracion“ findet auch „configuración“
+    const normalize = (value: unknown) =>
+      String(value ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    // Ohne Leer- und Satzzeichen: „auto mod“, „Auto-Mod“ und „AutoMod“ sind dasselbe
+    const compact = (value: string) => value.replace(/[^\p{L}\p{N}]+/gu, '');
 
     function loadIndex(): Promise<void> {
       loading ??= fetch(`${basePath}search-index.json`)
-        .then((response) => response.json())
+        .then((response) => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.json();
+        })
         .then((data: unknown) => {
-          index = Array.isArray(data) ? data : [];
-          const query = currentQuery();
-          if (query) renderResults(getMatches(query));
+          index = (Array.isArray(data) ? data as SearchEntry[] : [])
+            .filter((entry) => !entry.lang || entry.lang === document.documentElement.lang)
+            .map((entry) => {
+              const title = normalize(entry.title);
+              return {
+                entry,
+                title,
+                compactTitle: compact(title),
+                text: [title, normalize(entry.description), normalize(entry.content)].join('\n'),
+              };
+            });
+          update();
         })
         .catch((error) => {
-          loading = null;   // beim nächsten Öffnen erneut versuchen
+          loading = null;   // beim nächsten Öffnen oder Tippen erneut versuchen
           console.error('Failed to load search index:', error);
+          if (currentQuery()) renderMessage(errorText);
         });
       return loading;
     }
 
     function currentQuery(): string {
-      return input!.value.toLowerCase().trim();
+      return normalize(input!.value).trim();
     }
 
+    /** Alle Wörter müssen vorkommen, egal in welcher Reihenfolge. Treffer im Titel stehen oben. */
     function getMatches(query: string): SearchEntry[] {
-      const pageLang = document.documentElement.lang;
-      return (index ?? []).filter((item) => (!item.lang || item.lang === pageLang) && (
-        lower(item.title).includes(query) ||
-        lower(item.description).includes(query) ||
-        lower(item.content).includes(query)
-      ));
+      const words = query.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+      if (words.length === 0) return [];
+      const phrase = words.join('');
+
+      const rank = ({ title, compactTitle, text }: IndexedEntry): number => {
+        if (compactTitle === phrase) return 0;
+        if (compactTitle.startsWith(phrase)) return 1;
+        if (compactTitle.includes(phrase)) return 2;
+        if (!words.every((word) => text.includes(word))) return -1;   // kein Treffer
+        if (words.every((word) => title.includes(word))) return 3;
+        return words.some((word) => title.includes(word)) ? 4 : 5;
+      };
+
+      return (index ?? [])
+        .map((item) => ({ entry: item.entry, rank: rank(item) }))
+        .filter((match) => match.rank >= 0)
+        .sort((a, b) => a.rank - b.rank)   // stabil: bei gleichem Rang bleibt die Reihenfolge aus dem Index
+        .map((match) => match.entry);
+    }
+
+    /** Anzeige passend zur Eingabe. Ohne Index nie „Keine Treffer“, sondern „wird geladen“. */
+    function update() {
+      const query = currentQuery();
+      if (!query) {
+        showResults(false);
+      } else if (index) {
+        renderResults(getMatches(query));
+      } else {
+        renderMessage(loadingText);
+        loadIndex();
+      }
     }
 
     function isOpen(): boolean {
@@ -141,6 +189,7 @@ const t = useTranslations(Astro.props.lang).search;
       document.body.style.overflow = open ? 'hidden' : '';
       if (open) {
         loadIndex();
+        update();   // stehen gebliebene Eingabe neu auswerten, z. B. nach einem Ladefehler
         input!.focus();
       }
     }
@@ -174,9 +223,15 @@ const t = useTranslations(Astro.props.lang).search;
       input!.setAttribute('aria-expanded', String(visible));
     }
 
-    function renderResults(matches: SearchEntry[]) {
+    /** Hinweis statt Treffern: wird geladen, Fehler, keine Treffer */
+    function renderMessage(text: string) {
       showResults(true);
+      const li = createElement('li', 'px-4 py-14 text-center sm:px-14');
+      li.append(createElement('p', 'text-sm text-slate-400', text));
+      resultsList!.replaceChildren(li);
+    }
 
+    function renderResults(matches: SearchEntry[]) {
       const items = matches.flatMap((item) => {
         const href = safeHref(item.slug);
         if (!href) return [];
@@ -203,23 +258,15 @@ const t = useTranslations(Astro.props.lang).search;
       });
 
       if (items.length === 0) {
-        const empty = createElement('li', 'px-4 py-14 text-center sm:px-14');
-        empty.append(createElement('p', 'text-sm text-slate-500', noResultsText));
-        resultsList!.replaceChildren(empty);
+        renderMessage(noResultsText);
         return;
       }
 
+      showResults(true);
       resultsList!.replaceChildren(...items);
     }
 
-    input.addEventListener('input', () => {
-      const query = currentQuery();
-      if (!query) {
-        showResults(false);
-        return;
-      }
-      renderResults(getMatches(query));
-    });
+    input.addEventListener('input', update);
 
     // Klick auf den Hintergrund schließt
     palette.addEventListener('click', (event) => {

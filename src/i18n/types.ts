@@ -18,6 +18,9 @@ export interface Dictionary {
     emptyTitle: string;
     emptyText: string;
     noResults: string;
+    /** Solange der Suchindex lädt bzw. wenn das Laden fehlschlägt */
+    loading: string;
+    loadError: string;
     /** Beschreibung von Changelog-Treffern im Suchindex */
     changelogEntry: string;
   };

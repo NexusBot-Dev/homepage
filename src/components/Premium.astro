@@ -1,7 +1,7 @@
 ---
 import Button from './Button.astro';
 import Badge from './Badge.astro';
-import { DISCORD_INVITE_URL, PREMIUM_STORE_URL } from '../config';
+import { DISCORD_INVITE_URL, PREMIUM_PRICE, PREMIUM_STORE_URL } from '../config';
 import { localizedPath } from '../utils/navigation';
 import { useTranslations } from '../i18n';
 
@@ -22,7 +22,8 @@ const t = useTranslations(lang);
 
     <div class="text-center max-w-3xl mx-auto mb-16 reveal-on-scroll">
       <Heading class="text-4xl md:text-5xl font-heading font-extrabold text-white mb-6">
-        {t.premium.heading} <span class="text-primary-500">{t.premium.headingHighlight}</span>
+        {/* {' '} ausdrücklich: im dynamischen <Heading> geht das Leerzeichen vor dem span sonst verloren */}
+        {t.premium.heading}{' '}<span class="text-primary-500">{t.premium.headingHighlight}</span>
       </Heading>
       <p class="text-xl text-slate-400">
         {t.premium.subtitlePrefix} <span class="text-primary-500">{t.premium.subtitleBotWord}</span>{t.premium.subtitleSuffix}
@@ -56,7 +57,7 @@ const t = useTranslations(lang);
         <SubHeading class="text-2xl font-heading font-bold text-white mb-2 mt-2">{t.premium.premiumPlan.name}</SubHeading>
         <p class="text-slate-400 text-sm mb-8">{t.premium.premiumPlan.tagline}</p>
         <div class="mb-8">
-          <span class="text-5xl font-heading font-extrabold text-white">$3.99</span>
+          <span class="text-5xl font-heading font-extrabold text-white">{PREMIUM_PRICE}</span>
           <span class="text-slate-400 font-medium"> {t.premium.premiumPlan.priceSuffix}</span>
         </div>
         <a href={PREMIUM_STORE_URL} target="_blank" rel="noopener noreferrer" class="w-full block mb-8">

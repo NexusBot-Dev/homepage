@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { SUPPORTED_LANGS } from '../../src/i18n/config';
 import { useTranslations } from '../../src/i18n';
+import { PREMIUM_PRICE, PREMIUM_STORE_URL } from '../../src/config';
 
 // Startseite und /premium: nur die Preiskarten und ein Link. Die vollständige Vergleichstabelle steht auf einer
 // eigenen Seite (/premium/compare/), nach Bereichen gruppiert.
@@ -32,6 +33,27 @@ for (const lang of SUPPORTED_LANGS) {
       }
       await expect(page.locator('#premium')).toHaveCount(0);   // keine Preiskarten noch einmal
       await expect(page.getByRole('link', { name: t.premium.finalCtaButton })).toHaveCount(1);
+    });
+
+    test('Vergleichsseite nennt den Preis und führt zum Kauf', async ({ page }) => {
+      await page.goto(`/${lang}/premium/compare/`);
+      await expect(page.locator('thead th').last()).toContainText(`${PREMIUM_PRICE} ${t.premium.premiumPlan.priceSuffix}`);
+      await expect(page.getByRole('link', { name: t.premium.premiumPlan.cta })).toHaveAttribute('href', PREMIUM_STORE_URL);
+    });
+
+    // Früher stand die Premium-Spalte auf dem Handy halb außerhalb („Vollständi“)
+    test('Vergleichstabelle passt auf schmale Handys', async ({ page }) => {
+      await page.goto(`/${lang}/premium/compare/`);
+      for (const width of [360, 390, 412]) {
+        await page.setViewportSize({ width, height: 800 });
+        const overflow = await page.locator('table').evaluate((table) => table.parentElement!.scrollWidth - table.parentElement!.clientWidth);
+        expect(overflow, `${width}px`).toBe(0);
+      }
+    });
+
+    test('Überschrift hat ein Leerzeichen vor der Hervorhebung', async ({ page }) => {
+      await page.goto(`/${lang}/premium/`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${t.premium.heading} ${t.premium.headingHighlight}`);
     });
 
     test('Kopf- und Fußzeile führen auf die Premium-Seite', async ({ page }) => {

@@ -11,6 +11,8 @@ export const DISCORD_INVITE_URL = 'https://discord.com/oauth2/authorize?client_i
 export const DISCORD_APP_ID = '1510643364104765460';
 export const PREMIUM_SKU_ID = '1535637791466324080';
 export const PREMIUM_STORE_URL = `https://discord.com/application-directory/${DISCORD_APP_ID}/store/${PREMIUM_SKU_ID}`;
+// Monatspreis, angezeigt auf den Preiskarten und der Vergleichsseite
+export const PREMIUM_PRICE = '$3.99';
 export const DISCORD_SUPPORT_SERVER = 'https://discord.gg/YFCrvBb6t3'; 
 
 // Brand Settings

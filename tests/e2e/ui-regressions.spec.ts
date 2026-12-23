@@ -247,6 +247,36 @@ test.describe('seo regressions', () => {
 });
 
 test.describe('layout regressions', () => {
+  test('homepage highlights keep a side margin', async ({ page }) => {
+    await page.goto('/de/');
+    for (const width of [360, 820, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const box = (await page.locator('#highlights .glass-panel').first().boundingBox())!;
+      expect(box.x, `${width}px`).toBeGreaterThanOrEqual(16);
+    }
+  });
+
+  // WCAG AA für große, fette Schrift: 3:1, für normale 4,5:1
+  test('final invite button is readable', async ({ page }) => {
+    await page.goto('/de/');
+    const ratio = await page.locator('main section').last().getByRole('link', { name: de.cta.inviteButton }).evaluate((el) => {
+      const context = document.createElement('canvas').getContext('2d')!;
+      const luminance = (color: string) => {
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((value) => {
+          const c = value / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const style = getComputedStyle(el);
+      const [low, high] = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => a - b);
+      return (high + 0.05) / (low + 0.05);
+    });
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
   test('feature cards do not clip their text', async ({ page, isMobile }) => {
     test.skip(isMobile, 'Feature clipping check targets tablet/desktop grid behavior.');
 

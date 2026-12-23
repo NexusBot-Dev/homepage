@@ -1,5 +1,6 @@
 ---
-import { DISCORD_INVITE_URL } from '../config';
+import Button from './Button.astro';
+import { DISCORD_INVITE_URL, PREMIUM_PRICE, PREMIUM_STORE_URL } from '../config';
 import { useTranslations } from '../i18n';
 
 interface Props {
@@ -26,27 +27,33 @@ const groups = t.premium.tableGroups;
 
     <div class="glass-panel rounded-3xl overflow-hidden border border-slate-800 reveal-on-scroll">
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
+        <table class="w-full text-left text-[13px] sm:text-sm">
           <thead>
             <tr class="border-b border-slate-800/80 bg-white/[0.02]">
-              <th class="py-4 px-6 font-semibold text-white">{t.premium.tableFeature}</th>
-              <th class="py-4 px-6 font-semibold text-white w-1/4 text-center">{t.premium.tableFree}</th>
-              <th class="py-4 px-6 font-semibold text-primary-400 w-1/4 text-center bg-primary-500/[0.03]">{t.premium.tablePremium}</th>
+              <th class="py-4 px-3 sm:px-6 font-semibold text-white">{t.premium.tableFeature}</th>
+              <th class="py-4 px-2 sm:px-6 font-semibold text-white w-1/4 text-center">
+                {t.premium.tableFree}
+                <span class="block mt-0.5 text-xs font-medium text-slate-400">$0</span>
+              </th>
+              <th class="py-4 px-2 sm:px-6 font-semibold text-primary-400 w-1/4 text-center bg-primary-500/[0.03]">
+                {t.premium.tablePremium}
+                <span class="block mt-0.5 text-xs font-medium text-slate-400">{PREMIUM_PRICE} {t.premium.premiumPlan.priceSuffix}</span>
+              </th>
             </tr>
           </thead>
           {groups.map((group) => (
           <tbody class="divide-y divide-slate-800/60 border-t border-slate-800/60">
             <tr>
-              <th scope="rowgroup" colspan="3" class="pt-6 pb-3 px-6 text-xs font-semibold uppercase tracking-wider text-primary-400">
+              <th scope="rowgroup" colspan="3" class="pt-6 pb-3 px-3 sm:px-6 text-xs font-semibold uppercase tracking-wider text-primary-400">
                 {group.category}
               </th>
             </tr>
             {group.rows.map((feature) => (
               <tr class="hover:bg-white/[0.01] transition-colors">
-                <td class="py-4 px-6 font-medium text-slate-200">
+                <td class="py-4 px-3 sm:px-6 font-medium text-slate-200">
                   {feature.name}
                 </td>
-                <td class="py-4 px-6 text-center text-slate-400">
+                <td class="py-4 px-2 sm:px-6 text-center text-slate-400">
                   {feature.free === true ? (
                     <svg class="h-5 w-5 text-primary-500 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
@@ -59,7 +66,7 @@ const groups = t.premium.tableGroups;
                     feature.free
                   )}
                 </td>
-                <td class="py-4 px-6 text-center font-medium text-white bg-primary-500/[0.03]">
+                <td class="py-4 px-2 sm:px-6 text-center font-medium text-white bg-primary-500/[0.03]">
                   {feature.premium === true ? (
                     <svg class="h-5 w-5 text-primary-500 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
@@ -83,12 +90,10 @@ const groups = t.premium.tableGroups;
       <p class="text-slate-400 text-sm mb-4">
         {t.premium.finalCtaText}
       </p>
-      <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-slate-950 font-bold px-8 py-3.5 rounded-2xl transition-all duration-200 transform hover:-translate-y-0.5 shadow-xl shadow-primary-500/20 cursor-pointer">
-        {t.premium.finalCtaButton}
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-        </svg>
-      </a>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4">
+        <Button href={PREMIUM_STORE_URL} target="_blank" rel="noopener noreferrer" variant="primary" size="lg">{t.premium.premiumPlan.cta}</Button>
+        <Button href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" variant="outline" size="lg">{t.premium.finalCtaButton}</Button>
+      </div>
     </div>
   </div>
 </section>

@@ -15,8 +15,10 @@ export const de: Dictionary = {
   search: {
     placeholder: 'Wiki, Updates und mehr durchsuchen …',
     emptyTitle: 'Wonach suchst du?',
-    emptyText: 'Durchsucht Wiki-Artikel und Changelog, während du tippst.',
+    emptyText: 'Durchsucht Seiten, Wiki-Artikel und Changelog, während du tippst.',
     noResults: 'Keine Treffer für diese Suche.',
+    loading: 'Suche wird geladen …',
+    loadError: 'Die Suche konnte nicht geladen werden. Bitte versuch es gleich noch einmal.',
     changelogEntry: 'Update von Nexus aus dem Changelog.',
   },
   footer: {
