@@ -137,6 +137,26 @@ test.describe('Hero-Mockup', () => {
     await expectScene(page, 'modlog');
   });
 
+  test('der Knopf hält den Wechsel an und setzt ihn fort', async ({ page }) => {
+    await openWithClock(page);
+    const button = page.locator('[data-hero-auto]');
+    await expect(button).toHaveAccessibleName(de.hero.mockup.autoPause);
+    await button.click();
+    await page.mouse.move(0, 0);
+    await expect(button).toHaveAccessibleName(de.hero.mockup.autoPlay);
+    await page.clock.runFor(13_000);
+    await expectScene(page, 'live');
+
+    await button.click();
+    await page.mouse.move(0, 0);
+    await expect(button).toHaveAccessibleName(de.hero.mockup.autoPause);
+    await page.clock.runFor(6_100);
+    await expectScene(page, 'modlog');
+
+    await tab(page, 'live').click();   // eigene Auswahl hält ebenfalls an
+    await expect(button).toHaveAccessibleName(de.hero.mockup.autoPlay);
+  });
+
   test('Kategorie und Vorschaubild im Live-Alert aktualisieren sich', async ({ page }) => {
     await openWithClock(page);
     const category = scene(page, 'live').locator('[data-hero-category]');
@@ -182,6 +202,8 @@ test.describe('Hero-Mockup', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openWithClock(page);
     await page.mouse.move(0, 0);
+    await expect(page.locator('[data-hero-auto]')).toBeHidden();   // es wechselt nichts, also nichts anzuhalten
+    await expect(page.locator('main .reveal-on-scroll').last()).toHaveCSS('opacity', '1');   // kein Einblenden
     await expect(scene(page, 'live').locator('[data-hero-category]')).toHaveText(de.hero.mockup.categoryAfter);
     await expect(scene(page, 'live').locator('[data-hero-edited]')).toBeVisible();
     await expect(scene(page, 'live').locator('[data-hero-preview-after]')).toHaveCSS('opacity', '1');
@@ -213,6 +235,13 @@ test.describe('Hero-Mockup', () => {
 
 test.describe('Hero ohne JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+
+  // Das Einblenden beim Scrollen macht ein Script: ohne JavaScript war die Startseite früher leer
+  test('alle Abschnitte sind sichtbar', async ({ page }) => {
+    await page.goto('/de/');
+    const opacities = await page.locator('main .reveal-on-scroll').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
+    expect(new Set(opacities)).toEqual(new Set(['1']));
+  });
 
   test('Live-Szene ist sichtbar, die anderen nicht', async ({ page }) => {
     await page.goto('/de/');

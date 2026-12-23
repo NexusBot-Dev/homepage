@@ -1,4 +1,4 @@
-import { legalLang, SUPPORTED_LANGS, type Lang } from '../i18n/config';
+import { SUPPORTED_LANGS, type Lang } from '../i18n/config';
 import { CHANGELOG_PAGE_SIZE } from '../lib/changelog';
 import { getReleases, getWiki } from '../lib/content';
 import { useTranslations } from '../i18n';
@@ -63,16 +63,15 @@ const wikiEntries = async (lang: string) => {
 // Sie stehen am Ende des Index, damit bei gleich guten Treffern die Wiki-Artikel zuerst kommen.
 const pageEntries = (lang: Lang) => {
   const t = useTranslations(lang);
-  const legal = legalLang(lang);   // Rechtstexte gibt es nur auf Deutsch und Englisch, wie im Footer verlinkt
   return [
     { title: t.nav.features, description: t.meta.features, content: t.meta.featuresTitle, slug: `/${lang}/features/` },
     { title: t.meta.premiumTitle, description: t.meta.premium, slug: `/${lang}/premium/` },
     { title: t.meta.compareTitle, description: t.meta.compare, slug: `/${lang}/premium/compare/` },
     { title: t.nav.wiki, description: t.meta.wiki, content: t.meta.wikiTitle, slug: `/${lang}/wiki/` },
     { title: t.nav.changelog, description: t.meta.changelog, content: t.meta.changelogTitle, slug: `/${lang}/changelog/` },
-    { title: t.footer.imprint, description: t.meta.imprint, slug: `/${legal}/imprint/` },
-    { title: t.footer.privacy, description: t.meta.privacy, slug: `/${legal}/privacy/` },
-    { title: t.footer.terms, description: t.meta.terms, slug: `/${legal}/terms/` },
+    { title: t.footer.imprint, description: t.meta.imprint, slug: `/${lang}/imprint/` },
+    { title: t.footer.privacy, description: t.meta.privacy, slug: `/${lang}/privacy/` },
+    { title: t.footer.terms, description: t.meta.terms, slug: `/${lang}/terms/` },
   ].map((page) => ({ ...page, type: 'Page', lang }));
 };
 

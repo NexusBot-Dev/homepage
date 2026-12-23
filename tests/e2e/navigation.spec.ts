@@ -235,3 +235,24 @@ test.describe('Interne Links', () => {
     });
   }
 });
+
+// 44 px: Empfehlung von Apple und WCAG 2.5.5
+test('Handy: Kopfzeile, Menü und Fußzeile haben große Tippflächen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/de/');
+  await page.locator('#mobile-menu-btn').click();
+  const small = await page.locator('header :is(a, button), footer li a').evaluateAll((els) => els
+    .map((el) => ({ text: el.textContent?.trim(), height: Math.round(el.getBoundingClientRect().height) }))
+    .filter(({ height }) => height > 0 && height < 44));
+  expect(small).toEqual([]);
+});
+
+test('Sprunglink führt mit der ersten Tab-Taste zum Inhalt', async ({ page }) => {
+  await page.goto('/de/');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: useTranslations('de').nav.skipToContent });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+});

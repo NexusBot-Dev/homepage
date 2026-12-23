@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Unavailable from '../../../components/Unavailable.astro';
 import { getWiki } from '../../../lib/content';
 import { wikiArticlePath } from '../../../lib/wiki';
 import { useTranslations, pageLang } from '../../../i18n';
@@ -8,11 +9,13 @@ const lang = pageLang(Astro.locals);
 const t = useTranslations(lang);
 
 let categories: any[] = [];
+let failed = false;
 
 try {
   // Nur Kategorien mit mindestens einem veröffentlichten Artikel
   categories = (await getWiki(lang)).tree.filter((cat) => cat.articles.length > 0);
 } catch (error) {
+  failed = true;
   console.error("Wiki Index Error:", error);
 }
 ---
@@ -28,8 +31,8 @@ try {
       </p>
     </div>
 
-    {categories.length === 0 ? (
-      <div class="text-center py-12 text-slate-500 bg-slate-900/40 border border-slate-800 rounded-2xl">
+    {failed ? <Unavailable lang={lang} /> : categories.length === 0 ? (
+      <div class="text-center py-12 text-slate-400 bg-slate-900/40 border border-slate-800 rounded-2xl">
         {t.wiki.emptyState}
       </div>
     ) : (

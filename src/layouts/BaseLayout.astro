@@ -159,9 +159,10 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 
   </head>
   <body class="flex flex-col min-h-screen bg-[#09090b] text-slate-100 antialiased selection:bg-primary-500/30 selection:text-primary-300">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[110] focus:px-4 focus:py-3 focus:rounded-xl focus:bg-primary-500 focus:text-slate-950 focus:font-bold">{t.nav.skipToContent}</a>
     <CommandPalette lang={currentLang} />
     <Navbar lang={currentLang} />
-    <main class="flex-grow">
+    <main id="main" tabindex="-1" class="flex-grow scroll-mt-16 outline-none">
       <slot />
     </main>
     <Footer lang={currentLang} />

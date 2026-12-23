@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ChangelogList from '../../../components/ChangelogList.astro';
+import Unavailable from '../../../components/Unavailable.astro';
 import { getReleases } from '../../../lib/content';
 import { resolvePath } from '../../../utils/navigation';
 import { useTranslations, pageLang } from '../../../i18n';
@@ -9,9 +10,11 @@ const lang = pageLang(Astro.locals);
 const t = useTranslations(lang);
 
 let releases: Awaited<ReturnType<typeof getReleases>> = [];
+let failed = false;
 try {
   releases = await getReleases(lang);
 } catch (error) {
+  failed = true;
   console.warn('Directus Changelog konnte nicht geladen werden:', error);
 }
 ---
@@ -26,13 +29,13 @@ try {
         </h1>
         <a
           href={resolvePath(`/${lang}/changelog/`)}
-          class="text-sm font-medium text-primary-400 hover:text-primary-300 transition-colors"
+          class="inline-block py-3 -my-3 text-sm font-medium text-primary-400 hover:text-primary-300 transition-colors"
         >
           ← {t.changelog.backLink}
         </a>
       </div>
 
-      {releases.length === 0 ? (
+      {failed ? <Unavailable lang={lang} /> : releases.length === 0 ? (
         <div class="text-center py-12 text-slate-400 bg-slate-900/40 border border-slate-800 rounded-2xl">
           {t.changelog.emptyState}
         </div>

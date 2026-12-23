@@ -34,8 +34,9 @@ export const LANG_META: Record<Lang, {
 export const CONTENT_FALLBACK_LANG: Lang = 'en';
 
 /**
- * Rechtstexte (Impressum, Datenschutz, AGB) gibt es nur auf Deutsch und Englisch. Weitere Sprachen leiten dauerhaft
- * auf die englische Fassung weiter (src/middleware.ts), statt denselben Text unter mehreren Adressen zu zeigen.
+ * Rechtstexte (Impressum, Datenschutz, AGB) gibt es nur auf Deutsch und Englisch. Weitere Sprachen zeigen die englische
+ * Fassung mit Hinweis in ihrer eigenen Oberfläche (LegalContent.astro) — noindex und nicht in der Sitemap, damit
+ * Suchmaschinen denselben Text nicht unter mehreren Adressen führen.
  */
 export const LEGAL_PAGES = ['imprint', 'privacy', 'terms'] as const;
 export const LEGAL_LANGS: readonly Lang[] = ['de', 'en'];

@@ -1,34 +1,30 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import LegalContent from '../../components/LegalContent.astro';
 import { getPage } from '../../lib/content';
-import { LEGAL_LANGS, useTranslations, pageLang } from '../../i18n';
+import { LEGAL_LANGS, legalLang, useTranslations, pageLang } from '../../i18n';
 
 const lang = pageLang(Astro.locals);
 const t = useTranslations(lang);
 
-let pageData = {
-  title: 'Impressum',
-  content: '<p>Inhalte werden geladen...</p>'
-};
+// Ohne eigene Fassung (es, pt) steht der englische Text unter der Überschrift in der Sprache der Seite
+let title = t.footer.imprint;
+let content = '';
 
 try {
   const page = await getPage('imprint', lang);
   if (page) {
-    pageData = {
-      title: page.title || pageData.title,
-      content: page.content || pageData.content,
-    };
+    if (legalLang(lang) === lang && page.title) title = page.title;
+    content = page.content || '';
   }
 } catch (error) {
   console.warn('Directus Imprint konnte nicht geladen werden:', error);
 }
 ---
 
-<BaseLayout title={pageData.title} description={t.meta.imprint} languages={LEGAL_LANGS}>
+<BaseLayout title={title} description={t.meta.imprint} languages={LEGAL_LANGS}>
   <section class="py-24 max-w-3xl mx-auto px-6">
-    <h1 class="text-4xl md:text-5xl font-heading font-extrabold text-white mb-8">{pageData.title}</h1>
-    <div class="prose prose-invert max-w-none space-y-6 text-slate-300">
-      <Fragment set:html={pageData.content} />
-    </div>
+    <h1 class="text-4xl md:text-5xl font-heading font-extrabold text-white mb-8">{title}</h1>
+    <LegalContent lang={lang} html={content} />
   </section>
 </BaseLayout>

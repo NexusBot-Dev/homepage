@@ -69,6 +69,14 @@ for (const lang of SUPPORTED_LANGS) {
   });
 }
 
+test('Haken und Kreuz haben einen Text für Screenreader', async ({ page }) => {
+  const t = useTranslations('de').premium;
+  await page.goto('/de/premium/compare/');
+  const name = 'Zeitgesteuerte Embeds (Schedules)';
+  const cells = page.locator('tr').filter({ has: page.getByRole('cell', { name, exact: true }) }).getByRole('cell');
+  await expect(cells).toHaveText([name, t.tableNotIncluded, t.tableIncluded]);
+});
+
 test('AutoMod-Eskalation steht mit ihren Limits in der Tabelle', async ({ page }) => {
   await page.goto('/de/premium/compare/');
   const name = 'AutoMod-Eskalation';

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { legalLang, SUPPORTED_LANGS } from '../../src/i18n/config';
+import { SUPPORTED_LANGS } from '../../src/i18n/config';
 import { useTranslations } from '../../src/i18n';
 
 // Fester Suchindex: Der echte kommt aus Directus und ist ohne Verbindung leer
@@ -60,6 +60,64 @@ test.describe('Suche', () => {
     await expect(titles(page).first()).toHaveText('Ticket System');
   });
 
+  test.describe('Tastatur', () => {
+    const option = (page: Page) => page.locator('#search-results [role="option"][aria-selected="true"]');
+
+    test.beforeEach(async ({ page }) => {
+      await page.route('**/search-index.json', (route) => route.fulfill({ json: [
+        ...index, { title: 'Ticket Premium', description: '', slug: '/de/premium/', type: 'Page', lang: 'de' },
+      ] }));
+      await page.goto('/de/');
+      await search(page, 'ticket');
+      await expect(option(page)).toContainText('Ticket System');   // bester Treffer ist vorgewählt
+    });
+
+    test('Pfeiltasten wählen, Enter öffnet', async ({ page }) => {
+      const input = page.locator('#search-input');
+      await page.keyboard.press('ArrowDown');
+      await expect(option(page)).toContainText('Ticket Premium');
+      await expect(input).toHaveAttribute('aria-activedescendant', (await option(page).getAttribute('id'))!);
+      await expect(input).toBeFocused();
+      await page.keyboard.press('ArrowUp');
+      await page.keyboard.press('ArrowUp');   // vom ersten zum letzten
+      await expect(option(page)).toContainText('Allgemeine Befehle');
+      await page.keyboard.press('ArrowUp');
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(/\/de\/premium\/$/);
+    });
+
+    test('Enter ohne Treffer und ohne Eingabe bleibt auf der Seite', async ({ page }) => {
+      for (const query of ['gibtesnicht', '']) {
+        await page.locator('#search-input').fill(query);
+        await page.keyboard.press('Enter');
+        await expect(option(page)).toHaveCount(0);
+      }
+      await expect(page).toHaveURL(/\/de\/$/);
+    });
+
+    test('Tab bleibt in der Suche, Escape gibt den Fokus zurück', async ({ page }) => {
+      const close = page.locator('[data-command-close]');
+      await page.keyboard.press('Tab');
+      await expect(close).toBeFocused();
+      for (let i = 0; i < 3; i += 1) {
+        await page.keyboard.press('Tab');
+        expect(await page.evaluate(() => !!document.activeElement?.closest('header, main, footer'))).toBe(false);
+      }
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#command-palette')).toBeHidden();
+      await expect(page.locator('[data-command-palette-toggle]:visible')).toBeFocused();
+    });
+  });
+
+  test('der Schließen-Knopf schließt und gibt die Seite wieder frei', async ({ page }) => {
+    await page.goto('/de/');
+    await search(page, '');
+    await expect(page.locator('main')).toHaveJSProperty('inert', true);
+    await page.getByRole('button', { name: useTranslations('de').search.close }).click();
+    await expect(page.locator('#command-palette')).toBeHidden();
+    await expect(page.locator('main')).toHaveJSProperty('inert', false);
+  });
+
   for (const lang of SUPPORTED_LANGS) {
     test(`Index enthält die festen Seiten auf ${lang}`, async ({ request }) => {
       const t = useTranslations(lang);
@@ -67,7 +125,7 @@ test.describe('Suche', () => {
       const pages = entries.filter((entry) => entry.type === 'Page' && entry.lang === lang);
       expect(pages.map((page) => page.slug)).toEqual([
         `/${lang}/features/`, `/${lang}/premium/`, `/${lang}/premium/compare/`, `/${lang}/wiki/`, `/${lang}/changelog/`,
-        `/${legalLang(lang)}/imprint/`, `/${legalLang(lang)}/privacy/`, `/${legalLang(lang)}/terms/`,
+        `/${lang}/imprint/`, `/${lang}/privacy/`, `/${lang}/terms/`,
       ]);
       expect(pages.map((page) => page.title)).toContain(t.footer.imprint);
       for (const page of pages) expect((await request.get(page.slug, { maxRedirects: 0 })).status(), page.slug).toBe(200);

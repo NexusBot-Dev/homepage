@@ -1,9 +1,11 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
+import { useTranslations } from '../../src/i18n';
 
 // Rechtstexte (Impressum, Datenschutz, AGB) gibt es nur auf Deutsch und Englisch (src/i18n/config.ts, LEGAL_LANGS).
-// Weitere Sprachen leiten dauerhaft auf die englische Fassung weiter.
+// Weitere Sprachen zeigen den englischen Text in ihrer eigenen Oberfläche. Früher leiteten sie auf /en/… weiter, dann war
+// die ganze Seite englisch und der Sprachumschalter führte im Kreis.
 
-const LEGAL = ['imprint', 'privacy', 'terms'];
+const LEGAL = ['imprint', 'privacy', 'terms'] as const;
 
 async function redirectOf(request: APIRequestContext, path: string, acceptLanguage?: string) {
   const response = await request.get(path, {
@@ -13,22 +15,28 @@ async function redirectOf(request: APIRequestContext, path: string, acceptLangua
   return { status: response.status(), location: response.headers()['location'] };
 }
 
-for (const lang of ['es', 'pt']) {
-  test(`/${lang}/ legal pages redirect permanently to English`, async ({ request }) => {
-    for (const page of LEGAL) {
-      // Unabhängig von der Browsersprache: es gibt keine spanische/portugiesische Fassung
-      expect(await redirectOf(request, `/${lang}/${page}/`, 'de')).toEqual({ status: 301, location: `/en/${page}/` });
+for (const lang of ['es', 'pt'] as const) {
+  test(`/${lang}/ legal pages keep the language and stay out of the index`, async ({ page }) => {
+    const t = useTranslations(lang);
+    for (const name of LEGAL) {
+      const response = await page.goto(`/${lang}/${name}/`);
+      expect(response?.status(), name).toBe(200);
+      expect(new URL(page.url()).pathname).toBe(`/${lang}/${name}/`);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(t.footer[name]);
+      // Gleicher Text wie /en/…: nicht indexieren, kein hreflang
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+      await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
     }
-    expect(await redirectOf(request, `/${lang}/imprint/?ref=discord`)).toEqual({ status: 301, location: '/en/imprint/?ref=discord' });
   });
 
-  test(`/${lang}/imprint without trailing slash ends on the English imprint`, async ({ request }) => {
+  test(`/${lang}/imprint without trailing slash stays in the language`, async ({ request }) => {
     // Den Schrägstrich hängt Astro erst im Build per Weiterleitung an; der Dev-Server antwortet vorher mit 404
     const probe = await request.get('/de/privacy', { maxRedirects: 0 });
     test.skip(probe.status() === 404, 'only in the production build (npm run test:e2e:build)');
     const response = await request.get(`/${lang}/imprint`);
     expect(response.status()).toBe(200);
-    expect(new URL(response.url()).pathname).toBe('/en/imprint/');
+    expect(new URL(response.url()).pathname).toBe(`/${lang}/imprint/`);
   });
 
   test(`/${lang}/ other pages stay in their language`, async ({ request }) => {
@@ -37,18 +45,15 @@ for (const lang of ['es', 'pt']) {
     }
   });
 
-  test(`/${lang}/ footer links straight to the English legal pages`, async ({ page }) => {
+  test(`/${lang}/ footer links to the legal pages in the same language`, async ({ page }) => {
     await page.goto(`/${lang}/`);
-    for (const name of LEGAL) {
-      await expect(page.locator(`footer a[href="/en/${name}/"]`)).toHaveCount(1);
-      await expect(page.locator(`footer a[href="/${lang}/${name}/"]`)).toHaveCount(0);
-    }
+    for (const name of LEGAL) await expect(page.locator(`footer a[href="/${lang}/${name}/"]`)).toHaveCount(1);
   });
 }
 
-test('old legal paths go straight to English for Spanish/Portuguese browsers', async ({ request }) => {
-  expect(await redirectOf(request, '/imprint/', 'es-ES,es;q=0.9')).toEqual({ status: 301, location: '/en/imprint/' });
-  expect(await redirectOf(request, '/privacy/', 'pt-BR')).toEqual({ status: 301, location: '/en/privacy/' });
+test('old legal paths go to the browser language', async ({ request }) => {
+  expect(await redirectOf(request, '/imprint/', 'es-ES,es;q=0.9')).toEqual({ status: 301, location: '/es/imprint/' });
+  expect(await redirectOf(request, '/privacy/', 'pt-BR')).toEqual({ status: 301, location: '/pt/privacy/' });
   expect(await redirectOf(request, '/terms/', 'de-DE')).toEqual({ status: 301, location: '/de/terms/' });
 });
 

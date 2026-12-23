@@ -40,13 +40,22 @@ const t = useTranslations(Astro.props.lang).search;
       <input
         type="text"
         id="search-input"
-        class="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-white placeholder:text-slate-400 focus:ring-0 sm:text-sm"
+        class="h-12 w-full border-0 bg-transparent pl-11 pr-12 text-white placeholder:text-slate-400 focus:ring-0 sm:text-sm"
         placeholder={t.placeholder}
         role="combobox"
         aria-expanded="false"
         aria-controls="search-results"
+        aria-autocomplete="list"
         autocomplete="off"
       />
+      <button
+        type="button"
+        data-command-close
+        aria-label={t.close}
+        class="absolute right-0 top-0 h-12 w-12 flex items-center justify-center rounded-lg text-slate-400 hover:text-white transition-colors"
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
     </div>
 
     <!-- Results list -->
@@ -54,6 +63,7 @@ const t = useTranslations(Astro.props.lang).search;
       class="max-h-96 scroll-py-3 overflow-y-auto p-3 hidden"
       id="search-results"
       role="listbox"
+      tabindex="-1"
     >
       <!-- Results will be injected here -->
     </ul>
@@ -74,7 +84,7 @@ const t = useTranslations(Astro.props.lang).search;
           d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"></path>
       </svg>
       <p class="mt-4 text-sm text-white font-medium">{t.emptyTitle}</p>
-      <p class="mt-2 text-sm text-slate-500">{t.emptyText}</p>
+      <p class="mt-2 text-sm text-slate-400">{t.emptyText}</p>
     </div>
   </div>
 </div>
@@ -106,6 +116,8 @@ const t = useTranslations(Astro.props.lang).search;
     const { noResults: noResultsText = '', loading: loadingText = '', error: errorText = '' } = palette.dataset;
     let index: IndexedEntry[] | null = null;
     let loading: Promise<void> | null = null;
+    let active = -1;   // mit den Pfeiltasten gewählter Treffer, Enter öffnet ihn
+    let returnFocus: Element | null = null;
 
     // Klein, ohne Akzente: „configuracion“ findet auch „configuración“
     const normalize = (value: unknown) =>
@@ -171,6 +183,8 @@ const t = useTranslations(Astro.props.lang).search;
     function update() {
       const query = currentQuery();
       if (!query) {
+        resultsList!.replaceChildren();
+        setActive(-1);
         showResults(false);
       } else if (index) {
         renderResults(getMatches(query));
@@ -185,13 +199,31 @@ const t = useTranslations(Astro.props.lang).search;
     }
 
     function setOpen(open: boolean) {
+      if (open === isOpen()) return;
+      if (open) returnFocus = document.activeElement;
       palette!.classList.toggle('hidden', !open);
       document.body.style.overflow = open ? 'hidden' : '';
+      // Rest der Seite sperren, damit Tab und Screenreader nicht hinter die Suche geraten
+      for (const el of document.body.children) {
+        if (el !== palette && el instanceof HTMLElement) el.inert = open;
+      }
       if (open) {
         loadIndex();
         update();   // stehen gebliebene Eingabe neu auswerten, z. B. nach einem Ladefehler
         input!.focus();
+      } else if (returnFocus instanceof HTMLElement) {
+        returnFocus.focus();
       }
+    }
+
+    /** Treffer hervorheben. Der Fokus bleibt im Eingabefeld, Screenreader folgen aria-activedescendant. */
+    function setActive(index: number) {
+      const options = [...resultsList!.querySelectorAll('[role="option"]')];
+      active = options.length > 0 && index >= -1 ? (index + options.length) % options.length : -1;
+      options.forEach((option, i) => option.setAttribute('aria-selected', String(i === active)));
+      if (active >= 0) input!.setAttribute('aria-activedescendant', options[active].id);
+      else input!.removeAttribute('aria-activedescendant');
+      return options[active];
     }
 
     // Titel, Beschreibung und Adresse kommen aus Directus (search-index.json): nur als Text bzw. geprüfte
@@ -229,6 +261,7 @@ const t = useTranslations(Astro.props.lang).search;
       const li = createElement('li', 'px-4 py-14 text-center sm:px-14');
       li.append(createElement('p', 'text-sm text-slate-400', text));
       resultsList!.replaceChildren(li);
+      setActive(-1);
     }
 
     function renderResults(matches: SearchEntry[]) {
@@ -236,20 +269,20 @@ const t = useTranslations(Astro.props.lang).search;
         const href = safeHref(item.slug);
         if (!href) return [];
 
-        const li = createElement('li', 'group cursor-pointer select-none rounded-xl p-3 hover:bg-slate-800/70 transition-colors');
+        const li = createElement('li', 'group select-none rounded-xl aria-selected:bg-slate-800/70');
         li.setAttribute('role', 'option');
-        li.tabIndex = -1;
 
-        const link = createElement('a', 'flex items-center') as HTMLAnchorElement;
+        const link = createElement('a', 'flex items-center p-3') as HTMLAnchorElement;
         link.href = href;
+        link.tabIndex = -1;   // Auswahl über die Pfeiltasten, nicht mit Tab durch alle Treffer
 
-        const icon = createElement('div', 'flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-slate-800 group-hover:bg-primary-500/15');
-        icon.append(createElement('span', 'text-xs font-bold text-slate-400 group-hover:text-primary-400 uppercase', String(item.type ?? '').charAt(0)));
+        const icon = createElement('div', 'flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-slate-800 group-aria-selected:bg-primary-500/15');
+        icon.append(createElement('span', 'text-xs font-bold text-slate-400 group-aria-selected:text-primary-400 uppercase', String(item.type ?? '').charAt(0)));
 
         const body = createElement('div', 'ml-4 flex-auto');
         body.append(
-          createElement('p', 'text-sm font-medium text-white group-hover:text-primary-400', item.title),
-          createElement('p', 'text-xs text-slate-400 group-hover:text-slate-300 line-clamp-1', item.description),
+          createElement('p', 'text-sm font-medium text-white group-aria-selected:text-primary-400', item.title),
+          createElement('p', 'text-xs text-slate-400 group-aria-selected:text-slate-300 line-clamp-1', item.description),
         );
 
         link.append(icon, body);
@@ -262,11 +295,28 @@ const t = useTranslations(Astro.props.lang).search;
         return;
       }
 
+      items.forEach((item, i) => {
+        item.id = `search-option-${i}`;
+        item.addEventListener('pointermove', () => { if (i !== active) setActive(i); });
+      });
       showResults(true);
       resultsList!.replaceChildren(...items);
+      resultsList!.scrollTop = 0;
+      setActive(0);   // bester Treffer: Enter öffnet ihn direkt
     }
 
     input.addEventListener('input', update);
+    input.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        setActive(active + (event.key === 'ArrowDown' ? 1 : -1))?.scrollIntoView({ block: 'nearest' });
+      } else if (event.key === 'Enter') {
+        resultsList!.querySelector<HTMLElement>('[aria-selected="true"] a')?.click();
+      }
+    });
+
+    palette.querySelector('[data-command-close]')?.addEventListener('click', () => setOpen(false));
 
     // Klick auf den Hintergrund schließt
     palette.addEventListener('click', (event) => {

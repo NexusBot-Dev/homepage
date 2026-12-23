@@ -1,0 +1,15 @@
+---
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+// Directus ist nicht erreichbar und es gibt keinen alten Stand im Cache: ehrlich sagen, statt „wird geladen“
+// oder „noch nichts veröffentlicht“ zu behaupten.
+const t = useTranslations(Astro.props.lang);
+---
+
+<p class="text-center px-6 py-12 text-slate-300 bg-slate-900/40 border border-slate-800 rounded-2xl" data-content-unavailable>
+  {t.common.unavailable}
+</p>

@@ -1,7 +1,7 @@
 import { defineMiddleware } from 'astro:middleware';
-import { SUPPORTED_LANGS, isLegalPage, isSupportedLang, legalLang, type Lang } from './i18n/config';
+import { SUPPORTED_LANGS, isSupportedLang, type Lang } from './i18n/config';
 
-const UNPREFIXED_PASSTHROUGH = ['404'];
+const UNPREFIXED_PASSTHROUGH = ['404', '503'];
 
 // Seiten, die es früher ohne Sprachkürzel gab (/privacy/, /features/, …) — Google führt sie noch, teils weit oben.
 // Dauerhaft auf die Sprachversion umleiten, statt 404 zu liefern.
@@ -66,18 +66,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (!isSupportedLang(first)) {
     if (LEGACY_PAGES.includes(first) || first === LEGACY_DOCS) {
-      // Rechtstexte gleich in der Sprache, in der es sie gibt (sonst /es/imprint/ → /en/imprint/: zwei Sprünge)
-      const preferred = preferredLang(context.request.headers.get('accept-language'));
-      const lang = isLegalPage(first) ? legalLang(preferred) : preferred;
+      const lang = preferredLang(context.request.headers.get('accept-language'));
       const rest = first === LEGACY_DOCS ? 'wiki/' : `${segments.join('/')}/`;
       return languageRedirect(`/${lang}/${rest}${search}`, 301);
     }
     return context.rewrite('/404');
-  }
-
-  // Rechtstexte gibt es nur auf Deutsch und Englisch: /es/imprint/ → /en/imprint/ (dauerhaft, unabhängig vom Browser)
-  if (segments.length === 2 && isLegalPage(segments[1]) && legalLang(first) !== first) {
-    return new Response(null, { status: 301, headers: { Location: `/${legalLang(first)}/${segments[1]}/${search}` } });
   }
 
   context.locals.lang = first;

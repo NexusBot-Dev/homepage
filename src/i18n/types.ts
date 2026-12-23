@@ -11,6 +11,7 @@ export interface Dictionary {
     searchShortcut: string;
     /** Screenreader-Text für den Menü-Knopf auf Handy und Tablet */
     menu: string;
+    skipToContent: string;
   };
   /** Suche (Strg+K) */
   search: {
@@ -21,6 +22,7 @@ export interface Dictionary {
     /** Solange der Suchindex lädt bzw. wenn das Laden fehlschlägt */
     loading: string;
     loadError: string;
+    close: string;
     /** Beschreibung von Changelog-Treffern im Suchindex */
     changelogEntry: string;
   };
@@ -51,6 +53,9 @@ export interface Dictionary {
     mockup: {
       serverName: string;
       channelsLabel: string;
+      /** Knopf, der den automatischen Wechsel der Kanäle anhält bzw. fortsetzt */
+      autoPause: string;
+      autoPlay: string;
       channelLive: string;
       channelModLog: string;
       channelLevelUps: string;
@@ -129,6 +134,9 @@ export interface Dictionary {
     tableFeature: string;
     tableFree: string;
     tablePremium: string;
+    /** Screenreader-Text für Haken und Kreuz */
+    tableIncluded: string;
+    tableNotIncluded: string;
     /** Vollständige Tabelle auf /premium/compare/; Startseite und /premium zeigen die Karten und detailsLink */
     tableGroups: {
       category: string;
@@ -204,6 +212,12 @@ export interface Dictionary {
   };
   common: {
     invite: string;
+    /** Directus nicht erreichbar */
+    unavailableTitle: string;
+    unavailable: string;
+    retry: string;
+    /** Über Rechtstexten, die es nicht in der Sprache der Seite gibt */
+    englishOnly: string;
   };
   /** Titel und Beschreibungen für Suchmaschinen und Link-Vorschauen (og:/twitter:) */
   meta: {

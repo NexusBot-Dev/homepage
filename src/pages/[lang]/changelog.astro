@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ChangelogList from '../../components/ChangelogList.astro';
+import Unavailable from '../../components/Unavailable.astro';
 import { CHANGELOG_PAGE_SIZE } from '../../lib/changelog';
 import { getReleases } from '../../lib/content';
 import { resolvePath } from '../../utils/navigation';
@@ -11,9 +12,11 @@ const t = useTranslations(lang);
 
 // Einen mehr laden, um zu wissen, ob es ältere Releases fürs Archiv gibt
 let loaded: Awaited<ReturnType<typeof getReleases>> = [];
+let failed = false;
 try {
   loaded = await getReleases(lang, CHANGELOG_PAGE_SIZE + 1);
 } catch (error) {
+  failed = true;
   console.warn('Directus Changelog konnte nicht geladen werden:', error);
 }
 const releases = loaded.slice(0, CHANGELOG_PAGE_SIZE);
@@ -34,7 +37,7 @@ const hasArchive = loaded.length > CHANGELOG_PAGE_SIZE;
         </p>
       </div>
 
-      {releases.length === 0 ? (
+      {failed ? <Unavailable lang={lang} /> : releases.length === 0 ? (
         <div class="text-center py-12 text-slate-400 bg-slate-900/40 border border-slate-800 rounded-2xl">
           {t.changelog.emptyState}
         </div>

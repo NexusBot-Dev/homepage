@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import { localizedPath } from '../utils/navigation';
+import { pageLang, useTranslations } from '../i18n';
+
+// Wiki-Artikel bei nicht erreichbarem Directus (per Astro.rewrite): 503 heißt „vorübergehend“. Bei 404 würden
+// Suchmaschinen den Artikel aus dem Index nehmen.
+Astro.response.status = 503;
+Astro.response.statusText = 'Service Unavailable';
+Astro.response.headers.set('Retry-After', '120');
+
+const lang = pageLang(Astro.locals);
+const t = useTranslations(lang);
+---
+
+<BaseLayout title={t.common.unavailableTitle} description={t.common.unavailable}>
+  <div class="py-24 md:py-32 container mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-2xl">
+    <h1 class="text-3xl md:text-4xl font-bold text-white mb-4">{t.common.unavailableTitle}</h1>
+    <p class="text-lg text-slate-400 mb-10">{t.common.unavailable}</p>
+    <div class="flex flex-col sm:flex-row justify-center gap-4">
+      <Button href={Astro.originPathname} variant="primary" size="lg">{t.common.retry}</Button>
+      <Button href={localizedPath(lang, '/')} variant="outline" size="lg">{t.notFound.homeButton}</Button>
+    </div>
+  </div>
+</BaseLayout>

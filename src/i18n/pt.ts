@@ -12,6 +12,7 @@ export const pt: Dictionary = {
     language: 'Idioma',
     searchShortcut: 'Ctrl K',
     menu: 'Menu',
+    skipToContent: 'Pular para o conteúdo',
   },
   search: {
     placeholder: 'Busque na wiki, nas novidades e mais …',
@@ -20,6 +21,7 @@ export const pt: Dictionary = {
     noResults: 'Nenhum resultado para esta busca.',
     loading: 'Carregando a busca …',
     loadError: 'Não foi possível carregar a busca. Tente novamente em instantes.',
+    close: 'Fechar a busca',
     changelogEntry: 'Atualização do Nexus nas novidades.',
   },
   footer: {
@@ -50,6 +52,8 @@ export const pt: Dictionary = {
     mockup: {
       serverName: 'Comunidade da Mia',
       channelsLabel: 'Canais',
+      autoPause: 'Pausar a troca automática',
+      autoPlay: 'Retomar a troca automática',
       channelLive: '🔴-ao-vivo',
       channelModLog: '🛡️-mod-log',
       channelLevelUps: '🎉-subiu-de-nível',
@@ -144,6 +148,8 @@ export const pt: Dictionary = {
     tableFeature: 'Recurso',
     tableFree: 'Grátis',
     tablePremium: 'Premium',
+    tableIncluded: 'Incluído',
+    tableNotIncluded: 'Não incluído',
     tableGroups: [
       {
         category: 'Streaming',
@@ -409,6 +415,10 @@ export const pt: Dictionary = {
   },
   common: {
     invite: 'Convidar o Nexus',
+    unavailableTitle: 'Temporariamente indisponível',
+    unavailable: 'Não foi possível carregar este conteúdo agora. Tente novamente em alguns minutos.',
+    retry: 'Tentar novamente',
+    englishOnly: 'Este texto só está disponível em inglês.',
   },
   meta: {
     siteDescription: 'O bot de Discord focado em streamers e comunidades gamer. Alertas instantâneos e defesa contra raids em tempo real - sem enrolação.',

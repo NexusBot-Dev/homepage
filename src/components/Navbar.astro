@@ -27,7 +27,8 @@ const navLinks = [
 // Flagge, Kürzel und Sprachname kommen aus LANG_META (src/i18n/config.ts).
 // Nur ein ganzes Kürzel am Anfang abschneiden: /de/… ja, /delta/… nicht
 const langPrefixPattern = new RegExp(`^/(${SUPPORTED_LANGS.join('|')})(?=/|$)`);
-const pathWithoutLang = Astro.url.pathname.replace(langPrefixPattern, '') || '/';
+// originPathname: auf 404 und 503 (per rewrite) sonst /en/404 statt derselben Seite auf Englisch
+const pathWithoutLang = Astro.originPathname.replace(langPrefixPattern, '') || '/';
 
 // Aktueller Bereich: 'page' auf der Seite selbst, 'true' auf Unterseiten (Wiki-Artikel, Vergleich, Archiv)
 const currentState = (href: string) =>
@@ -39,7 +40,7 @@ const currentState = (href: string) =>
     <div class="flex items-center justify-between h-16">
       <!-- Logo -->
       <div class="flex-shrink-0">
-        <a href={localizedPath(lang, '/')} class="flex items-center gap-2 group">
+        <a href={localizedPath(lang, '/')} class="flex items-center gap-2 py-1.5 group">
           <div class="w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-hover:scale-105 overflow-hidden">
             <img
               src={logoImg.src}
@@ -69,7 +70,7 @@ const currentState = (href: string) =>
       </nav>
 
       <!-- Suche, Sprache, Dashboard, Einladen (ab 1024 px) bzw. Sprache, Suche, Menü (Handy und Tablet: die Links passen erst ab lg) -->
-      <div class="flex items-center gap-2 lg:gap-4">
+      <div class="flex items-center gap-1 lg:gap-4">
         <button
           data-command-palette-toggle
           class="hidden lg:flex items-center gap-2 bg-slate-950/80 border border-slate-800 hover:border-slate-700 rounded-lg p-2 xl:pl-2.5 xl:pr-1.5 xl:py-1.5 xl:w-48 text-slate-400 hover:text-slate-200 transition-colors"
@@ -91,7 +92,7 @@ const currentState = (href: string) =>
             aria-expanded="false"
             aria-controls="lang-dropdown"
             aria-label={`${t.nav.language}: ${LANG_META[lang].name}`}
-            class="flex items-center gap-1.5 px-2.5 py-1.5 text-sm font-medium text-slate-300 hover:bg-slate-800 rounded-lg transition-colors"
+            class="flex items-center gap-1.5 px-2.5 py-3 lg:py-1.5 text-sm font-medium text-slate-300 hover:bg-slate-800 rounded-lg transition-colors"
           >
             <img src={resolvePath(LANG_META[lang].flag)} alt="" width="20" height="15" class="rounded-sm" />
             <span>{LANG_META[lang].short}</span>
@@ -107,7 +108,7 @@ const currentState = (href: string) =>
                 lang={l}
                 aria-current={l === lang ? 'true' : undefined}
                 class:list={[
-                  'w-full flex items-center gap-2 px-4 py-2 hover:bg-slate-800 transition-colors',
+                  'w-full flex items-center gap-2 px-4 py-3 lg:py-2 hover:bg-slate-800 transition-colors',
                   l === lang ? 'text-primary-400 font-semibold' : 'text-slate-300',
                 ]}
               >
@@ -125,11 +126,11 @@ const currentState = (href: string) =>
         </div>
 
         <!-- Handy und Tablet: Suche und Menü -->
-        <button data-command-palette-toggle class="lg:hidden p-2 text-slate-400 hover:bg-slate-800 focus:outline-none rounded-lg text-sm" aria-label={t.nav.search}>
+        <button data-command-palette-toggle class="lg:hidden p-3 text-slate-400 hover:bg-slate-800 rounded-lg text-sm" aria-label={t.nav.search}>
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
         </button>
 
-        <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" class="group lg:hidden p-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800">
+        <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" class="group lg:hidden p-2.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800">
           <!-- Name bleibt gleich, den Zustand sagt aria-expanded an -->
           <span class="sr-only">{t.nav.menu}</span>
           <svg class="h-6 w-6 group-aria-expanded:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -150,7 +151,7 @@ const currentState = (href: string) =>
         <a
           href={localizedPath(lang, link.href)}
           aria-current={currentState(link.href)}
-          class="block px-3 py-2 rounded-md text-base font-medium text-slate-300 hover:text-primary-400 hover:bg-slate-800 aria-[current]:text-white aria-[current]:bg-slate-800"
+          class="block px-3 py-2.5 rounded-md text-base font-medium text-slate-300 hover:text-primary-400 hover:bg-slate-800 aria-[current]:text-white aria-[current]:bg-slate-800"
         >
           {link.label}
         </a>
