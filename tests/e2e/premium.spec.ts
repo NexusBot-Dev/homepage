@@ -51,6 +51,26 @@ for (const lang of SUPPORTED_LANGS) {
       }
     });
 
+    test('Premium-Seite beantwortet Fragen zum Abo, die Startseite die allgemeinen', async ({ page }) => {
+      const questions = page.locator('main details h3');
+      await page.goto(`/${lang}/premium/`);
+      await expect(questions).toHaveText(t.premium.faq.map((item) => item.question));
+      await questions.last().click();
+      const terms = page.locator('main details[open] a');
+      await expect(terms).toHaveAttribute('href', `/${lang}/terms/`);
+
+      await page.goto(`/${lang}/`);
+      await expect(page.locator('main details').filter({ hasText: t.premium.faq[0].question })).toHaveCount(0);
+    });
+
+    test('Preis pro Server und Kündigung stehen beim Kaufknopf', async ({ page }) => {
+      for (const path of ['premium/', 'premium/compare/']) {
+        await page.goto(`/${lang}/${path}`);
+        await expect(page.locator('main'), path).toContainText(t.premium.premiumPlan.priceSuffix);
+        await expect(page.locator('main'), path).toContainText(t.premium.premiumPlan.note);
+      }
+    });
+
     test('Überschrift hat ein Leerzeichen vor der Hervorhebung', async ({ page }) => {
       await page.goto(`/${lang}/premium/`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${t.premium.heading} ${t.premium.headingHighlight}`);

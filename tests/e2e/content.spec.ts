@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { cached, clearCache } from '../../src/lib/cache';
 import { readFileSync } from 'node:fs';
 import { CMS_CLASSES, sanitizeHtml } from '../../src/lib/sanitize';
-import { badgeStyle, parseBadges } from '../../src/lib/changelog';
+import { badgeStyle, parseBadges, releaseAnchor } from '../../src/lib/changelog';
 import { localize } from '../../src/lib/translation';
 
 // Datenschicht ohne Directus: Bereinigung des WYSIWYG-HTML (src/lib/sanitize.ts), Cache (src/lib/cache.ts)
@@ -163,6 +163,12 @@ test.describe('localize', () => {
     expect(de.title).toBe('Titel');
     expect(de.description).toBe('');
   });
+});
+
+test('changelog releases have an anchor for links from the search', () => {
+  expect(releaseAnchor('Version 1.8')).toBe('version-1-8');
+  expect(releaseAnchor(' 2.0 – Beta! ')).toBe('2-0-beta');
+  expect(releaseAnchor(null)).toBe('');
 });
 
 test.describe('changelog badges', () => {

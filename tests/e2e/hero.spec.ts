@@ -29,6 +29,15 @@ async function openWithClock(page: Page, path = '/de/') {
   await page.clock.pauseAt(start + 60_000);   // vor dem Laden anhalten: Timer laufen nur noch per runFor
   await page.goto(path);
   await mockup(page).scrollIntoViewIfNeeded();
+  // Die Seite startet ihre Timer erst, wenn der Browser das Fenster als sichtbar meldet. Unter Last kam das manchmal
+  // erst nach dem ersten runFor, dann lief nichts.
+  await mockup(page).evaluate((el) => new Promise<void>((resolve) => {
+    new IntersectionObserver((entries, observer) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      resolve();
+    }, { threshold: 0.4 }).observe(el);
+  }));
 }
 
 test.describe('Hero-Text', () => {
@@ -141,14 +150,13 @@ test.describe('Hero-Mockup', () => {
     await openWithClock(page);
     const button = page.locator('[data-hero-auto]');
     await expect(button).toHaveAccessibleName(de.hero.mockup.autoPause);
-    await button.click();
-    await page.mouse.move(0, 0);
+    // dispatchEvent statt click(): das scrollt die Seite, und außerhalb des Bilds ruht der Wechsel ohnehin
+    await button.dispatchEvent('click');
     await expect(button).toHaveAccessibleName(de.hero.mockup.autoPlay);
     await page.clock.runFor(13_000);
     await expectScene(page, 'live');
 
-    await button.click();
-    await page.mouse.move(0, 0);
+    await button.dispatchEvent('click');
     await expect(button).toHaveAccessibleName(de.hero.mockup.autoPause);
     await page.clock.runFor(6_100);
     await expectScene(page, 'modlog');

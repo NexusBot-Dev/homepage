@@ -20,6 +20,7 @@ let categories: any[] = [];
 let currentArticle: any = null;
 let currentCategory: any = null;
 let redirectCategory: string | null = null;
+let sameTopic: { category: any; article: any }[] = [];
 let failed = false;
 
 try {
@@ -34,6 +35,11 @@ try {
 
   // Sidebar-Tree
   categories = wiki.tree;
+
+  // Gleicher Slug in einer anderen Kategorie: Befehle ↔ Einrichtung zum selben Modul verknüpfen
+  sameTopic = categories.flatMap((cat) => (cat.id === currentCategory?.id ? [] : cat.articles
+    .filter((article: any) => article.slug === currentArticle?.slug)
+    .map((article: any) => ({ category: cat, article }))));
 } catch (error) {
   failed = true;
   console.error("Directus Wiki i18n Error:", error);
@@ -156,6 +162,16 @@ const articleJsonLd = wikiArticleJsonLd({
             {currentArticle.description && (
               <p class="text-slate-400 text-base">
                 {currentArticle.description}
+              </p>
+            )}
+            {sameTopic.length > 0 && (
+              <p class="mt-4 flex flex-wrap items-center gap-x-3 text-sm text-slate-400">
+                {t.wiki.sameTopic}
+                {sameTopic.map(({ category: cat, article }) => (
+                  <a href={wikiArticlePath(lang, cat.slug, article.slug)} class="inline-block py-3 lg:py-1 font-medium text-emerald-400 hover:text-emerald-300 transition-colors">
+                    {cat.title}: {article.title}
+                  </a>
+                ))}
               </p>
             )}
           </header>

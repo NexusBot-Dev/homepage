@@ -1,5 +1,5 @@
 import { SUPPORTED_LANGS, type Lang } from '../i18n/config';
-import { CHANGELOG_PAGE_SIZE } from '../lib/changelog';
+import { CHANGELOG_PAGE_SIZE, releaseAnchor } from '../lib/changelog';
 import { getReleases, getWiki } from '../lib/content';
 import { useTranslations } from '../i18n';
 import { categoryIdOf, wikiArticlePath } from '../lib/wiki';
@@ -23,7 +23,8 @@ const changelogEntries = async (lang: string) => {
     return releases.map((item, index) => ({
       title: item.title ? `${item.version}: ${item.title}` : String(item.version ?? ''),
       description: useTranslations(lang).search.changelogEntry,
-      slug: index < CHANGELOG_PAGE_SIZE ? `/${lang}/changelog/` : `/${lang}/changelog/archive/`,
+      content: toPlainText(String(item.content ?? '')),
+      slug: `/${lang}/changelog/${index < CHANGELOG_PAGE_SIZE ? '' : 'archive/'}#${releaseAnchor(item.version)}`,
       type: 'Changelog',
       lang,
     }));
@@ -46,6 +47,7 @@ const wikiEntries = async (lang: string) => {
 
       return [{
         title: art.title,
+        category: cat.title,   // „Stream Alerts“ gibt es in mehreren Kategorien
         description: art.description || cat.title || '',
         content: toPlainText(art.content),
         slug: wikiArticlePath(lang, catSlug, artSlug),

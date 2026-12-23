@@ -115,8 +115,9 @@ export const es: Dictionary = {
       tagline: 'Todo lo que necesitas para empezar.',
       priceSuffix: '/ para siempre',
       cta: 'Invitar a Nexus',
+      note: 'Sin datos de pago.',
       features: [
-        'Moderación, niveles y roles - totalmente incluidos',
+        'Moderación, Anti-Nuke, niveles y sorteos - totalmente incluidos',
         'Avisos de directo (1 por plataforma: Twitch, Kick y YouTube)',
         'Horario de streams como eventos del servidor (1 streamer)',
         'Hasta 5 embeds guardados',
@@ -128,8 +129,9 @@ export const es: Dictionary = {
       popularBadge: 'Popular',
       name: 'Premium',
       tagline: 'Más control. Más posibilidades.',
-      priceSuffix: '/ mes',
+      priceSuffix: '/ mes por servidor',
       cta: '✨ Conseguir Premium',
+      note: 'Cancela cuando quieras en Discord.',
       features: [
         'Todo lo de Gratis, y además:',
         'Hasta 5 avisos de Twitch, 5 de Kick y 3 de YouTube',
@@ -142,6 +144,28 @@ export const es: Dictionary = {
         'Hasta 5 mensajes de bienvenida y de boost',
       ],
     },
+    faq: [
+      {
+        question: '¿Premium vale para todos mis servidores?',
+        answer: '<p>No, cada suscripción vale para un servidor. Si quieres usar Premium en varios servidores, cada uno necesita su propia suscripción.</p>',
+      },
+      {
+        question: '¿Cómo cancelo Premium?',
+        answer: '<p>Cuando quieras, directamente en Discord: abre los ajustes de usuario y entra en «Suscripciones». Premium sigue activo hasta el final del periodo pagado.</p>',
+      },
+      {
+        question: '¿Qué pasa con mi configuración cuando termina Premium?',
+        answer: '<p>No se pierde nada. Vuelven a aplicarse los límites de la versión gratuita. Lo que los supere, por ejemplo embeds adicionales, se conserva y queda desactivado hasta que vuelvas a activar Premium.</p>',
+      },
+      {
+        question: '¿Cómo se paga? ¿Nexus ve mis datos de pago?',
+        answer: '<p>La compra y el pago se gestionan por completo a través de Discord. Nexus no ve ni guarda datos de pago ni bancarios.</p>',
+      },
+      {
+        question: '¿Puedo pedir un reembolso?',
+        answer: '<p>Se aplican las políticas de Discord. Envía la solicitud al soporte de Discord, normalmente en los 5 días posteriores a la compra. Nosotros no podemos reembolsar pagos. Más información en los <a href="/es/terms/">Términos de servicio</a>.</p>',
+      },
+    ],
     comparisonTitle: 'Gratis y Premium',
     comparisonTitleHighlight: 'en detalle.',
     comparisonSubtitle: 'Un resumen transparente de cada función en los planes Gratis y Premium.',
@@ -344,6 +368,7 @@ export const es: Dictionary = {
     emptyState: 'Todavía no se ha publicado ningún artículo en la wiki.',
     navToggle: 'Contenido',
     navLabel: 'Navegación de la wiki',
+    sameTopic: 'Sobre el mismo tema:',
   },
   highlights: {
     heading: 'Todo lo que necesitas.',
@@ -365,7 +390,7 @@ export const es: Dictionary = {
     },
     card2: {
       title: 'Todo el foco en ser justos.',
-      description: 'Niveles, moderación, roles por reacción – todas las funciones básicas son gratis, para siempre. Nuestro modelo Premium nunca bloquea funciones, solo añade a lo que ya existe.',
+      description: 'Niveles, moderación, roles por reacción – todas las funciones básicas son gratis, para siempre. Premium amplía los límites y desbloquea extras, como más avisos de directo o embeds programados.',
     },
     card3: {
       title: 'Actividad que tiene recompensa.',
@@ -397,7 +422,7 @@ export const es: Dictionary = {
       },
       {
         question: '¿Nexus es realmente gratis?',
-        answer: '<p>Sí, puedes usar Nexus en tu servidor de forma totalmente gratuita. Todas las funciones básicas, como la moderación, el sistema de niveles o los avisos de directo, están disponibles sin restricciones. Nuestro modelo Premium opcional está pensado para usuarios avanzados que quieren más capacidad o personalizaciones estéticas; las funciones principales siguen siendo gratis para todos.</p>',
+        answer: '<p>Sí. La moderación, los niveles, los tickets, los sorteos y los avisos de directo son gratis de forma permanente. La versión gratuita tiene límites, por ejemplo un aviso de directo por plataforma y 5 embeds guardados. Premium amplía estos límites y desbloquea extras como los embeds programados. Puedes ver todas las diferencias en la <a href="/es/premium/compare/">comparación entre Gratis y Premium</a>.</p>',
       },
       {
         question: '¿Se venden los datos de mi servidor o mis registros de chat?',

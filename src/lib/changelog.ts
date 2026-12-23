@@ -14,6 +14,10 @@ export const formatDate = (dateStr: string, lang: string) =>
     year: 'numeric'
   });
 
+/** Sprungmarke eines Release: „Version 1.8“ → version-1-8 (Links aus der Suche, zum Teilen) */
+export const releaseAnchor = (version: unknown): string =>
+  String(version ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
 // Releases nach Monat gruppieren, Reihenfolge der Eingabe bleibt erhalten
 export const groupByMonth = (releases: any[], lang: string) => {
   const groups: { label: string; releases: any[] }[] = [];

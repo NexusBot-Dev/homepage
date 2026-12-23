@@ -117,6 +117,8 @@ export interface Dictionary {
       tagline: string;
       priceSuffix: string;
       cta: string;
+      /** Kleingedrucktes unter dem Knopf */
+      note: string;
       features: string[];
     };
     premiumPlan: {
@@ -125,8 +127,12 @@ export interface Dictionary {
       tagline: string;
       priceSuffix: string;
       cta: string;
+      /** Kleingedrucktes unter dem Knopf */
+      note: string;
       features: string[];
     };
+    /** Fragen auf der Premium-Seite. Inhaltlich gleich halten mit den Nutzungsbedingungen (Directus, Abschnitt 3) */
+    faq: { question: string; answer: string }[];
     /** Überschrift der Vergleichsseite /premium/compare/ (H1), Hervorhebung wie auf der Feature-Seite */
     comparisonTitle: string;
     comparisonTitleHighlight: string;
@@ -170,6 +176,8 @@ export interface Dictionary {
     /** Knopf über der Wiki-Navigation auf schmalen Bildschirmen */
     navToggle: string;
     navLabel: string;
+    /** Vor dem Link auf den gleichnamigen Artikel in einer anderen Kategorie (Befehle ↔ Einrichtung) */
+    sameTopic: string;
   };
   highlights: {
     heading: string;

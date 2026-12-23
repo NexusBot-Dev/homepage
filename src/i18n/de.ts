@@ -114,8 +114,9 @@ export const de: Dictionary = {
       tagline: 'Alles was du brauchst, um loszulegen.',
       priceSuffix: '/ für immer',
       cta: 'Nexus einladen',
+      note: 'Keine Zahlungsdaten nötig.',
       features: [
-        'Moderation, Leveling & Roles - vollständig',
+        'Moderation, Anti-Nuke, Leveling & Giveaways - vollständig',
         'Stream Alerts (je 1x Twitch, Kick & YouTube)',
         'Streamplan als Server-Events (1 Streamer)',
         'Bis zu 5 gespeicherte Embeds',
@@ -127,8 +128,9 @@ export const de: Dictionary = {
       popularBadge: 'Popular',
       name: 'Premium',
       tagline: 'Mehr Kontrolle. Mehr Möglichkeiten.',
-      priceSuffix: '/ Monat',
+      priceSuffix: '/ Monat pro Server',
       cta: '✨ Premium holen',
+      note: 'Jederzeit in Discord kündbar.',
       features: [
         'Alles aus Free, plus:',
         'Bis zu 5 Twitch-, 5 Kick- & 3 YouTube-Alerts',
@@ -141,6 +143,28 @@ export const de: Dictionary = {
         'Bis zu 5 Welcome- & Boost-Nachrichten',
       ],
     },
+    faq: [
+      {
+        question: 'Gilt Premium für alle meine Server?',
+        answer: '<p>Nein, ein Abo gilt für einen Server. Möchtest du Premium auf mehreren Servern nutzen, braucht jeder Server sein eigenes Abo.</p>',
+      },
+      {
+        question: 'Wie kündige ich Premium?',
+        answer: '<p>Jederzeit direkt in Discord: Öffne die Benutzereinstellungen und dort „Abonnements“. Premium bleibt bis zum Ende des bezahlten Zeitraums aktiv.</p>',
+      },
+      {
+        question: 'Was passiert mit meinen Einstellungen, wenn Premium endet?',
+        answer: '<p>Es geht nichts verloren. Es gelten wieder die Limits der Free-Version. Inhalte darüber hinaus, zum Beispiel zusätzliche Embeds, bleiben gespeichert und sind deaktiviert, bis du Premium wieder aktivierst.</p>',
+      },
+      {
+        question: 'Wie bezahle ich, und sieht Nexus meine Zahlungsdaten?',
+        answer: '<p>Kauf und Zahlung laufen komplett über Discord. Nexus sieht und speichert keine Zahlungs- oder Bankdaten.</p>',
+      },
+      {
+        question: 'Kann ich mein Geld zurückbekommen?',
+        answer: '<p>Dafür gelten die Richtlinien von Discord. Stell den Antrag beim Discord-Support, in der Regel innerhalb von 5 Tagen nach dem Kauf. Wir können selbst keine Zahlungen erstatten. Mehr dazu in den <a href="/de/terms/">Nutzungsbedingungen</a>.</p>',
+      },
+    ],
     comparisonTitle: 'Free und Premium',
     comparisonTitleHighlight: 'im Detail.',
     comparisonSubtitle: 'Transparente Übersicht aller Funktionen im Free- und Premium-Tarif.',
@@ -343,6 +367,7 @@ export const de: Dictionary = {
     emptyState: 'Aktuell sind noch keine Wiki-Artikel veröffentlicht.',
     navToggle: 'Inhalt',
     navLabel: 'Wiki-Navigation',
+    sameTopic: 'Zum selben Thema:',
   },
   highlights: {
     heading: 'Alles was du brauchst.',
@@ -364,7 +389,7 @@ export const de: Dictionary = {
     },
     card2: {
       title: 'Voller Fokus auf Fairness.',
-      description: 'Leveling, Moderation, Reaction Roles - alle Kernfeatures sind kostenlos, für immer. Unser Premium-Modell streicht keine Funktionen, sondern erweitert nur, was ohnehin schon da ist.',
+      description: 'Leveling, Moderation, Reaction Roles - alle Kernfeatures sind kostenlos, für immer. Premium hebt Limits an und schaltet Extras frei, zum Beispiel mehr Stream-Alerts oder zeitgesteuerte Embeds.',
     },
     card3: {
       title: 'Aktivität, die belohnt wird.',
@@ -396,7 +421,7 @@ export const de: Dictionary = {
       },
       {
         question: 'Ist Nexus wirklich kostenlos nutzbar?',
-        answer: '<p>Ja, du kannst Nexus vollkommen kostenlos auf deinem Server einsetzen. Sämtliche Basisfunktionen wie Moderation, Level-System oder Stream-Alerts sind uneingeschränkt verfügbar. Unser optionales Premium-Modell richtet sich an Power-User, die zusätzliche Kapazitäten oder kosmetische Anpassungen möchten, die Kernfunktionen bleiben für alle frei.</p>',
+        answer: '<p>Ja. Moderation, Level-System, Tickets, Giveaways und Stream-Alerts nutzt du dauerhaft kostenlos. In der Free-Version gelten Limits, zum Beispiel ein Stream-Alert je Plattform und 5 gespeicherte Embeds. Premium hebt diese Limits an und schaltet Extras wie zeitgesteuerte Embeds frei. Alle Unterschiede siehst du im <a href="/de/premium/compare/">Vergleich von Free und Premium</a>.</p>',
       },
       {
         question: 'Werden meine Serverdaten oder Chatlogs verkauft?',

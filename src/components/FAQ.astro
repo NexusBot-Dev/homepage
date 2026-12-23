@@ -4,20 +4,24 @@ import { useTranslations } from '../i18n';
 
 interface Props {
   lang: string;
+  /** Eigene Fragen statt der allgemeinen aus Directus (Premium-Seite) */
+  items?: { question: string; answer: string }[];
 }
 
-const { lang } = Astro.props;
+const { lang, items } = Astro.props;
 const t = useTranslations(lang);
 
-let faqs: { question: string; answer: string }[] = t.faq.fallback;
+let faqs: { question: string; answer: string }[] = items ?? t.faq.fallback;
 
-try {
-  const remoteFaqs = await getFaqs(lang);
-  if (remoteFaqs.length > 0) {
-    faqs = remoteFaqs;
+if (!items) {
+  try {
+    const remoteFaqs = await getFaqs(lang);
+    if (remoteFaqs.length > 0) {
+      faqs = remoteFaqs;
+    }
+  } catch (error) {
+    console.warn('Directus FAQ fetch failed, using fallback:', error);
   }
-} catch (error) {
-  console.warn('Directus FAQ fetch failed, using fallback:', error);
 }
 
 // Fragen nacheinander einblenden, 50 ms Abstand, höchstens 300 ms. Klassen ausgeschrieben, damit Tailwind sie findet.

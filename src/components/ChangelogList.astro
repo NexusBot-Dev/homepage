@@ -1,5 +1,5 @@
 ---
-import { badgeStyle, formatDate, groupByMonth, parseBadges } from '../lib/changelog';
+import { badgeStyle, formatDate, groupByMonth, parseBadges, releaseAnchor } from '../lib/changelog';
 
 interface Props {
   releases: any[];
@@ -22,7 +22,8 @@ const firstId = releases[0]?.id;
       <div class="space-y-4">
         {group.releases.map((item: any) => (
           <details
-            class="group bg-slate-900/60 border border-slate-800/80 hover:border-slate-700/80 rounded-2xl backdrop-blur-sm transition-colors shadow-sm"
+            id={releaseAnchor(item.version) || undefined}
+            class="group scroll-mt-24 bg-slate-900/60 border border-slate-800/80 hover:border-slate-700/80 rounded-2xl backdrop-blur-sm transition-colors shadow-sm"
             open={openFirst && item.id === firstId}
           >
             <!-- Kopfzeile: immer sichtbar, Klick klappt auf -->
@@ -71,3 +72,17 @@ const firstId = releases[0]?.id;
     </section>
   ))}
 </div>
+
+<script>
+  // Link auf eine Version (/changelog/#version-1-7, z. B. aus der Suche): Eintrag aufklappen und hinscrollen.
+  // Der Browser springt zwar hin, klappt <details> aber nicht auf.
+  function openLinkedRelease() {
+    const release = document.getElementById(location.hash.slice(1));
+    if (!(release instanceof HTMLDetailsElement)) return;
+    release.open = true;
+    release.scrollIntoView();
+  }
+
+  openLinkedRelease();
+  window.addEventListener('hashchange', openLinkedRelease);
+</script>

@@ -114,8 +114,9 @@ export const en: Dictionary = {
       tagline: 'Everything you need to get started.',
       priceSuffix: '/ forever',
       cta: 'Invite Nexus',
+      note: 'No payment details needed.',
       features: [
-        'Moderation, leveling & roles - fully included',
+        'Moderation, Anti-Nuke, leveling & giveaways - fully included',
         'Stream alerts (1x each for Twitch, Kick & YouTube)',
         'Stream schedule as server events (1 streamer)',
         'Up to 5 saved embeds',
@@ -127,8 +128,9 @@ export const en: Dictionary = {
       popularBadge: 'Popular',
       name: 'Premium',
       tagline: 'More control. More possibilities.',
-      priceSuffix: '/ month',
+      priceSuffix: '/ month per server',
       cta: '✨ Get Premium',
+      note: 'Cancel any time in Discord.',
       features: [
         'Everything in Free, plus:',
         'Up to 5 Twitch, 5 Kick & 3 YouTube alerts',
@@ -141,6 +143,28 @@ export const en: Dictionary = {
         'Up to 5 welcome & boost messages',
       ],
     },
+    faq: [
+      {
+        question: 'Does Premium cover all of my servers?',
+        answer: '<p>No, one subscription covers one server. To use Premium on several servers, each server needs its own subscription.</p>',
+      },
+      {
+        question: 'How do I cancel Premium?',
+        answer: '<p>Any time, directly in Discord: open your user settings and go to “Subscriptions”. Premium stays active until the end of the period you have paid for.</p>',
+      },
+      {
+        question: 'What happens to my settings when Premium ends?',
+        answer: '<p>Nothing is lost. The limits of the Free version apply again. Anything above them, such as additional embeds, stays saved and is deactivated until you activate Premium again.</p>',
+      },
+      {
+        question: 'How do I pay, and does Nexus see my payment details?',
+        answer: '<p>Purchase and payment are handled entirely by Discord. Nexus never sees or stores payment or bank details.</p>',
+      },
+      {
+        question: 'Can I get a refund?',
+        answer: '<p>Discord’s policies apply. Send your request to Discord Support, usually within 5 days of the purchase. We cannot refund payments ourselves. You can find more in the <a href="/en/terms/">Terms of Service</a>.</p>',
+      },
+    ],
     comparisonTitle: 'Free and Premium',
     comparisonTitleHighlight: 'in detail.',
     comparisonSubtitle: 'A transparent overview of every feature in the Free and Premium tiers.',
@@ -343,6 +367,7 @@ export const en: Dictionary = {
     emptyState: 'No wiki articles have been published yet.',
     navToggle: 'Contents',
     navLabel: 'Wiki navigation',
+    sameTopic: 'On the same topic:',
   },
   highlights: {
     heading: 'Everything you need.',
@@ -364,7 +389,7 @@ export const en: Dictionary = {
     },
     card2: {
       title: 'Full focus on fairness.',
-      description: 'Leveling, moderation, reaction roles \u2013 every core feature is free, forever. Our Premium model never locks features away, it only adds to what\u2019s already there.',
+      description: 'Leveling, moderation, reaction roles \u2013 every core feature is free, forever. Premium raises the limits and unlocks extras, such as more stream alerts or scheduled embeds.',
     },
     card3: {
       title: 'Activity that gets rewarded.',
@@ -396,7 +421,7 @@ export const en: Dictionary = {
       },
       {
         question: 'Is Nexus really free to use?',
-        answer: '<p>Yes, you can use Nexus on your server completely free of charge. All base features, such as moderation, the leveling system, or stream alerts, are fully available without restrictions. Our optional Premium tier is designed for power users who want extra capacity or cosmetic customizations, the core features remain free for everyone.</p>',
+        answer: '<p>Yes. Moderation, leveling, tickets, giveaways and stream alerts are free to use, permanently. The Free version has limits, for example one stream alert per platform and 5 saved embeds. Premium raises these limits and unlocks extras such as scheduled embeds. You can see every difference in the <a href="/en/premium/compare/">Free and Premium comparison</a>.</p>',
       },
       {
         question: 'Are my server data or chat logs being sold?',

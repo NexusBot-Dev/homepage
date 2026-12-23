@@ -60,6 +60,30 @@ test.describe('Suche', () => {
     await expect(titles(page).first()).toHaveText('Ticket System');
   });
 
+  test('zeigt die Wiki-Kategorie und findet auch über sie', async ({ page }) => {
+    const twin = (category: string, slug: string) => ({ ...wiki('Stream Alerts'), category, slug });
+    await page.route('**/search-index.json', (route) => route.fulfill({ json: [
+      twin('Befehle', '/de/wiki/dokumentation/stream-alerts/'), twin('Einrichtung', '/de/wiki/configuration/stream-alerts/'),
+    ] }));
+    await page.goto('/de/');
+    await search(page, 'stream alerts');
+    await expect(titles(page)).toHaveText(['Stream Alerts · Befehle', 'Stream Alerts · Einrichtung']);
+    await page.locator('#search-input').fill('stream einrichtung');
+    await expect(titles(page)).toHaveText(['Stream Alerts · Einrichtung']);
+  });
+
+  test('ein Treffer auf der aktuellen Seite schließt die Suche', async ({ page }) => {
+    await page.route('**/search-index.json', (route) => route.fulfill({ json: [
+      { title: 'Version 1.7', description: '', slug: '/de/changelog/#version-1-7', type: 'Changelog', lang: 'de' },
+    ] }));
+    await page.goto('/de/changelog/');
+    await search(page, 'version');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/de\/changelog\/#version-1-7$/);
+    await expect(page.locator('#command-palette')).toBeHidden();
+    await expect(page.locator('main')).toHaveJSProperty('inert', false);
+  });
+
   test.describe('Tastatur', () => {
     const option = (page: Page) => page.locator('#search-results [role="option"][aria-selected="true"]');
 

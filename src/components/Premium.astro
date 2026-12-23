@@ -41,7 +41,8 @@ const t = useTranslations(lang);
           <span class="text-5xl font-heading font-extrabold text-white">$0</span>
           <span class="text-slate-400 font-medium"> {t.premium.free.priceSuffix}</span>
         </div>
-        <Button href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" variant="outline" class="w-full mb-8">{t.premium.free.cta}</Button>
+        <Button href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" variant="outline" class="w-full">{t.premium.free.cta}</Button>
+        <p class="mt-3 mb-8 text-center text-xs text-slate-400">{t.premium.free.note}</p>
         <ul class="space-y-4 text-sm text-slate-300 flex-grow">
           {t.premium.free.features.map((feature) => (
             <li class="flex gap-3"><svg class="h-5 w-5 text-primary-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg> {feature}</li>
@@ -60,7 +61,8 @@ const t = useTranslations(lang);
           <span class="text-5xl font-heading font-extrabold text-white">{PREMIUM_PRICE}</span>
           <span class="text-slate-400 font-medium"> {t.premium.premiumPlan.priceSuffix}</span>
         </div>
-        <Button href={PREMIUM_STORE_URL} target="_blank" rel="noopener noreferrer" class="w-full mb-8">{t.premium.premiumPlan.cta}</Button>
+        <Button href={PREMIUM_STORE_URL} target="_blank" rel="noopener noreferrer" class="w-full">{t.premium.premiumPlan.cta}</Button>
+        <p class="mt-3 mb-8 text-center text-xs text-slate-400">{t.premium.premiumPlan.note}</p>
         <ul class="space-y-4 text-sm text-slate-300 flex-grow">
           {t.premium.premiumPlan.features.map((feature) => (
             <li class="flex gap-3"><svg class="h-5 w-5 text-primary-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg> {feature}</li>

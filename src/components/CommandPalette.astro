@@ -95,6 +95,8 @@ const t = useTranslations(Astro.props.lang).search;
 
   type SearchEntry = {
     title?: string;
+    /** Wiki-Kategorie, steht hinter dem Titel */
+    category?: string;
     description?: string;
     content?: string;
     slug?: string;
@@ -140,7 +142,7 @@ const t = useTranslations(Astro.props.lang).search;
                 entry,
                 title,
                 compactTitle: compact(title),
-                text: [title, normalize(entry.description), normalize(entry.content)].join('\n'),
+                text: [title, ...[entry.category, entry.description, entry.content].map(normalize)].join('\n'),
               };
             });
           update();
@@ -279,9 +281,12 @@ const t = useTranslations(Astro.props.lang).search;
         const icon = createElement('div', 'flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-slate-800 group-aria-selected:bg-primary-500/15');
         icon.append(createElement('span', 'text-xs font-bold text-slate-400 group-aria-selected:text-primary-400 uppercase', String(item.type ?? '').charAt(0)));
 
+        const title = createElement('p', 'text-sm font-medium text-white group-aria-selected:text-primary-400', item.title);
+        if (item.category) title.append(createElement('span', 'font-normal text-slate-400', ` · ${item.category}`));
+
         const body = createElement('div', 'ml-4 flex-auto');
         body.append(
-          createElement('p', 'text-sm font-medium text-white group-aria-selected:text-primary-400', item.title),
+          title,
           createElement('p', 'text-xs text-slate-400 group-aria-selected:text-slate-300 line-clamp-1', item.description),
         );
 
@@ -312,8 +317,15 @@ const t = useTranslations(Astro.props.lang).search;
         event.preventDefault();
         setActive(active + (event.key === 'ArrowDown' ? 1 : -1))?.scrollIntoView({ block: 'nearest' });
       } else if (event.key === 'Enter') {
+        // Beim Schließen geht der Fokus zurück auf den Suchknopf: dasselbe Enter würde ihn sonst gleich wieder drücken
+        event.preventDefault();
         resultsList!.querySelector<HTMLElement>('[aria-selected="true"] a')?.click();
       }
+    });
+
+    // Treffer auf der aktuellen Seite (Sprungmarke im Changelog) lädt nichts neu: Suche selbst schließen
+    resultsList.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a') && !event.ctrlKey && !event.metaKey) setOpen(false);
     });
 
     palette.querySelector('[data-command-close]')?.addEventListener('click', () => setOpen(false));
