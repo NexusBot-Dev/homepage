@@ -159,6 +159,8 @@ export interface Dictionary {
     wikiLinkLabel: string;
     inviteButton: string;
     tagFree: string;
+    /** Kostenlos, aber mit niedrigeren Limits als Premium (die Limits stehen auf der Karte) */
+    tagFreeLimited: string;
     tagPremium: string;
     tagSoon: string;
     groups: {
@@ -178,6 +180,12 @@ export interface Dictionary {
     navLabel: string;
     /** Vor dem Link auf den gleichnamigen Artikel in einer anderen Kategorie (Befehle ↔ Einrichtung) */
     sameTopic: string;
+    /** Inhaltsverzeichnis eines Artikels */
+    onThisPage: string;
+    /** Vor/Zurück am Ende eines Artikels */
+    moreArticles: string;
+    previous: string;
+    next: string;
   };
   highlights: {
     heading: string;
@@ -224,7 +232,7 @@ export interface Dictionary {
     unavailableTitle: string;
     unavailable: string;
     retry: string;
-    /** Über Rechtstexten, die es nicht in der Sprache der Seite gibt */
+    /** Über Rechtstexten und Wiki-Artikeln, die es nicht in der Sprache der Seite gibt */
     englishOnly: string;
   };
   /** Titel und Beschreibungen für Suchmaschinen und Link-Vorschauen (og:/twitter:) */

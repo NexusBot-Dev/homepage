@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { SITE_URL } from '../config';
-import { getReleases, getWiki } from '../lib/content';
-import { DEFAULT_LANG, LEGAL_LANGS, SUPPORTED_LANGS, isLegalPage } from '../i18n/config';
+import { getPage, getReleases, getWiki } from '../lib/content';
+import { DEFAULT_LANG, LEGAL_LANGS, SUPPORTED_LANGS } from '../i18n/config';
 import { newestReleaseDate, wikiSitemapEntries, type SitemapEntry } from '../lib/sitemap';
 
 const localizedStaticPaths: string[] = [
@@ -46,10 +46,19 @@ export const GET: APIRoute = async () => {
     console.error("Sitemap Changelog Fetch Error:", error);
   }
 
-  // Rechtstexte nur auf Deutsch und Englisch, die anderen Sprachen leiten dorthin weiter (src/middleware.ts)
+  // Rechtstexte nur in den Sprachen, in denen es sie in Directus gibt (die anderen zeigen den englischen Text)
+  const legalLanguages = new Map<string, readonly string[]>();
+  for (const [page, name] of [['imprint', 'imprint'], ['privacy', 'privacy'], ['terms', 'terms_of_service']] as const) {
+    try {
+      legalLanguages.set(page, (await getPage(name, DEFAULT_LANG))?.languages ?? LEGAL_LANGS);
+    } catch (error) {
+      legalLanguages.set(page, LEGAL_LANGS);
+      console.error('Sitemap Legal Fetch Error:', error);
+    }
+  }
   const localizedEntries: SitemapEntry[] = SUPPORTED_LANGS.flatMap((lang) =>
     localizedStaticPaths
-      .filter((path) => !isLegalPage(path.split('/')[1]) || LEGAL_LANGS.includes(lang))
+      .filter((path) => legalLanguages.get(path.split('/')[1])?.includes(lang) ?? true)
       .map((path) => ({
         path: path === '/' ? `/${lang}/` : `/${lang}${path}`,
         // Nur wo es ein echtes Änderungsdatum gibt; ein erfundenes (z. B. Build-Zeit) lernt Google zu ignorieren

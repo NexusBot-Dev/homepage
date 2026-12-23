@@ -3,21 +3,23 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import LegalContent from '../../components/LegalContent.astro';
 import { getPage } from '../../lib/content';
 import { parseDate } from '../../lib/seo';
-import { LANG_META, LEGAL_LANGS, legalLang, useTranslations, pageLang } from '../../i18n';
+import { LANG_META, LEGAL_LANGS, useTranslations, pageLang, type Lang } from '../../i18n';
 
 const lang = pageLang(Astro.locals);
 const t = useTranslations(lang);
 
-// Ohne eigene Fassung (es, pt) steht der englische Text unter der Überschrift in der Sprache der Seite
+// Ohne eigene Fassung steht der englische Text unter der Überschrift in der Sprache der Seite (contentLang)
 let title = t.footer.terms;
 let content = '';
+let contentLang: Lang = lang;
+let languages: readonly Lang[] = LEGAL_LANGS;
 let lastUpdated: Date | undefined;
 
 try {
   const page = await getPage('terms_of_service', lang);
   if (page) {
-    if (legalLang(lang) === lang && page.title) title = page.title;
-    content = page.content || '';
+    ({ content, contentLang, languages } = page);
+    if (contentLang === lang && page.title) title = page.title;
     lastUpdated = parseDate(page.last_updated);
   }
 } catch (error) {
@@ -25,7 +27,7 @@ try {
 }
 ---
 
-<BaseLayout title={title} description={t.meta.terms} languages={LEGAL_LANGS}>
+<BaseLayout title={title} description={t.meta.terms} languages={languages}>
   <div class="py-16 md:py-24">
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl">
       <h1 class="text-4xl md:text-5xl font-bold text-white mb-8">{title}</h1>
@@ -34,7 +36,7 @@ try {
           {t.changelog.lastUpdated} {lastUpdated.toLocaleDateString(LANG_META[lang].locale, { year: 'numeric', month: 'long', day: 'numeric' })}
         </p>
       )}
-      <LegalContent lang={lang} html={content} />
+      <LegalContent lang={lang} html={content} contentLang={contentLang} />
     </div>
   </div>
 </BaseLayout>

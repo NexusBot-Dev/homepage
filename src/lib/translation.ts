@@ -4,7 +4,7 @@
 //
 // Bewusst ohne Directus-Import: die Tests laden diese Datei direkt.
 
-import { CONTENT_FALLBACK_LANG, DEFAULT_LANG } from '../i18n/config';
+import { CONTENT_FALLBACK_LANG, DEFAULT_LANG, type Lang } from '../i18n/config';
 
 export type Translation = { languages_code?: unknown; [field: string]: unknown };
 export type Translatable = { translations?: Translation[] | null; [field: string]: unknown };
@@ -64,8 +64,18 @@ export function isTranslated(
 }
 
 /**
- * Felder in der Sprache der Seite. Fehlt die Übersetzung (oder ist sie leer): bei weiteren Sprachen erst die
- * englische, zuletzt das deutsche Hauptfeld. Alle anderen Felder des Eintrags (slug, id, Datum …) bleiben unverändert.
+ * Sprache, in der localize() ein Feld tatsächlich liefert: die eigene, sobald es dort Text gibt, sonst Englisch,
+ * zuletzt Deutsch. Danach richtet sich der Hinweis „nur auf Englisch verfügbar“ — er verschwindet mit der Übersetzung.
+ */
+export function contentLanguage(item: Translatable, lang: Lang, field = 'content'): Lang {
+  if (lang === DEFAULT_LANG || hasText(findTranslation(item, lang)?.[field])) return lang;
+  return hasText(fallbackTranslation(item, lang)?.[field]) ? CONTENT_FALLBACK_LANG : DEFAULT_LANG;
+}
+
+/**
+ * Felder in der Sprache der Seite. Fehlt die Übersetzung (oder ist sie leer, auch „<p></p>“ aus dem Editor): bei
+ * weiteren Sprachen erst die englische, zuletzt das deutsche Hauptfeld. Alle anderen Felder des Eintrags (slug, id,
+ * Datum …) bleiben unverändert.
  */
 export function localize<T extends Translatable, K extends string>(
   item: T,
@@ -76,7 +86,8 @@ export function localize<T extends Translatable, K extends string>(
   const fallback = fallbackTranslation(item, lang);
   const localized: Record<string, string> = {};
   for (const field of fields) {
-    localized[field] = text(matched?.[field]) || text(fallback?.[field]) || text(item[field]);
+    const source = [matched, fallback].find((translation) => hasText(translation?.[field])) ?? item;
+    localized[field] = text(source[field]);
   }
   return { ...item, ...localized } as T & Record<K, string>;
 }

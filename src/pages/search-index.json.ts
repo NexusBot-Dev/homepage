@@ -2,19 +2,8 @@ import { SUPPORTED_LANGS, type Lang } from '../i18n/config';
 import { CHANGELOG_PAGE_SIZE, releaseAnchor } from '../lib/changelog';
 import { getReleases, getWiki } from '../lib/content';
 import { useTranslations } from '../i18n';
+import { toPlainText } from '../lib/text';
 import { categoryIdOf, wikiArticlePath } from '../lib/wiki';
-
-// HTML aus dem WYSIWYG-Inhalt entfernen, damit nur Fließtext durchsucht wird
-const toPlainText = (html: string) =>
-  html
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/\s+/g, ' ')
-    .trim();
 
 const changelogEntries = async (lang: string) => {
   try {

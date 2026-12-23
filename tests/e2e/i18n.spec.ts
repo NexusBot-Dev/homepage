@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { DEFAULT_LANG, LANG_META, pageLang, SUPPORTED_LANGS } from '../../src/i18n/config';
 import { useTranslations } from '../../src/i18n';
-import { isTranslated, localize } from '../../src/lib/translation';
+import { contentLanguage, isTranslated, localize } from '../../src/lib/translation';
 import { localizeArticle, wikiArticlePath } from '../../src/lib/wiki';
 
 // Sprache an einer Stelle (src/i18n/config.ts): Seiten, Kopfzeile, Suche und Metadaten lesen von dort.
@@ -64,6 +64,28 @@ test.describe('content fallback', () => {
     const onlyGerman = { ...article, translations: [] };
     expect(localize(onlyGerman, 'en', ['title']).title).toBe('Tickets (DE)');
     expect(localize(onlyGerman, 'pt', ['title']).title).toBe('Tickets (DE)');
+  });
+
+  // Übersetzt wird nach und nach: der Hinweis „nur auf Englisch verfügbar“ hängt an contentLanguage und muss mit dem
+  // fertigen Text verschwinden, nicht schon mit dem angelegten Eintrag
+  test('the content language follows the translation step by step', () => {
+    const withPt = (pt?: Record<string, unknown>) => ({
+      ...article, translations: [...article.translations, ...(pt ? [{ languages_code: 'pt-BR', ...pt }] : [])],
+    });
+    expect(contentLanguage(withPt(), 'pt')).toBe('en');
+    for (const empty of ['', null, '<p></p>', '<p>&nbsp;</p>']) {
+      const started = withPt({ title: 'Tickets (PT)', content: empty });
+      expect(contentLanguage(started, 'pt'), String(empty)).toBe('en');
+      expect(localize(started, 'pt', ['title', 'content']), String(empty))
+        .toMatchObject({ title: 'Tickets (PT)', content: '<p>English</p>' });   // kein leerer Artikel
+    }
+    const finished = withPt({ title: 'Tickets (PT)', content: '<p>Português</p>' });
+    expect(contentLanguage(finished, 'pt')).toBe('pt');
+    expect(localize(finished, 'pt', ['content']).content).toBe('<p>Português</p>');
+
+    expect(contentLanguage(article, 'de')).toBe('de');
+    expect(contentLanguage(article, 'en')).toBe('en');
+    expect(contentLanguage({ ...article, translations: [] }, 'pt')).toBe('de');
   });
 
   test('wiki articles know whether they are translated', () => {

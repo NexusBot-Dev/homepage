@@ -55,7 +55,7 @@ const iconsByGroup: string[][] = [
 ];
 
 const wikiHrefsByGroup: (string | undefined)[][] = [
-  [`/${lang}/wiki/dokumentation/moderation/`, `/${lang}/wiki/dokumentation/automod/`, undefined],
+  [`/${lang}/wiki/dokumentation/moderation/`, `/${lang}/wiki/dokumentation/automod/`, `/${lang}/wiki/guides/protect-server-from-nukes/`],
   [`/${lang}/wiki/dokumentation/leveling/`, `/${lang}/wiki/guides/switch-from-mee6/`, `/${lang}/wiki/dokumentation/reaction-roles/`, `/${lang}/wiki/dokumentation/welcome/`, `/${lang}/wiki/guides/auto-roles/`, `/${lang}/wiki/dokumentation/boost/`, `/${lang}/wiki/dokumentation/giveaways/`],
   [`/${lang}/wiki/dokumentation/embeds/`, `/${lang}/wiki/dokumentation/embeds/`, `/${lang}/wiki/dokumentation/stream-alerts/`, `/${lang}/wiki/guides/twitch-schedule-discord-events/`],
   [
@@ -64,14 +64,25 @@ const wikiHrefsByGroup: (string | undefined)[][] = [
   ],
 ];
 
+// Limits je Karte: [Bereich, Zeile] in der Vergleichstabelle (premium.tableGroups), damit die Zahlen nur dort stehen.
+// Ohne Eintrag ist das Feature in Free vollständig (oder nur in Premium enthalten).
+const limitRowsByGroup: ([number, number][] | undefined)[][] = [
+  [undefined, [[1, 2]], undefined],
+  [undefined, undefined, undefined, [[2, 2]], [[2, 5]], [[2, 3]], undefined],
+  [[[3, 0]], undefined, [[0, 0]], [[0, 4]]],
+  [[[4, 0], [4, 1]], [[4, 2]], undefined, undefined, undefined, undefined],
+];
+
 const tagStyles: Record<string, string> = {
   free: 'bg-primary-900/30 text-primary-300 border-primary-800',
+  limited: 'bg-slate-800/60 text-slate-300 border-slate-700',
   premium: 'bg-purple-900/30 text-purple-300 border-purple-800',
   soon: 'bg-amber-900/30 text-amber-300 border-amber-800',
 };
 
 const tagLabels: Record<string, string> = {
   free: t.featureList.tagFree,
+  limited: t.featureList.tagFreeLimited,
   premium: t.featureList.tagPremium,
   soon: t.featureList.tagSoon,
 };
@@ -97,19 +108,41 @@ const tagLabels: Record<string, string> = {
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {group.features.map((feature, featureIndex) => {
               const wikiHref = wikiHrefsByGroup[groupIndex]?.[featureIndex];
+              const limits = (limitRowsByGroup[groupIndex]?.[featureIndex] ?? []).map(([area, row]) => t.premium.tableGroups[area].rows[row]);
+              const tag = feature.tag === 'free' && limits.length > 0 ? 'limited' : feature.tag;
               const icon = iconsByGroup[groupIndex]?.[featureIndex] ?? iconFallback;
               return (
                 <div class="glass-panel rounded-2xl p-6 flex flex-col hover-glow">
                   <div class="flex items-start justify-between gap-3 mb-3">
                     <div class="w-10 h-10 shrink-0 bg-primary-900/40 text-primary-400 rounded-xl flex items-center justify-center" set:html={icon} />
-                    {feature.tag && (
-                      <span class={`text-[10px] font-bold px-2.5 py-1 rounded-full border uppercase tracking-wide whitespace-nowrap ${tagStyles[feature.tag]}`}>
-                        {tagLabels[feature.tag]}
+                    {tag && (
+                      <span class={`text-[10px] font-bold px-2.5 py-1 rounded-full border uppercase tracking-wide whitespace-nowrap ${tagStyles[tag]}`}>
+                        {tagLabels[tag]}
                       </span>
                     )}
                   </div>
                   <h3 class="text-lg font-heading font-bold text-white mb-2">{feature.title}</h3>
                   <p class="text-sm text-slate-400 leading-relaxed flex-grow">{feature.description}</p>
+                  {limits.length > 0 && (
+                    <table class="mt-4 w-full border-t border-slate-800 text-xs text-slate-400" data-feature-limits>
+                      <thead>
+                        <tr>
+                          <td></td>
+                          <th scope="col" class="pt-3 pb-1 px-2 text-left font-semibold text-slate-300">{t.premium.tableFree}</th>
+                          <th scope="col" class="pt-3 pb-1 pl-2 text-left font-semibold text-primary-400">{t.premium.tablePremium}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {limits.map((row) => (
+                          <tr class="align-top">
+                            <th scope="row" class="py-1 pr-2 w-2/5 text-left font-normal">{row.name}</th>
+                            <td class="py-1 px-2">{row.free}</td>
+                            <td class="py-1 pl-2 text-slate-200">{row.premium}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
                   {wikiHref && (
                     <a
                       href={resolvePath(wikiHref)}

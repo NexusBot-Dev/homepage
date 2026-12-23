@@ -1,8 +1,8 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { useTranslations } from '../../src/i18n';
 
-// Rechtstexte (Impressum, Datenschutz, AGB) gibt es nur auf Deutsch und Englisch (src/i18n/config.ts, LEGAL_LANGS).
-// Weitere Sprachen zeigen den englischen Text in ihrer eigenen Oberfläche. Früher leiteten sie auf /en/… weiter, dann war
+// Rechtstexte (Impressum, Datenschutz, AGB) gibt es bisher nur auf Deutsch und Englisch. Welche Sprachen es gibt, steht in
+// Directus (getPage in src/lib/content.ts); ohne Directus wie in den Tests gilt LEGAL_LANGS. Weitere Sprachen zeigen den englischen Text in ihrer eigenen Oberfläche. Früher leiteten sie auf /en/… weiter, dann war
 // die ganze Seite englisch und der Sprachumschalter führte im Kreis.
 
 const LEGAL = ['imprint', 'privacy', 'terms'] as const;

@@ -24,6 +24,7 @@ for (const [lang, dict] of [['de', de], ['en', en]] as const) {
     test('Wiki-Links passen zur Karte', async ({ page }) => {
       await page.goto(`/${lang}/features/`);
       const expected: [string, string][] = [
+        [dict.featureList.groups[0].features[2].title, `/${lang}/wiki/guides/protect-server-from-nukes/`],
         [dict.featureList.groups[1].features[1].title, `/${lang}/wiki/guides/switch-from-mee6/`],
         [dict.featureList.groups[1].features[3].title, `/${lang}/wiki/dokumentation/welcome/`],
         [dict.featureList.groups[1].features[4].title, `/${lang}/wiki/guides/auto-roles/`],
@@ -41,6 +42,37 @@ for (const [lang, dict] of [['de', de], ['en', en]] as const) {
       }
       await expect(card(page, dict.featureList.groups[3].features[2].title).getByRole('link')).toHaveCount(0);   // Dashboard
       await expect(page.locator('a[href*="/wiki/dokumentation/streamplan/"]')).toHaveCount(0);   // gibt es nicht (404)
+    });
+
+    // Die Zahlen kommen über die Position aus der Vergleichstabelle: eine neue Zeile dort darf nichts verschieben
+    test('Limits stehen auf der passenden Karte', async ({ page }) => {
+      await page.goto(`/${lang}/features/`);
+      const { groups } = dict.featureList;
+      const rows = dict.premium.tableGroups.map((g) => g.rows);
+      const expected: [string, (typeof rows)[number]][] = [
+        [groups[0].features[1].title, [rows[1][2]]],                 // AutoMod: Eskalation
+        [groups[1].features[3].title, [rows[2][2]]],                 // Welcome
+        [groups[1].features[4].title, [rows[2][5]]],                 // Auto-Rollen
+        [groups[1].features[5].title, [rows[2][3]]],                 // Boost
+        [groups[2].features[0].title, [rows[3][0]]],                 // Gespeicherte Embeds
+        [groups[2].features[2].title, [rows[0][0]]],                 // Stream-Alerts
+        [groups[2].features[3].title, [rows[0][4]]],                 // Streamplan
+        [groups[3].features[0].title, [rows[4][0], rows[4][1]]],     // Tickets: Kategorien und Panels
+        [groups[3].features[1].title, [rows[4][2]]],                 // Ticket-Formulare
+      ];
+      for (const [title, limits] of expected) {
+        await expect(card(page, title), title).toContainText(dict.featureList.tagFreeLimited);
+        const lines = card(page, title).locator('[data-feature-limits] tbody tr');
+        await expect(lines, title).toHaveText(limits.map((row) => `${row.name}${row.free}${row.premium}`));
+        for (const row of limits) expect([typeof row.free, typeof row.premium], row.name).toEqual(['string', 'string']);
+      }
+      await expect(page.locator('[data-feature-limits]')).toHaveCount(expected.length);
+      if (lang === 'de') {
+        expect(expected.flatMap(([, limits]) => limits.map((row) => row.name))).toEqual([
+          'AutoMod-Eskalation', 'Welcome-Nachrichten', 'Auto-Rollen (Mitglieder & Bots)', 'Boost-Nachrichten', 'Gespeicherte Embeds',
+          'Stream-Alerts (Twitch, Kick & YouTube)', 'Twitch-Streamplan als Server-Events', 'Ticket-Kategorien', 'Ticket-Panels', 'Ticket-Formulare',
+        ]);
+      }
     });
 
     test('Auto-Rollen als Karte und in der Premium-Tabelle', async ({ page }) => {

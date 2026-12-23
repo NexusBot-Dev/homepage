@@ -129,6 +129,64 @@
   max-width: 100%;
 }
 
+/* Der Editor packt jede Zelle in einen Absatz: dessen Außenabstand macht die Zeilen sonst doppelt so hoch */
+.prose :is(td, th) > p:first-child {
+  margin-top: 0;
+}
+
+.prose :is(td, th) > p:last-child {
+  margin-bottom: 0;
+}
+
+/* Sprungmarken (src/lib/article.ts) nicht unter der festen Kopfzeile verstecken */
+.prose :is(h2, h3)[id] {
+  scroll-margin-top: 6rem;
+}
+
+/* Handy: Tabellen mit beschrifteten Zellen (data-cards, src/lib/article.ts) als Karten, eine je Zeile. Vier Spalten
+   nebeneinander sind dort nicht lesbar, die letzte lag außerhalb des Bildschirms. */
+@media (max-width: 639px) {
+  .prose table[data-cards] :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .prose table[data-cards] tr:first-child {
+    /* Kopfzeile nur noch für Screenreader, die Spaltennamen stehen an jeder Zelle */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .prose table[data-cards] tr {
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--color-slate-800);
+    border-radius: 0.75rem;
+    background-color: color-mix(in oklab, var(--color-slate-950) 50%, transparent);
+  }
+
+  .prose table[data-cards] td {
+    padding: 0;
+    margin-top: 0.75rem;
+  }
+
+  .prose table[data-cards] td:first-child {
+    margin-top: 0;
+  }
+
+  .prose table[data-cards] td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-slate-400);
+  }
+}
+
 /* Inline code in Directus/WYSIWYG content: no typography backticks, consistent green style.
    Unlayered on purpose so it wins over the typography plugin (utilities layer). */
 .prose code:not(pre code) {

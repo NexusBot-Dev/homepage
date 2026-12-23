@@ -237,6 +237,7 @@ export const en: Dictionary = {
     wikiLinkLabel: 'Read more in the Wiki',
     inviteButton: 'Invite Nexus',
     tagFree: 'Free',
+    tagFreeLimited: 'Free with limits',
     tagPremium: 'Premium',
     tagSoon: 'Coming soon',
     groups: [
@@ -368,6 +369,10 @@ export const en: Dictionary = {
     navToggle: 'Contents',
     navLabel: 'Wiki navigation',
     sameTopic: 'On the same topic:',
+    onThisPage: 'On this page',
+    moreArticles: 'More articles',
+    previous: 'Previous article',
+    next: 'Next article',
   },
   highlights: {
     heading: 'Everything you need.',

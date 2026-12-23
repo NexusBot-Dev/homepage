@@ -34,21 +34,12 @@ export const LANG_META: Record<Lang, {
 export const CONTENT_FALLBACK_LANG: Lang = 'en';
 
 /**
- * Rechtstexte (Impressum, Datenschutz, AGB) gibt es nur auf Deutsch und Englisch. Weitere Sprachen zeigen die englische
- * Fassung mit Hinweis in ihrer eigenen Oberfläche (LegalContent.astro) — noindex und nicht in der Sitemap, damit
- * Suchmaschinen denselben Text nicht unter mehreren Adressen führen.
+ * Rechtstexte (Impressum, Datenschutz, AGB). In welchen Sprachen es sie gibt, steht in Directus: Sprachen ohne eigene
+ * Fassung zeigen die englische mit Hinweis (LegalContent.astro), noindex und nicht in der Sitemap, damit
+ * Suchmaschinen denselben Text nicht unter mehreren Adressen führen. Mit der Übersetzung ändert sich das von selbst.
  */
-export const LEGAL_PAGES = ['imprint', 'privacy', 'terms'] as const;
+/** Sprachen der Rechtstexte, solange Directus nicht erreichbar ist */
 export const LEGAL_LANGS: readonly Lang[] = ['de', 'en'];
-
-/** Sprache, in der es die Rechtstexte für diese Seitensprache gibt: de/en selbst, alle weiteren Englisch. */
-export function legalLang(lang: string): Lang {
-  return (LEGAL_LANGS as readonly string[]).includes(lang) ? (lang as Lang) : CONTENT_FALLBACK_LANG;
-}
-
-export function isLegalPage(segment: string | undefined): boolean {
-  return !!segment && (LEGAL_PAGES as readonly string[]).includes(segment);
-}
 
 export function isSupportedLang(value: string | undefined): value is Lang {
   return !!value && (SUPPORTED_LANGS as readonly string[]).includes(value);

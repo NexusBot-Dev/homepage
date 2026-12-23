@@ -8,7 +8,8 @@ import { cached } from './cache';
 import { directus, readItems, readSingleton } from './directus';
 import { protectEmails } from './email';
 import { sanitizeHtml } from './sanitize';
-import { localize, type Translatable } from './translation';
+import { SUPPORTED_LANGS, type Lang } from '../i18n/config';
+import { contentLanguage, isTranslated, localize, type Translatable } from './translation';
 import { categoryIdOf, localizeArticle } from './wiki';
 
 const WITH_TRANSLATIONS = ['*', 'translations.*', 'translations.languages_code.*'];
@@ -69,13 +70,22 @@ export async function getWiki(lang: string) {
 
 export type PageName = 'imprint' | 'privacy' | 'terms_of_service';
 
-/** Impressum, Datenschutz, AGB: title und content in der Sprache der Seite, alle übrigen Felder unverändert. */
-export async function getPage(name: PageName, lang: string) {
+/**
+ * Impressum, Datenschutz, AGB: title und content in der Sprache der Seite, alle übrigen Felder unverändert.
+ * contentLang: Sprache, in der der Text wirklich vorliegt; languages: alle Sprachen mit eigenem Text.
+ */
+export async function getPage(name: PageName, lang: Lang) {
   const raw = await cached(`page:${name}`, async () => {
     const data = await directus.request(readSingleton(name, { fields: WITH_TRANSLATIONS }));
     return data ? sanitizeFields(data as Translatable, ['content']) : null;
   });
-  return raw ? localize(raw, lang, ['title', 'content']) : null;
+  if (!raw) return null;
+  return {
+    ...localize(raw, lang, ['title', 'content']),
+    last_updated: raw.last_updated,
+    contentLang: contentLanguage(raw, lang),
+    languages: SUPPORTED_LANGS.filter((l) => isTranslated(raw, l)),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

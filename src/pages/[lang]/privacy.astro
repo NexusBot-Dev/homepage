@@ -2,31 +2,33 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LegalContent from '../../components/LegalContent.astro';
 import { getPage } from '../../lib/content';
-import { LEGAL_LANGS, legalLang, useTranslations, pageLang } from '../../i18n';
+import { LEGAL_LANGS, useTranslations, pageLang, type Lang } from '../../i18n';
 
 const lang = pageLang(Astro.locals);
 const t = useTranslations(lang);
 
-// Ohne eigene Fassung (es, pt) steht der englische Text unter der Überschrift in der Sprache der Seite
+// Ohne eigene Fassung steht der englische Text unter der Überschrift in der Sprache der Seite (contentLang)
 let title = t.footer.privacy;
 let content = '';
+let contentLang: Lang = lang;
+let languages: readonly Lang[] = LEGAL_LANGS;
 
 try {
   const page = await getPage('privacy', lang);
   if (page) {
-    if (legalLang(lang) === lang && page.title) title = page.title;
-    content = page.content || '';
+    ({ content, contentLang, languages } = page);
+    if (contentLang === lang && page.title) title = page.title;
   }
 } catch (error) {
   console.warn('Directus Privacy konnte nicht geladen werden:', error);
 }
 ---
 
-<BaseLayout title={title} description={t.meta.privacy} languages={LEGAL_LANGS}>
+<BaseLayout title={title} description={t.meta.privacy} languages={languages}>
   <div class="py-16 md:py-24">
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl">
       <h1 class="text-4xl md:text-5xl font-bold text-white mb-8">{title}</h1>
-      <LegalContent lang={lang} html={content} />
+      <LegalContent lang={lang} html={content} contentLang={contentLang} />
     </div>
   </div>
 </BaseLayout>

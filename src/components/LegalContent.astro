@@ -1,22 +1,24 @@
 ---
 import Unavailable from './Unavailable.astro';
-import { legalLang, useTranslations, type Lang } from '../i18n';
+import { useTranslations, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
   /** HTML aus Directus; leer, wenn Directus nicht erreichbar ist */
   html: string;
+  /** Sprache, in der der Text vorliegt (getPage) */
+  contentLang: Lang;
 }
 
-// Rechtstexte (Impressum, Datenschutz, AGB): gibt es sie nicht in der Sprache der Seite, steht ein Hinweis darüber.
-const { lang, html } = Astro.props;
+// Rechtstexte (Impressum, Datenschutz, AGB): gibt es sie (noch) nicht in der Sprache der Seite, steht ein Hinweis
+// darüber. Er verschwindet von selbst, sobald die Übersetzung in Directus steht.
+const { lang, html, contentLang } = Astro.props;
 const t = useTranslations(lang);
-const contentLang = legalLang(lang);
 ---
 
 {html ? (
   <>
-    {contentLang !== lang && (
+    {contentLang !== lang && contentLang === 'en' && (
       <p class="mb-8 px-4 py-3 rounded-xl border border-slate-800 bg-slate-900/60 text-sm text-slate-300">{t.common.englishOnly}</p>
     )}
     <div class="prose prose-slate prose-invert max-w-none" lang={contentLang}>
