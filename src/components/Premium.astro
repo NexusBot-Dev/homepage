@@ -20,7 +20,7 @@ const t = useTranslations(lang);
 <section id="premium" class="py-32 bg-[#0c0c0f] border-t border-slate-800">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
-    <div class="text-center max-w-3xl mx-auto mb-16 reveal-on-scroll">
+    <div class:list={['text-center max-w-3xl mx-auto mb-16', !asPageTitle && 'reveal-on-scroll']}>
       <Heading class="text-4xl md:text-5xl font-heading font-extrabold text-white mb-6">
         {/* {' '} ausdrücklich: im dynamischen <Heading> geht das Leerzeichen vor dem span sonst verloren */}
         {t.premium.heading}{' '}<span class="text-primary-500">{t.premium.headingHighlight}</span>
@@ -51,7 +51,7 @@ const t = useTranslations(lang);
       </div>
 
       <!-- Premium Plan -->
-      <div class="bg-slate-900/70 backdrop-blur-xl border-2 border-primary-500 rounded-3xl p-8 flex flex-col relative shadow-2xl shadow-primary-500/10 reveal-on-scroll reveal-delay-100">
+      <div class="isolate bg-slate-900/70 border-2 border-primary-500 rounded-3xl p-8 flex flex-col relative shadow-2xl shadow-primary-500/10 reveal-on-scroll reveal-delay-100">
         <div class="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-[#0c0c0f]">
           <Badge variant="primary" class="px-4 py-1.5 font-bold shadow-sm">{t.premium.premiumPlan.popularBadge}</Badge>
         </div>

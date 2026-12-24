@@ -38,7 +38,7 @@ try {
     ) : (
       <div class="space-y-10">
         {categories.map((cat: any) => (
-          <div id={cat.slug ? String(cat.slug).trim() : undefined} class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 sm:p-8 backdrop-blur-sm scroll-mt-24">
+          <div id={cat.slug ? String(cat.slug).trim() : undefined} class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 sm:p-8 scroll-mt-24">
             <h2 class="text-xl font-bold text-white mb-1">{cat.title}</h2>
             {cat.description && (
               <p class="text-sm text-slate-400 mb-5">{cat.description}</p>

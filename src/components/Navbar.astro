@@ -35,7 +35,7 @@ const currentState = (href: string) =>
   pathWithoutLang === href ? 'page' : pathWithoutLang.startsWith(href) ? 'true' : undefined;
 ---
 
-<header class="sticky top-0 z-[90] w-full transition-colors duration-300 glass-panel border-x-0 border-t-0 rounded-none shadow-sm pointer-events-auto">
+<header class="sticky top-0 z-[90] w-full transition-colors duration-300 glass-panel backdrop-blur-xl border-x-0 border-t-0 rounded-none shadow-sm pointer-events-auto">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex items-center justify-between h-16">
       <!-- Logo -->

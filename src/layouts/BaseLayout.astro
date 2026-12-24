@@ -174,6 +174,7 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
           entries.forEach(entry => {
             if (entry.isIntersecting) {
               entry.target.classList.add('is-revealed');
+              observer.unobserve(entry.target);
             }
           });
         }, {
@@ -182,8 +183,13 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
           threshold: 0.1
         });
 
-        document.querySelectorAll('.reveal-on-scroll').forEach((el) => {
-          observer.observe(el);
+        // Was beim Laden schon im Bild ist, erscheint sofort, eingeblendet wird nur, was beim Scrollen dazukommt.
+        // Erst alles messen, dann ändern, damit der Browser das Layout nur einmal berechnet.
+        const elements = [...document.querySelectorAll('.reveal-on-scroll')];
+        const inView = elements.map((el) => el.getBoundingClientRect().top < window.innerHeight);
+        elements.forEach((el, i) => {
+          if (inView[i]) el.classList.add('is-revealed', 'reveal-now');
+          else observer.observe(el);
         });
       }
     </script>

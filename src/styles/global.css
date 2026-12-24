@@ -83,8 +83,11 @@
 
 /* Utility layer for custom complex visual effects */
 @layer utilities {
+  /* Ohne backdrop-blur: der Hintergrund dahinter ist fast einfarbig, man sieht die Unschärfe nicht. Pro Karte neu
+     berechnet kostete sie beim Scrollen und bei Seitenwechseln aber den Großteil der Bildrate. Die Kopfzeile
+     setzt sie selbst, dort scrollt Inhalt darunter durch. */
   .glass-panel {
-    @apply bg-slate-900/70 backdrop-blur-xl border border-slate-800/50 shadow-xl;
+    @apply isolate bg-slate-900/70 border border-slate-800/50 shadow-xl;
   }
   
   .text-gradient {
@@ -106,14 +109,19 @@
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .reveal-on-scroll {
     opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateY(20px);
+    transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     transition-delay: var(--reveal-delay, 0ms);
   }
 
   .reveal-on-scroll.is-revealed {
     opacity: 1;
     transform: translateY(0);
+  }
+
+  /* Beim Laden schon im Bild: sofort zeigen, sonst wirkt jeder Seitenwechsel erst leer und dann träge */
+  .reveal-on-scroll.reveal-now {
+    transition: none;
   }
 }
 
