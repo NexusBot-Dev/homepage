@@ -49,6 +49,7 @@ export const pt: Dictionary = {
       'O Nexus anuncia suas lives na Twitch, Kick e YouTube, protege seu servidor contra spam e ataques e recompensa a atividade com níveis – gratuito no essencial e em conformidade com o GDPR, hospedado na Alemanha.',
     inviteCta: 'Convidar o Nexus',
     discoverCta: 'Conhecer recursos',
+    serverCount: 'Já em mais de {count} servidores do Discord',
     mockup: {
       serverName: 'Comunidade da Mia',
       channelsLabel: 'Canais',

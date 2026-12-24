@@ -49,6 +49,7 @@ export const es: Dictionary = {
       'Nexus anuncia tus directos en Twitch, Kick y YouTube, protege tu servidor del spam y los ataques, y premia la actividad con niveles – gratis en lo esencial y conforme al RGPD, alojado en Alemania.',
     inviteCta: 'Invitar a Nexus',
     discoverCta: 'Ver funciones',
+    serverCount: 'Ya en más de {count} servidores de Discord',
     mockup: {
       serverName: 'Comunidad de Mia',
       channelsLabel: 'Canales',

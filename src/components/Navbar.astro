@@ -4,7 +4,7 @@
 import logoImg from '../assets/logo-64.webp';
 
 import Button from './Button.astro';
-import { BRAND_NAME, DISCORD_INVITE_URL } from '../config';
+import { BRAND_NAME, DASHBOARD_URL, DISCORD_INVITE_URL } from '../config';
 import { localizedPath, resolvePath } from '../utils/navigation';
 import { LANG_META, SUPPORTED_LANGS, useTranslations, type Lang } from '../i18n';
 
@@ -121,7 +121,7 @@ const currentState = (href: string) =>
 
         <!-- Einladen ist der Hauptweg für neue Besucher, das Dashboard für alle, die Nexus schon haben -->
         <div class="hidden lg:flex items-center gap-2">
-          <Button href="https://dashboard.trynexus.de/" variant="ghost" size="sm">{t.nav.dashboard}</Button>
+          <Button href={DASHBOARD_URL} variant="ghost" size="sm">{t.nav.dashboard}</Button>
           <Button href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" size="sm">{t.common.invite}</Button>
         </div>
 
@@ -159,7 +159,7 @@ const currentState = (href: string) =>
 
       <div class="mt-4 pt-4 border-t border-slate-800 flex flex-col gap-2">
         <Button href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{t.common.invite}</Button>
-        <Button href="https://dashboard.trynexus.de/" variant="outline">{t.nav.dashboard}</Button>
+        <Button href={DASHBOARD_URL} variant="outline">{t.nav.dashboard}</Button>
       </div>
     </div>
   </div>

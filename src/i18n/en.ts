@@ -48,6 +48,7 @@ export const en: Dictionary = {
       'Nexus announces your streams on Twitch, Kick and YouTube, protects your server from spam and attacks, and rewards activity with levels – free at its core and GDPR-compliant, hosted in Germany.',
     inviteCta: 'Invite Nexus',
     discoverCta: 'Explore Features',
+    serverCount: 'Already on more than {count} Discord servers',
     mockup: {
       serverName: 'Mia\'s Community',
       channelsLabel: 'Channels',

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { de } from '../../src/i18n/de';
 import { en } from '../../src/i18n/en';
+import { DASHBOARD_URL } from '../../src/config';
 
 // Icons und Wiki-Links der Feature-Karten stehen in eigenen Listen (src/components/FeatureList.astro) und werden über
 // die Position zugeordnet — eine neue Karte ohne passenden Eintrag verschiebt alles dahinter.
@@ -40,8 +41,16 @@ for (const [lang, dict] of [['de', de], ['en', en]] as const) {
       for (const [title, href] of expected) {
         await expect(card(page, title).getByRole('link'), title).toHaveAttribute('href', href);
       }
-      await expect(card(page, dict.featureList.groups[3].features[2].title).getByRole('link')).toHaveCount(0);   // Dashboard
+      await expect(card(page, dict.featureList.groups[3].features[2].title).getByRole('link')).toHaveAttribute('href', DASHBOARD_URL);
       await expect(page.locator('a[href*="/wiki/dokumentation/streamplan/"]')).toHaveCount(0);   // gibt es nicht (404)
+    });
+
+    test('die ganze Karte ist klickbar', async ({ page }) => {
+      await page.goto(`/${lang}/features/`);
+      const title = dict.featureList.groups[1].features[1].title;
+      await card(page, title).scrollIntoViewIfNeeded();
+      await card(page, title).click({ position: { x: 60, y: 30 } });   // oben links beim Icon, weit weg vom Link-Text
+      await expect(page).toHaveURL(`/${lang}/wiki/guides/switch-from-mee6/`);
     });
 
     // Die Zahlen kommen über die Position aus der Vergleichstabelle: eine neue Zeile dort darf nichts verschieben

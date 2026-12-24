@@ -3,8 +3,9 @@ import Button from './Button.astro';
 // Bot-Avatar fertig verkleinert (80 px für 40 px Anzeige): kein <Image>, /_image ist abgeschaltet
 import logoImg from '../assets/logo-80.webp';
 import DiscordAppTag from './DiscordAppTag.astro';
-import { useTranslations } from '../i18n';
+import { LANG_META, pageLang, useTranslations } from '../i18n';
 import { DISCORD_INVITE_URL } from '../config';
+import { getServerCount } from '../lib/server-count';
 
 interface Props {
   lang: string;
@@ -13,6 +14,11 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const m = t.hero.mockup;
+
+// Ohne Zahl (Discord nicht erreichbar) entfällt die Zeile
+const serverCount = await getServerCount();
+const serverCountText = serverCount && t.hero.serverCount
+  .replace('{count}', serverCount.toLocaleString(LANG_META[pageLang({ lang })].locale));
 // Reihenfolge wie im Untertitel: Live-Alerts, Security, Leveling. Die erste Szene ist auch ohne JavaScript sichtbar.
 const scenes = [
   { key: 'live', label: m.channelLive },
@@ -39,7 +45,7 @@ const scenes = [
       {t.hero.subtitle}
     </p>
 
-    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-20 w-full max-w-md mx-auto sm:max-w-none">
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md mx-auto sm:max-w-none">
       <Button href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" size="lg" class="w-full sm:w-auto">
         {t.hero.inviteCta}
       </Button>
@@ -47,11 +53,17 @@ const scenes = [
         {t.hero.discoverCta}
       </Button>
     </div>
+    {serverCountText && (
+      <p class="mt-6 flex items-center justify-center gap-2 text-sm text-slate-400" data-server-count>
+        <span class="w-2 h-2 rounded-full bg-primary-500" aria-hidden="true"></span>
+        {serverCountText}
+      </p>
+    )}
 
 <!-- Mockup: Discord-Server eines Streamers mit drei Kanälen (Live-Alerts, Security, Leveling).
          Inhalte wie die echten Nachrichten des Bots (systems/live_embed.py, systems/automod_log.py, cogs/levels.py, /rank).
          Ohne JavaScript bleibt die Live-Szene stehen. -->
-    <div class="relative mx-auto max-w-6xl reveal-on-scroll reveal-delay-200 w-full text-left" data-hero-mockup>
+    <div class:list={['relative mx-auto max-w-6xl reveal-on-scroll reveal-delay-200 w-full text-left', serverCountText ? 'mt-12' : 'mt-20']} data-hero-mockup>
       <div class="w-full rounded-3xl shadow-2xl border border-slate-800/60 flex flex-col md:flex-row relative overflow-hidden isolate [contain:paint] select-none md:h-[640px] bg-[#313338]">
 
         <!-- Mac window dots -->

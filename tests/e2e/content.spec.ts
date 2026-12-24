@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { CMS_CLASSES, sanitizeHtml } from '../../src/lib/sanitize';
 import { badgeStyle, parseBadges, releaseAnchor } from '../../src/lib/changelog';
 import { localize } from '../../src/lib/translation';
+import { parseServerCount, roundedServerCount } from '../../src/lib/server-count';
 
 // Datenschicht ohne Directus: Bereinigung des WYSIWYG-HTML (src/lib/sanitize.ts), Cache (src/lib/cache.ts)
 // und Übersetzungen (src/lib/translation.ts).
@@ -141,6 +142,17 @@ test.describe('cached', () => {
     expect(calls).toBe(1);
     expect(await cached('k', async () => 'wieder da', { errorBackoff: 0 })).toBe('wieder da');
   });
+
+  test('keeps the old value and does not hammer a failing source', async () => {
+    let calls = 0;
+    const failing = async (): Promise<string> => { calls += 1; throw new Error('down'); };
+    await cached('k', async () => 'alt', { ttl: 0 });
+    for (let i = 0; i < 3; i += 1) {
+      expect(await cached('k', failing, { ttl: 0, errorBackoff: 60_000 })).toBe('alt');
+      await new Promise((resolve) => { setTimeout(resolve, 5); });
+    }
+    expect(calls).toBe(1);
+  });
 });
 
 test.describe('localize', () => {
@@ -183,6 +195,25 @@ test.describe('changelog badges', () => {
     expect(badgeStyle('Feature').label).toBe('🚀 Feature');
     for (const key of ['constructor', '__proto__', 'toString']) {
       expect(badgeStyle(key)).toEqual({ label: key, class: 'bg-slate-800 text-slate-300 border-slate-700' });
+    }
+  });
+});
+
+test.describe('server count from Discord', () => {
+  test('"more than …" is always true, small numbers stay hidden', () => {
+    for (const [count, shown] of [
+      [0, null], [100, null], [101, 100], [150, 100], [151, 150], [550, 500], [551, 550], [568, 550],
+      [1_000, 950], [1_001, 1_000], [1_240, 1_200], [10_001, 10_000], [25_500, 25_000],
+    ] as const) {
+      expect(roundedServerCount(count), String(count)).toBe(shown);
+      if (shown !== null) expect(count).toBeGreaterThan(shown);
+    }
+  });
+
+  test('unexpected answers are errors, not numbers', () => {
+    expect(parseServerCount({ directory_entry: { guild_count: 568 } })).toBe(568);
+    for (const data of [null, {}, { directory_entry: null }, { directory_entry: { guild_count: '568' } }, { directory_entry: { guild_count: -1 } }]) {
+      expect(() => parseServerCount(data), JSON.stringify(data)).toThrow();
     }
   });
 });

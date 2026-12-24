@@ -48,6 +48,7 @@ export const de: Dictionary = {
       'Nexus meldet deine Streams auf Twitch, Kick und YouTube, schützt deinen Server vor Spam und Angriffen und belohnt Aktivität mit Levels – in den Kernfunktionen kostenlos und DSGVO-konform in Deutschland gehostet.',
     inviteCta: 'Nexus einladen',
     discoverCta: 'Features entdecken',
+    serverCount: 'Schon auf über {count} Discord-Servern',
     mockup: {
       serverName: 'Mias Community',
       channelsLabel: 'Kanäle',

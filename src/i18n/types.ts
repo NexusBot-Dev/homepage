@@ -50,6 +50,8 @@ export interface Dictionary {
     subtitle: string;
     inviteCta: string;
     discoverCta: string;
+    /** {count}: abgerundete Zahl der Server (src/lib/server-count.ts) */
+    serverCount: string;
     mockup: {
       serverName: string;
       channelsLabel: string;

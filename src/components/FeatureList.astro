@@ -1,6 +1,6 @@
 ---
 import Button from './Button.astro';
-import { DISCORD_INVITE_URL } from '../config';
+import { DASHBOARD_URL, DISCORD_INVITE_URL } from '../config';
 import { resolvePath } from '../utils/navigation';
 import { useTranslations } from '../i18n';
 
@@ -54,12 +54,13 @@ const iconsByGroup: string[][] = [
   ],
 ];
 
-const wikiHrefsByGroup: (string | undefined)[][] = [
+// Ziel je Karte: Wiki-Artikel, beim Dashboard das Dashboard selbst. Die ganze Karte ist klickbar.
+const hrefsByGroup: (string | undefined)[][] = [
   [`/${lang}/wiki/dokumentation/moderation/`, `/${lang}/wiki/dokumentation/automod/`, `/${lang}/wiki/guides/protect-server-from-nukes/`],
   [`/${lang}/wiki/dokumentation/leveling/`, `/${lang}/wiki/guides/switch-from-mee6/`, `/${lang}/wiki/dokumentation/reaction-roles/`, `/${lang}/wiki/dokumentation/welcome/`, `/${lang}/wiki/guides/auto-roles/`, `/${lang}/wiki/dokumentation/boost/`, `/${lang}/wiki/dokumentation/giveaways/`],
   [`/${lang}/wiki/dokumentation/embeds/`, `/${lang}/wiki/dokumentation/embeds/`, `/${lang}/wiki/dokumentation/stream-alerts/`, `/${lang}/wiki/guides/twitch-schedule-discord-events/`],
   [
-    `/${lang}/wiki/dokumentation/tickets/`, `/${lang}/wiki/dokumentation/tickets/`, undefined, `/${lang}/wiki/dokumentation/general/`,
+    `/${lang}/wiki/dokumentation/tickets/`, `/${lang}/wiki/dokumentation/tickets/`, DASHBOARD_URL, `/${lang}/wiki/dokumentation/general/`,
     `/${lang}/wiki/dokumentation/general/`, `/${lang}/wiki/dokumentation/general/`,
   ],
 ];
@@ -107,12 +108,12 @@ const tagLabels: Record<string, string> = {
           </h2>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {group.features.map((feature, featureIndex) => {
-              const wikiHref = wikiHrefsByGroup[groupIndex]?.[featureIndex];
+              const href = hrefsByGroup[groupIndex]?.[featureIndex];
               const limits = (limitRowsByGroup[groupIndex]?.[featureIndex] ?? []).map(([area, row]) => t.premium.tableGroups[area].rows[row]);
               const tag = feature.tag === 'free' && limits.length > 0 ? 'limited' : feature.tag;
               const icon = iconsByGroup[groupIndex]?.[featureIndex] ?? iconFallback;
               return (
-                <div class="glass-panel rounded-2xl p-6 flex flex-col hover-glow">
+                <div class:list={['group relative glass-panel rounded-2xl p-6 flex flex-col', href && 'hover-glow']}>
                   <div class="flex items-start justify-between gap-3 mb-3">
                     <div class="w-10 h-10 shrink-0 bg-primary-900/40 text-primary-400 rounded-xl flex items-center justify-center" set:html={icon} />
                     {tag && (
@@ -143,12 +144,12 @@ const tagLabels: Record<string, string> = {
                       </tbody>
                     </table>
                   )}
-                  {wikiHref && (
+                  {href && (
                     <a
-                      href={resolvePath(wikiHref)}
-                      class="mt-1 -mb-3 py-3 inline-flex items-center gap-1 text-sm font-medium text-primary-400 hover:text-primary-300 transition-colors"
+                      href={resolvePath(href)}
+                      class="mt-1 -mb-3 py-3 inline-flex items-center gap-1 text-sm font-medium text-primary-400 group-hover:text-primary-300 transition-colors after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary-500"
                     >
-                      <span>{t.featureList.wikiLinkLabel}<span class="sr-only">: {feature.title}</span></span>
+                      <span>{href === DASHBOARD_URL ? t.nav.dashboard : t.featureList.wikiLinkLabel}<span class="sr-only">: {feature.title}</span></span>
                       <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
                     </a>
                   )}

@@ -28,6 +28,8 @@ Website for [Nexus](https://trynexus.de), the focused Discord bot for streamers 
 
 If Directus is unreachable, the pages fall back to built-in content where available.
 
+The homepage shows how many Discord servers use Nexus. The server reads that number from Discord's public application directory a few times a day (no token needed), so it must be able to reach `discord.com`. Without a connection the line is simply left out.
+
 Site-wide constants (invite link, Premium store link, support server) live in `src/config.ts`. All texts are in `src/i18n/`.
 
 ## Development
