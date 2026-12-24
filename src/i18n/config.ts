@@ -11,7 +11,7 @@ export const LANG_META: Record<Lang, {
   locale: string;
   /** Open-Graph-Locale (Unterstrich statt Bindestrich) */
   ogLocale: string;
-  /** Vorschaubild für Discord, Social Media usw.: Screenshot des Heros in dieser Sprache */
+  /** Vorschaubild für Discord, Social Media usw. (1200 × 630): Überschrift und Discord-Fenster in dieser Sprache */
   ogImage: string;
   /** Sprachumschalter */
   flag: string;
@@ -21,10 +21,9 @@ export const LANG_META: Record<Lang, {
 }> = {
   de: { locale: 'de-DE', ogLocale: 'de_DE', ogImage: '/og-image.png', flag: '/flags/de.svg', short: 'DE', name: 'Deutsch' },
   en: { locale: 'en-US', ogLocale: 'en_US', ogImage: '/og-image-en.png', flag: '/flags/gb.svg', short: 'EN', name: 'English' },
-  // Vorschaubild vorerst Englisch, bis es einen Hero-Screenshot in der Sprache gibt
-  es: { locale: 'es-ES', ogLocale: 'es_ES', ogImage: '/og-image-en.png', flag: '/flags/es.svg', short: 'ES', name: 'Español' },
+  es: { locale: 'es-ES', ogLocale: 'es_ES', ogImage: '/og-image-es.png', flag: '/flags/es.svg', short: 'ES', name: 'Español' },
   // Brasilianisches Portugiesisch: dort sitzt der Großteil der portugiesischsprachigen Discord-Nutzer
-  pt: { locale: 'pt-BR', ogLocale: 'pt_BR', ogImage: '/og-image-en.png', flag: '/flags/br.svg', short: 'PT', name: 'Português' },
+  pt: { locale: 'pt-BR', ogLocale: 'pt_BR', ogImage: '/og-image-pt.png', flag: '/flags/br.svg', short: 'PT', name: 'Português' },
 };
 
 /**

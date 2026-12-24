@@ -289,7 +289,9 @@ test.describe('Hero ohne JavaScript', () => {
 });
 
 test.describe('Vorschaubild (OG) je Sprache', () => {
-  for (const [path, file] of [['/de/', '/og-image.png'], ['/en/', '/og-image-en.png']] as const) {
+  for (const [path, file] of [
+    ['/de/', '/og-image.png'], ['/en/', '/og-image-en.png'], ['/es/', '/og-image-es.png'], ['/pt/', '/og-image-pt.png'],
+  ] as const) {
     test(`${path} verweist auf ${file}, das Bild existiert`, async ({ page, request }) => {
       await page.goto(path);
       for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
@@ -299,6 +301,9 @@ test.describe('Vorschaubild (OG) je Sprache', () => {
       const res = await request.get(file);
       expect(res.status()).toBe(200);
       expect(res.headers()['content-type']).toContain('image/png');
+      // Breite und Höhe stehen im PNG-Kopf ab Byte 16; andere Maße schneiden Discord und Co. zu
+      const png = await res.body();
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
     });
   }
 });
