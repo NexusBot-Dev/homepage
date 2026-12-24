@@ -110,9 +110,9 @@ export async function getFaqs(lang: string): Promise<{ question: string; answer:
 
 /**
  * Veröffentlichte Releases, neueste zuerst. title und content in der Sprache der Seite; version, badge und
- * release_date sind sprachneutral. Ohne limit alle (Archiv).
+ * release_date sind sprachneutral. contentLang: Sprache, in der der Text wirklich vorliegt. Ohne limit alle (Archiv).
  */
-export async function getReleases(lang: string, limit?: number) {
+export async function getReleases(lang: Lang, limit?: number) {
   const raw = await cached('changelog', async () => {
     const releases = await directus.request(readItems('changelog', {
       filter: { status: { _eq: 'published' } },
@@ -123,5 +123,6 @@ export async function getReleases(lang: string, limit?: number) {
     return (releases as Translatable[]).map((release) => sanitizeFields(release, ['content']));
   });
   const selected = limit === undefined ? raw : raw.slice(0, limit);
-  return selected.map((release) => localize(release, lang, ['title', 'content']));
+  return selected.map((release) =>
+    Object.assign(localize(release, lang, ['title', 'content']), { contentLang: contentLanguage(release, lang) }));
 }

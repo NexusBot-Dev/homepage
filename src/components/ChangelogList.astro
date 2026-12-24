@@ -1,9 +1,11 @@
 ---
+import EnglishOnlyNotice from './EnglishOnlyNotice.astro';
+import type { Lang } from '../i18n';
 import { badgeStyle, formatDate, groupByMonth, parseBadges, releaseAnchor } from '../lib/changelog';
 
 interface Props {
   releases: any[];
-  lang: string;
+  lang: Lang;
   // Neuesten Release aufgeklappt anzeigen
   openFirst?: boolean;
 }
@@ -60,11 +62,14 @@ const firstId = releases[0]?.id;
             </summary>
 
             <!-- WYSIWYG Content aus Directus -->
-            <div class="px-6 md:px-8 pb-6 md:pb-8 pt-6 border-t border-slate-800/80 prose prose-invert max-w-none
-              prose-h3:text-base prose-h3:font-semibold prose-h3:text-slate-200 prose-h3:mt-6 prose-h3:mb-2
-              prose-p:text-slate-300 prose-p:leading-relaxed
-              prose-ul:my-2 prose-li:text-slate-300 prose-li:my-1">
-              <Fragment set:html={item.content} />
+            <div class="px-6 md:px-8 pb-6 md:pb-8 pt-6 border-t border-slate-800/80">
+              <EnglishOnlyNotice lang={lang} contentLang={item.contentLang} />
+              <div lang={item.contentLang} class="prose prose-invert max-w-none
+                prose-h3:text-base prose-h3:font-semibold prose-h3:text-slate-200 prose-h3:mt-6 prose-h3:mb-2
+                prose-p:text-slate-300 prose-p:leading-relaxed
+                prose-ul:my-2 prose-li:text-slate-300 prose-li:my-1">
+                <Fragment set:html={item.content} />
+              </div>
             </div>
           </details>
         ))}

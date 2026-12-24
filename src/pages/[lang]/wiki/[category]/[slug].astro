@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import EnglishOnlyNotice from '../../../../components/EnglishOnlyNotice.astro';
 import { enhanceArticle } from '../../../../lib/article';
 import { getWiki } from '../../../../lib/content';
 import { SUPPORTED_LANGS, useTranslations, pageLang } from '../../../../i18n';
@@ -77,8 +78,7 @@ const pager = position < 0 ? [] : [
 
 // Sprachen mit eigenem Text; ohne Übersetzung zeigt die Seite den englischen (bzw. deutschen) Artikel → noindex
 const articleLanguages = SUPPORTED_LANGS.filter((l) => isTranslated(currentArticle, l));
-// Hinweis, solange der Artikel nur auf Englisch vorliegt: verschwindet mit der Übersetzung in Directus
-const showsEnglish = lang !== 'en' && contentLanguage(currentArticle, lang) === 'en';
+const contentLang = contentLanguage(currentArticle, lang);
 
 const description = currentArticle.description || meta.wikiArticle.replace('{title}', currentArticle.title);
 const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
@@ -221,12 +221,10 @@ const articleJsonLd = wikiArticleJsonLd({
             </nav>
           )}
 
-          {showsEnglish && (
-            <p class="mb-8 px-4 py-3 rounded-xl border border-slate-800 bg-slate-950/50 text-sm text-slate-300">{t.common.englishOnly}</p>
-          )}
+          <EnglishOnlyNotice lang={lang} contentLang={contentLang} />
 
           <!-- Artikel Content -->
-          <div class="prose prose-invert max-w-none" lang={showsEnglish ? 'en' : undefined}>
+          <div class="prose prose-invert max-w-none" lang={contentLang}>
             <Fragment set:html={articleHtml} />
           </div>
         </article>

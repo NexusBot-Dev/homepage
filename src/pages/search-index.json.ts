@@ -5,7 +5,7 @@ import { useTranslations } from '../i18n';
 import { toPlainText } from '../lib/text';
 import { categoryIdOf, wikiArticlePath } from '../lib/wiki';
 
-const changelogEntries = async (lang: string) => {
+const changelogEntries = async (lang: Lang) => {
   try {
     const releases = await getReleases(lang);
     // Neueste stehen auf der Hauptseite, alle älteren nur im Archiv

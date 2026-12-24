@@ -232,7 +232,7 @@ export interface Dictionary {
     unavailableTitle: string;
     unavailable: string;
     retry: string;
-    /** Über Rechtstexten und Wiki-Artikeln, die es nicht in der Sprache der Seite gibt */
+    /** Über Rechtstexten, Wiki-Artikeln und Changelog-Einträgen, die es (noch) nicht in der Sprache der Seite gibt */
     englishOnly: string;
   };
   /** Titel und Beschreibungen für Suchmaschinen und Link-Vorschauen (og:/twitter:) */

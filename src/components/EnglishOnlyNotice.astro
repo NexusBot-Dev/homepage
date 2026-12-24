@@ -1,0 +1,19 @@
+---
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** Sprache, in der der Inhalt vorliegt (contentLanguage in src/lib/translation.ts) */
+  contentLang: Lang;
+}
+
+// Inhalt aus Directus, der noch nicht übersetzt ist und deshalb auf Englisch erscheint (Rechtstexte, Wiki, Changelog).
+// Verschwindet von selbst, sobald die Übersetzung in Directus steht.
+const { lang, contentLang } = Astro.props;
+---
+
+{lang !== 'en' && contentLang === 'en' && (
+  <p class="mb-8 px-4 py-3 rounded-xl border border-slate-800 bg-slate-800/30 text-sm text-slate-300" data-english-only>
+    {useTranslations(lang).common.englishOnly}
+  </p>
+)}
