@@ -72,11 +72,10 @@ test.describe('Hero-Mockup', () => {
     await expect(card).toBeVisible();
     await expect.poll(() => card.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1200);
 
-    // Reihenfolge: erst das Level-Up von Nexus, dann Leas Reaktion, dann /rank
-    const messages = scene(page, 'levelups').locator(':scope > div');
-    await expect(messages.nth(0)).toContainText(de.hero.mockup.levelUpTitle);
-    await expect(messages.nth(1)).toContainText(de.hero.mockup.memberMessage);
-    await expect(messages.nth(2)).toContainText(de.hero.mockup.rankUsed);
+    // Reihenfolge: zwei ältere Nachrichten, das Level-Up von Nexus, Leas Reaktion, dann /rank
+    const m = de.hero.mockup;
+    await expect(scene(page, 'levelups').locator(':scope > div'))
+      .toContainText([m.historyLevelUps1, m.historyLevelUps2, m.levelUpTitle, m.memberMessage, m.rankUsed]);
   });
 
   test('Nexus erscheint mit dem echten Logo als Avatar', async ({ page }) => {
@@ -109,12 +108,12 @@ test.describe('Hero-Mockup', () => {
     await page.goto('/de/');
     await tab(page, 'live').focus();
     await page.keyboard.press('ArrowDown');
-    await expectScene(page, 'modlog');
-    await expect(tab(page, 'modlog')).toBeFocused();
-    await expect(tab(page, 'modlog')).toHaveAttribute('tabindex', '0');   // nur der aktive Kanal ist per Tab erreichbar
+    await expectScene(page, 'levelups');
+    await expect(tab(page, 'levelups')).toBeFocused();
+    await expect(tab(page, 'levelups')).toHaveAttribute('tabindex', '0');   // nur der aktive Kanal ist per Tab erreichbar
     await expect(tab(page, 'live')).toHaveAttribute('tabindex', '-1');
     await page.keyboard.press('End');
-    await expectScene(page, 'levelups');
+    await expectScene(page, 'modlog');
     await page.keyboard.press('ArrowRight');   // springt zurück zum Anfang
     await expectScene(page, 'live');
   });
@@ -123,9 +122,9 @@ test.describe('Hero-Mockup', () => {
     await openWithClock(page);
     await page.mouse.move(0, 0);   // nicht über dem Fenster
     await page.clock.runFor(6_100);
-    await expectScene(page, 'modlog');
-    await page.clock.runFor(6_000);
     await expectScene(page, 'levelups');
+    await page.clock.runFor(6_000);
+    await expectScene(page, 'modlog');
 
     await tab(page, 'live').click();
     await page.mouse.move(0, 0);
@@ -143,7 +142,7 @@ test.describe('Hero-Mockup', () => {
     await expectScene(page, 'live');
     await page.mouse.move(0, 0);
     await page.clock.runFor(6_100);
-    await expectScene(page, 'modlog');
+    await expectScene(page, 'levelups');
   });
 
   test('der Knopf hält den Wechsel an und setzt ihn fort', async ({ page }) => {
@@ -159,10 +158,38 @@ test.describe('Hero-Mockup', () => {
     await button.dispatchEvent('click');
     await expect(button).toHaveAccessibleName(de.hero.mockup.autoPause);
     await page.clock.runFor(6_100);
-    await expectScene(page, 'modlog');
+    await expectScene(page, 'levelups');
 
     await tab(page, 'live').click();   // eigene Auswahl hält ebenfalls an
     await expect(button).toHaveAccessibleName(de.hero.mockup.autoPlay);
+  });
+
+  test('Kanalkopf und Eingabefeld gehören zum gewählten Kanal', async ({ page, isMobile }) => {
+    await page.goto('/de/');
+    const m = de.hero.mockup;
+    const header = page.locator('[data-hero-channel]');
+    await expect(header).toBeVisible({ visible: !isMobile });   // am Handy bleibt das Fenster kompakt
+    for (const [key, channel, topic] of [
+      ['live', m.channelLive, m.topicLive], ['levelups', m.channelLevelUps, m.topicLevelUps], ['modlog', m.channelModLog, m.topicModLog],
+    ]) {
+      await tab(page, key).click();
+      await expect(header).toHaveText(channel);
+      await expect(page.locator('[data-hero-topic]')).toHaveText(topic);
+      await expect(page.locator('[data-hero-message-to]')).toHaveText(m.messageTo.replace('{channel}', channel));
+    }
+  });
+
+  test('klickbar sind nur die drei Kanäle mit Szene, die Deko bleibt für Screenreader stumm', async ({ page }) => {
+    await page.goto('/de/');
+    await expect(mockup(page).getByRole('tab')).toHaveCount(3);
+    await expect(mockup(page).getByText(de.hero.mockup.channelRules)).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('[data-hero-members]')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('Nexus trägt in der Mitgliederliste dieselbe Kennzeichnung wie im Chat', async ({ page }) => {
+    await page.goto('/de/');
+    const chat = await scene(page, 'live').locator('[data-app-tag]').evaluate((el) => el.outerHTML);
+    expect(await page.locator('[data-hero-members] [data-app-tag]').evaluate((el) => el.outerHTML)).toBe(chat);
   });
 
   test('Kategorie und Vorschaubild im Live-Alert aktualisieren sich', async ({ page }) => {

@@ -323,7 +323,7 @@ test('Discord mockups show Nexus with its logo and the app tag', async ({ page }
   await expect(page.locator('#highlights [data-app-tag]')).toBeVisible();
 
   const tags = page.locator('[data-app-tag]');
-  await expect(tags).toHaveCount(5); // 4 im Hero, 1 im Bento Grid
+  await expect(tags).toHaveCount(6); // 5 im Hero (4 im Chat, 1 in der Mitgliederliste), 1 im Bento Grid
   for (const tag of await tags.all()) {
     await expect(tag).toHaveText('App');
     await expect(tag.locator('svg')).toHaveCount(1);

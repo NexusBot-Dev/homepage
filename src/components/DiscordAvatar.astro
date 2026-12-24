@@ -1,0 +1,24 @@
+---
+interface Props {
+  /** Anfangsbuchstabe, wenn es kein Bild gibt */
+  name: string;
+  src?: string;
+  /** Hintergrundfarbe */
+  class?: string;
+  size?: 'sm' | 'md' | 'lg';
+  status?: 'online' | 'idle' | 'dnd' | 'streaming';
+  /** Farbe der Fläche dahinter: der Statuspunkt ist wie in Discord davon ausgeschnitten */
+  ring?: string;
+}
+
+// Profilbild wie in Discord, für das nachgebaute Fenster im Hero
+const { name, src, class: color = '', size = 'md', status, ring = 'border-[#2b2d31]' } = Astro.props;
+
+const sizes = { sm: 'w-5 h-5 text-[10px]', md: 'w-8 h-8 text-xs', lg: 'w-10 h-10 text-sm' };
+const statusColors = { online: 'bg-[#23a55a]', idle: 'bg-[#f0b232]', dnd: 'bg-[#f23f43]', streaming: 'bg-[#8b5cf6]' };
+---
+
+<span class:list={['relative shrink-0 rounded-full flex items-center justify-center font-bold text-slate-900', sizes[size], color]} aria-hidden="true">
+  {src ? <img src={src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-full h-full rounded-full object-cover" /> : name.charAt(0)}
+  {status && <span class:list={['absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 rounded-full border-[3px]', ring, statusColors[status]]} />}
+</span>
