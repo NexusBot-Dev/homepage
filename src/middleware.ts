@@ -1,5 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
-import { SUPPORTED_LANGS, isSupportedLang, type Lang } from './i18n/config';
+import type { AstroCookies } from 'astro';
+import { LANG_COOKIE, SUPPORTED_LANGS, isSupportedLang, type Lang } from './i18n/config';
 
 const UNPREFIXED_PASSTHROUGH = ['404', '503'];
 
@@ -13,7 +14,7 @@ const LEGACY_DOCS = 'docs';
 const FALLBACK_LANG: Lang = 'en';
 
 /** Bevorzugte unterstützte Sprache aus Accept-Language (z. B. "fr, de;q=0.8, en;q=0.5" → de). */
-function preferredLang(header: string | null): Lang {
+function browserLang(header: string | null): Lang {
   if (!header) return FALLBACK_LANG;
   const ranked = header
     .split(',')
@@ -28,6 +29,12 @@ function preferredLang(header: string | null): Lang {
   return (ranked[0]?.lang as Lang | undefined) ?? FALLBACK_LANG;
 }
 
+/** Im Sprachumschalter gewählte Sprache, sonst die des Browsers. */
+function preferredLang({ cookies, request }: { cookies: AstroCookies; request: Request }): Lang {
+  const chosen = cookies.get(LANG_COOKIE)?.value;
+  return isSupportedLang(chosen) ? chosen : browserLang(request.headers.get('accept-language'));
+}
+
 /**
  * Abruf einer Datei (robots.txt, sitemap.xml, favicon.svg, flags/de.svg …): der letzte Teil hat eine Endung, und die
  * Adresse endet nicht auf „/“. Seiten enden bei uns immer auf „/“ (trailingSlash: 'always'). Ein Punkt weiter vorne
@@ -39,17 +46,17 @@ function isFileRequest(pathname: string): boolean {
   return last.includes('.');
 }
 
-/** Weiterleitung, die von der Browsersprache abhängt — Caches müssen das wissen (Vary). */
+/** Weiterleitung, die von Sprachwahl und Browsersprache abhängt — Caches müssen das wissen (Vary). */
 function languageRedirect(location: string, status: 301 | 302): Response {
-  return new Response(null, { status, headers: { Location: location, Vary: 'Accept-Language' } });
+  return new Response(null, { status, headers: { Location: location, Vary: 'Accept-Language, Cookie' } });
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname, search } = context.url;
 
-  // Startseite: nach Browsersprache. 302, weil das Ziel vom Besucher abhängt (so empfiehlt es Google).
+  // Startseite: nach gewählter oder Browsersprache. 302, weil das Ziel vom Besucher abhängt (so empfiehlt es Google).
   if (pathname === '/') {
-    const lang = preferredLang(context.request.headers.get('accept-language'));
+    const lang = preferredLang(context);
     return languageRedirect(`/${lang}/${search}`, 302);
   }
 
@@ -66,7 +73,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (!isSupportedLang(first)) {
     if (LEGACY_PAGES.includes(first) || first === LEGACY_DOCS) {
-      const lang = preferredLang(context.request.headers.get('accept-language'));
+      const lang = preferredLang(context);
       const rest = first === LEGACY_DOCS ? 'wiki/' : `${segments.join('/')}/`;
       return languageRedirect(`/${lang}/${rest}${search}`, 301);
     }

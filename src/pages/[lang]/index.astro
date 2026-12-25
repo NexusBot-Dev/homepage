@@ -19,13 +19,13 @@ const t = useTranslations(lang);
     <FAQ lang={lang} />
 
     <!-- Abschluss vor dem Footer: Karte mit Mint-Rand und Schein von unten. Oben kein Abstand, den bringt die FAQ mit. -->
-    <section class="pb-24 md:pb-32">
+    <section class="pb-16 md:pb-32">
       <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="rounded-3xl border border-primary-500/35 bg-slate-900/70 bg-[radial-gradient(ellipse_70%_100%_at_50%_120%,rgb(0_245_212/0.2),transparent_70%)] px-6 py-16 md:px-12 md:py-20 text-center reveal-on-scroll">
-          <h2 class="max-w-4xl mx-auto text-4xl md:text-5xl lg:text-6xl font-heading font-extrabold text-white mb-6 tracking-tight">
+        <div class="rounded-3xl border border-primary-500/35 bg-slate-900/70 bg-[radial-gradient(ellipse_70%_100%_at_50%_120%,rgb(0_245_212/0.2),transparent_70%)] px-6 py-10 md:px-12 md:py-20 text-center reveal-on-scroll">
+          <h2 class="max-w-4xl mx-auto text-4xl md:text-5xl lg:text-6xl font-heading font-extrabold text-white mb-4 md:mb-6 tracking-tight">
             {t.cta.title}
           </h2>
-          <p class="max-w-2xl mx-auto text-xl text-slate-400 mb-10">
+          <p class="max-w-2xl mx-auto text-lg md:text-xl text-slate-400 mb-8 md:mb-10">
             {t.cta.subtitle}
           </p>
           <div class="flex flex-col sm:flex-row justify-center gap-4">

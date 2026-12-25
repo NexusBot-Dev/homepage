@@ -49,11 +49,11 @@ const footerGroups = [
 ];
 ---
 
-<footer class="bg-[#09090b] border-t border-slate-800 pt-16 pb-8 transition-colors">
+<footer class="bg-[#09090b] border-t border-slate-800 pt-12 md:pt-16 pb-8 transition-colors">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-[minmax(0,1.35fr)_repeat(4,minmax(0,1fr))] lg:gap-8 mb-12">
+    <div class="grid grid-cols-2 gap-x-4 gap-y-8 md:gap-12 lg:grid-cols-[minmax(0,1.35fr)_repeat(4,minmax(0,1fr))] lg:gap-8 mb-8 md:mb-12">
       <!-- Brand -->
-      <div class="flex-shrink-0">
+      <div class="flex-shrink-0 max-md:col-span-2">
         <a href={localizedPath(lang, '/')} class="flex items-center gap-2 group">
           <div class="w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-hover:scale-105 overflow-hidden">
             <img
@@ -68,7 +68,7 @@ const footerGroups = [
           </div>
           <span class="font-heading font-bold text-xl text-white">{BRAND_NAME}</span>
         </a>
-        <p class="text-slate-400 text-sm mb-6">
+        <p class="text-slate-400 text-sm md:mb-6">
           {t.meta.siteDescription}
         </p>
       </div>

@@ -256,3 +256,14 @@ test('Sprunglink führt mit der ersten Tab-Taste zum Inhalt', async ({ page }) =
   await page.keyboard.press('Enter');
   await expect(page.locator('main')).toBeFocused();
 });
+
+test('„Features entdecken“: der klebende Kopf verdeckt die Überschrift nicht', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });   // ohne weiches Scrollen
+  await page.goto('/de/');
+  await page.locator('a[href="#highlights"]').click();
+  await expect(page).toHaveURL(/#highlights$/);
+  const gap = () => page.evaluate(() => document.querySelector('#highlights h2')!.getBoundingClientRect().top
+    - document.querySelector('header')!.getBoundingClientRect().bottom);
+  await expect.poll(gap).toBeGreaterThan(24);
+  await expect.poll(gap).toBeLessThan(200);
+});

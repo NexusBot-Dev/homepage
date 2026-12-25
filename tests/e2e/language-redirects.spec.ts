@@ -1,12 +1,16 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 
-// Weiterleitungen ohne Sprachkürzel (src/middleware.ts): nach Browsersprache, sonst Englisch (= hreflang x-default).
+// Weiterleitungen ohne Sprachkürzel (src/middleware.ts): nach der selbst gewählten Sprache (Cookie), dann nach
+// Browsersprache, sonst Englisch (= hreflang x-default).
 // Suchmaschinen senden meist keine Sprache → sie bekommen die englische Seite statt der deutschen.
 
-async function redirectOf(request: APIRequestContext, path: string, acceptLanguage?: string) {
+async function redirectOf(request: APIRequestContext, path: string, acceptLanguage?: string, cookie?: string) {
   const response = await request.get(path, {
     maxRedirects: 0,
-    headers: acceptLanguage === undefined ? {} : { 'Accept-Language': acceptLanguage },
+    headers: {
+      ...(acceptLanguage !== undefined && { 'Accept-Language': acceptLanguage }),
+      ...(cookie !== undefined && { Cookie: cookie }),
+    },
   });
   return { status: response.status(), location: response.headers()['location'], vary: response.headers()['vary'] ?? '' };
 }
@@ -31,6 +35,45 @@ for (const [acceptLanguage, target] of [
     expect(vary).toContain('Accept-Language');
   });
 }
+
+test.describe('selbst gewählte Sprache', () => {
+  test('geht vor Browsersprache, auch bei alten Adressen', async ({ request }) => {
+    const home = await redirectOf(request, '/', 'de', 'lang=es');
+    expect(home).toMatchObject({ status: 302, location: '/es/' });
+    expect(home.vary).toContain('Cookie');
+    expect(await redirectOf(request, '/privacy/', 'de', 'andere=1; lang=pt')).toMatchObject({ status: 301, location: '/pt/privacy/' });
+  });
+
+  for (const cookie of ['lang=fr', 'lang=', 'lang=%E0%A4%A', 'lang=//evil.com', 'lang=constructor']) {
+    test(`ungültiger Wert „${cookie}“ → Browsersprache`, async ({ request }) => {
+      expect(await redirectOf(request, '/', 'de', cookie)).toMatchObject({ status: 302, location: '/de/' });
+    });
+  }
+
+  test('bloßes Aufrufen speichert nichts, erst der Umschalter', async ({ page, context }) => {
+    const path = () => new URL(page.url()).pathname;
+    await context.setExtraHTTPHeaders({ 'Accept-Language': 'en' });
+    await page.goto('/privacy/');               // 301, merkt sich der Browser
+    expect(path()).toBe('/en/privacy/');
+    await page.goto('/pt/');
+    expect(await context.cookies()).toEqual([]);
+
+    await page.locator('#lang-switcher-btn').click();
+    await page.locator('#lang-dropdown a[lang="es"]').click();
+    await expect(page).toHaveURL(/\/es\/$/);
+    const cookies = await context.cookies();
+    expect(cookies).toHaveLength(1);
+    expect(cookies[0]).toMatchObject({ name: 'lang', value: 'es', path: '/', sameSite: 'Lax' });
+    const days = (cookies[0].expires - Date.now() / 1000) / 86_400;
+    expect(days).toBeGreaterThan(364);
+    expect(days).toBeLessThanOrEqual(365.1);
+
+    await page.goto('/');
+    expect(path()).toBe('/es/');
+    await page.goto('/privacy/');
+    expect(path()).toBe('/es/privacy/');
+  });
+});
 
 test('/ keeps the query string', async ({ request }) => {
   const { location } = await redirectOf(request, '/?utm_source=topgg', 'de');

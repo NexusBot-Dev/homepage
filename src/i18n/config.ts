@@ -3,6 +3,12 @@ export type Lang = (typeof SUPPORTED_LANGS)[number];
 export const DEFAULT_LANG: Lang = 'de';
 
 /**
+ * Cookie mit der Sprache, die jemand selbst im Sprachumschalter gewählt hat (Navbar.astro). Die Middleware schickt
+ * Adressen ohne Sprachkürzel dann dorthin statt zur Browsersprache. Nur bei eigener Wahl, nie beim bloßen Aufruf.
+ */
+export const LANG_COOKIE = 'lang';
+
+/**
  * Alles, was sich pro Sprache unterscheidet und kein Text ist. Neue Sprache: hier eintragen, ein Wörterbuch in
  * src/i18n/ anlegen (Typ Dictionary) und die Flagge nach public/flags/ legen — der Rest der Seite liest von hier.
  */

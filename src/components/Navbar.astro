@@ -166,6 +166,8 @@ const currentState = (href: string) =>
 </header>
 
 <script>
+  import { LANG_COOKIE } from '../i18n/config';
+
   function setupMobileMenu() {
     const btn = document.getElementById('mobile-menu-btn');
     const menu = document.getElementById('mobile-menu');
@@ -198,6 +200,14 @@ const currentState = (href: string) =>
     btn.addEventListener('click', () => {
       const open = dropdown.classList.toggle('hidden') === false;
       btn.setAttribute('aria-expanded', String(open));
+    });
+
+    // Eigene Wahl merken: trynexus.de ohne Sprachkürzel führt danach hierhin (src/middleware.ts)
+    dropdown.addEventListener('click', (e) => {
+      const chosen = (e.target as Element).closest('a[lang]')?.getAttribute('lang');
+      if (!chosen) return;
+      const secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `${LANG_COOKIE}=${chosen}; Path=/; Max-Age=${365 * 24 * 60 * 60}; SameSite=Lax${secure}`;
     });
   }
 
