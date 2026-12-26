@@ -131,7 +131,10 @@ test('a dot in the path does not skip the language check', async ({ request }) =
 });
 
 test('files and generated files are still served', async ({ request }) => {
-  for (const path of ['/robots.txt', '/sitemap.xml', '/search-index.json', '/favicon.svg', '/og-image.png', '/flags/de.svg']) {
+  // stream-preview.jpg kommt auf der Website nicht vor, ist aber auf der top.gg-Seite von Nexus eingebunden
+  for (const path of [
+    '/robots.txt', '/sitemap.xml', '/search-index.json', '/favicon.svg', '/og-image.png', '/flags/de.svg', '/stream-preview.jpg',
+  ]) {
     expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(200);
   }
 });
