@@ -5,6 +5,7 @@ import logoImg from '../assets/logo-80.webp';
 import DiscordAppTag from './DiscordAppTag.astro';
 import DiscordAvatar from './DiscordAvatar.astro';
 import DiscordIcon from './DiscordIcon.astro';
+import DiscordMessage, { type Person } from './DiscordMessage.astro';
 import { LANG_META, pageLang, useTranslations } from '../i18n';
 import { DISCORD_INVITE_URL } from '../config';
 import { getServerCount } from '../lib/server-count';
@@ -22,31 +23,42 @@ const serverCount = await getServerCount();
 const serverCountText = serverCount && t.hero.serverCount
   .replace('{count}', serverCount.toLocaleString(LANG_META[pageLang({ lang })].locale));
 
+// Dieselben Zahlen zeigen die Dashboard-Bilder weiter unten (DashboardPreview.astro)
+const TICKET_NUMBER = 48;
+const MEMBER_COUNT = 1284;
+const GIVEAWAY_ENTRIES = 128;
+
+const clock = new Intl.DateTimeFormat(LANG_META[pageLang({ lang })].locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
+const today = (hour: number, minute: number) => m.today.replace('{time}', clock.format(Date.UTC(2026, 0, 1, hour, minute)));
+
 // Kanalliste wie in Discord. Kanäle mit key sind klickbar und zeigen ihre Szene, die übrigen gehören nur zum Bild.
-// Die erste Szene ist auch ohne JavaScript sichtbar.
-const channelGroups: { title: string; channels: { label: string; key?: string; topic?: string }[] }[] = [
-  { title: m.groupInfo, channels: [{ label: m.channelRules }, { label: m.channelNews }] },
+// Die Live-Szene ist auch ohne JavaScript sichtbar. main: hierhin wechselt das Fenster von selbst (Reihenfolge wie in der
+// Liste), am Handy stehen diese Kanäle vorn. Die anderen sind zum Entdecken.
+const channelGroups: { title: string; channels: { label: string; key?: string; topic?: string; main?: boolean }[] }[] = [
+  { title: m.groupInfo, channels: [{ label: m.channelRules }, { label: m.channelNews, key: 'giveaway', topic: m.giveaway.topic }] },
   {
     title: m.groupCommunity,
     channels: [
-      { label: m.channelLive, key: 'live', topic: m.topicLive },
-      { label: '💬-chat' },
-      { label: m.channelLevelUps, key: 'levelups', topic: m.topicLevelUps },
+      { label: m.channelLive, key: 'live', topic: m.topicLive, main: true },
+      { label: '💬-chat', key: 'welcome', topic: m.welcome.topic },
+      { label: m.channelLevelUps, key: 'levelups', topic: m.topicLevelUps, main: true },
     ],
   },
-  { title: m.groupTeam, channels: [{ label: m.channelModLog, key: 'modlog', topic: m.topicModLog }] },
+  // Name wie vom Bot vergeben: Ticket-Kategorie und vierstellige Nummer
+  { title: 'Support', channels: [{ label: `support-${String(TICKET_NUMBER).padStart(4, '0')}`, key: 'ticket', topic: m.ticket.topic }] },
+  { title: m.groupTeam, channels: [{ label: m.channelModLog, key: 'modlog', topic: m.topicModLog, main: true }] },
 ];
 const messageTo = (channel: string) => m.messageTo.replace('{channel}', channel);
 
 const STREAMER_AVATAR = '/hero-streamer-avatar.webp';
-type Person = { name: string; src?: string; class?: string; text?: string };
-const people: Record<'mia' | 'jonas' | 'lea' | 'tom' | 'sam' | 'nico', Person> = {
+const people: Record<'mia' | 'jonas' | 'lea' | 'tom' | 'sam' | 'nico' | 'finn', Person> = {
   mia: { name: 'Mia', src: STREAMER_AVATAR, text: 'text-purple-400' },
   jonas: { name: 'Jonas', class: 'bg-green-300', text: 'text-green-400' },
   lea: { name: 'Lea', class: 'bg-amber-400', text: 'text-amber-300' },
   tom: { name: 'Tom', class: 'bg-sky-300', text: 'text-sky-300' },
   sam: { name: 'Sam', class: 'bg-pink-300', text: 'text-pink-300' },
   nico: { name: 'Nico', class: 'bg-orange-300', text: 'text-orange-300' },
+  finn: { name: 'Finn', class: 'bg-teal-300' },   // neu auf dem Server, noch ohne Rolle
 };
 type Member = Person & { status: 'online' | 'idle' | 'dnd' | 'streaming'; note?: string; app?: boolean };
 // Ohne Rolle steht der Name in der Liste grau
@@ -154,11 +166,12 @@ const history = {
             {m.serverName}
             <svg class="hidden md:block w-4 h-4 text-[#dbdee1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </div>
+          <div class="hero-tabs relative">
           <div role="tablist" aria-label={m.channelsLabel} class="flex md:flex-col gap-1.5 md:gap-0.5 px-3 pb-3 md:px-2 md:py-3 overflow-x-auto md:overflow-visible" data-hero-tabs>
             {channelGroups.map((group, groupIndex) => (
               <>
                 <p class:list={['hidden md:block px-2 mb-1 text-[11px] font-bold uppercase tracking-wide text-[#949ba4]', groupIndex > 0 && 'mt-3']} aria-hidden="true">{group.title}</p>
-                {group.channels.map(({ label, key, topic }) => (key ? (
+                {group.channels.map(({ label, key, topic, main }) => (key ? (
                   <button
                     type="button"
                     role="tab"
@@ -167,10 +180,11 @@ const history = {
                     aria-selected={key === 'live' ? 'true' : 'false'}
                     tabindex={key === 'live' ? 0 : -1}
                     data-hero-tab={key}
+                    data-hero-main={main}
                     data-channel={label}
                     data-topic={topic}
                     data-message-to={messageTo(label)}
-                    class="hero-tab relative shrink-0 h-11 md:h-8 rounded flex items-center gap-1 md:gap-1.5 px-2 text-sm font-semibold whitespace-nowrap transition-colors border border-[#3f4147] md:border-0 text-[#f2f3f5] hover:bg-[#35373c] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                    class="hero-tab max-md:not-data-hero-main:order-1 relative shrink-0 h-11 md:h-8 rounded flex items-center gap-1 md:gap-1.5 px-2 text-sm font-semibold whitespace-nowrap transition-colors border border-[#3f4147] md:border-0 text-[#f2f3f5] hover:bg-[#35373c] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                   >
                     <span class="md:w-4 text-center text-sm md:text-base font-medium text-[#80848e]" aria-hidden="true">#</span>{label}
                   </button>
@@ -191,6 +205,7 @@ const history = {
                 <p class="h-7 flex items-center gap-2 pl-8 text-[13px]"><DiscordAvatar name={person.name} class={person.class} size="sm" />{person.name}</p>
               ))}
             </div>
+          </div>
           </div>
           <div class="hidden md:flex mt-auto h-13 shrink-0 items-center gap-2 px-2 bg-[#232428] text-[#b5bac1]" aria-hidden="true">
             <DiscordAvatar name="Mia" src={STREAMER_AVATAR} status="streaming" ring="border-[#232428]" />
@@ -221,14 +236,7 @@ const history = {
 
           <!-- ═══ Live-Alert ═══ -->
           <section role="tabpanel" id="hero-scene-live" aria-label={m.sceneLive} data-hero-scene="live" class="hero-scene [grid-area:1/1] self-end">
-            <div class="flex gap-3">
-              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full shrink-0 object-cover" data-hero-bot-avatar />
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-semibold text-white">Nexus</span>
-                  <DiscordAppTag />
-                  <span class="text-xs text-[#949ba4]">{m.timeLive}</span>
-                </div>
+            <DiscordMessage time={m.timeLive}>
                 <p class="text-[#dbdee1] text-sm mt-0.5"><span class="rounded px-0.5 bg-[#5865f2]/30 text-[#c9cdfb] font-medium">{m.pingRole}</span> {m.liveCustomMessage} <span class="text-[10px] text-[#949ba4]" data-hero-edited>{m.edited}</span></p>
                 <div class="mt-2 max-w-lg rounded border-l-4 p-3 md:p-4 bg-[#2b2d31] border-[#9b59b6]">
                   <div class="flex gap-3">
@@ -256,29 +264,13 @@ const history = {
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h5" /></svg>
                   </span>
                 </div>
-              </div>
-            </div>
+            </DiscordMessage>
           </section>
 
           <!-- ═══ AutoMod ═══ -->
           <section role="tabpanel" id="hero-scene-modlog" aria-label={m.sceneModLog} data-hero-scene="modlog" class="hero-scene [grid-area:1/1] self-end space-y-4 is-off">
-            {history.modlog.map(({ from, time, text }) => (
-              <div class="hidden md:flex gap-3">
-                <DiscordAvatar name={from.name} src={from.src} class={from.class} size="lg" />
-                <div class="min-w-0">
-                  <p class="flex items-center gap-2"><span class:list={['font-semibold', from.text]}>{from.name}</span><span class="text-xs text-[#949ba4]">{time}</span></p>
-                  <p class="text-[#dbdee1] text-sm mt-0.5">{text}</p>
-                </div>
-              </div>
-            ))}
-            <div class="flex gap-3">
-              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full shrink-0 object-cover" data-hero-bot-avatar />
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-semibold text-white">Nexus</span>
-                  <DiscordAppTag />
-                  <span class="text-xs text-[#949ba4]">{m.timeModLog}</span>
-                </div>
+            {history.modlog.map((message) => <DiscordMessage {...message} desktopOnly />)}
+            <DiscordMessage time={m.timeModLog}>
                 <div class="mt-2 max-w-xl rounded border-l-4 border-primary-500 p-3 md:p-4 bg-[#2b2d31]">
                   <p class="text-white font-bold text-sm md:text-base">{m.automodTitle}</p>
                   <dl class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 text-xs md:text-sm">
@@ -295,29 +287,13 @@ const history = {
                   </dl>
                   <p class="mt-3 text-[11px] text-[#949ba4]">{m.userIdFooter}</p>
                 </div>
-              </div>
-            </div>
+            </DiscordMessage>
           </section>
 
           <!-- ═══ Level-Ups ═══ -->
           <section role="tabpanel" id="hero-scene-levelups" aria-label={m.sceneLevelUps} data-hero-scene="levelups" class="hero-scene [grid-area:1/1] self-end space-y-4 is-off">
-            {history.levelups.map(({ from, time, text }) => (
-              <div class="hidden md:flex gap-3">
-                <DiscordAvatar name={from.name} src={from.src} class={from.class} size="lg" />
-                <div class="min-w-0">
-                  <p class="flex items-center gap-2"><span class:list={['font-semibold', from.text]}>{from.name}</span><span class="text-xs text-[#949ba4]">{time}</span></p>
-                  <p class="text-[#dbdee1] text-sm mt-0.5">{text}</p>
-                </div>
-              </div>
-            ))}
-            <div class="flex gap-3">
-              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full shrink-0 object-cover" data-hero-bot-avatar />
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-semibold text-white">Nexus</span>
-                  <DiscordAppTag />
-                  <span class="text-xs text-[#949ba4]">{m.timeLevelUps}</span>
-                </div>
+            {history.levelups.map((message) => <DiscordMessage {...message} desktopOnly />)}
+            <DiscordMessage time={m.timeLevelUps}>
                 <div class="mt-2 max-w-md rounded border-l-4 border-primary-500 p-3 flex gap-3 bg-[#2b2d31]">
                   <div class="min-w-0 flex-1">
                     <p class="text-white font-bold text-sm md:text-base">{m.levelUpTitle}</p>
@@ -326,27 +302,78 @@ const history = {
                   </div>
                   <div class="w-12 h-12 rounded-full bg-amber-400 shrink-0 flex items-center justify-center font-bold text-slate-900" aria-hidden="true">L</div>
                 </div>
-              </div>
-            </div>
-            <div class="flex gap-3">
-              <div class="w-10 h-10 rounded-full bg-amber-400 shrink-0 flex items-center justify-center font-bold text-slate-900" aria-hidden="true">L</div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2"><span class="font-semibold text-amber-300">Lea</span><span class="text-xs text-[#949ba4]">{m.timeLevelUps}</span></div>
-                <p class="text-[#dbdee1] text-sm mt-0.5">{m.memberMessage}</p>
-              </div>
-            </div>
-            <div class="flex gap-3">
-              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full shrink-0 object-cover" data-hero-bot-avatar />
-              <div class="min-w-0 flex-1">
-                <p class="text-xs text-[#949ba4]"><span class="text-amber-300">Lea</span> {m.rankUsed}</p>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-semibold text-white">Nexus</span>
-                  <DiscordAppTag />
-                  <span class="text-xs text-[#949ba4]">{m.timeLevelUps}</span>
-                </div>
+            </DiscordMessage>
+            <DiscordMessage from={people.lea} time={m.timeLevelUps} text={m.memberMessage} />
+            <DiscordMessage time={m.timeLevelUps}>
+                <p slot="before" class="text-xs text-[#949ba4]"><span class="text-amber-300">Lea</span> {m.rankUsed}</p>
                 <img src="/hero-rank-card.webp" alt={m.rankAlt} width="1200" height="400" loading="lazy" decoding="async" class="mt-2 w-full max-w-md h-auto rounded-lg" />
+            </DiscordMessage>
+          </section>
+
+          <!-- ═══ Willkommen ═══ Text wie der Standard des Bots (translations: welcome_title, welcome_description) -->
+          <section role="tabpanel" id="hero-scene-welcome" aria-label={m.welcome.scene} data-hero-scene="welcome" class="hero-scene [grid-area:1/1] self-end space-y-4 is-off">
+            <DiscordMessage from={people.tom} time={today(19, 51)} text={m.welcome.history1} desktopOnly />
+            <DiscordMessage from={people.lea} time={today(19, 52)} text={m.welcome.history2} desktopOnly />
+            <DiscordMessage time={today(19, 55)}>
+              <div class="mt-2 max-w-md rounded border-l-4 border-primary-500 p-3 md:p-4 flex gap-3 bg-[#2b2d31]">
+                <div class="min-w-0 flex-1">
+                  <p class="text-white font-bold text-sm md:text-base">{m.welcome.title}</p>
+                  <p class="text-[#dbdee1] text-xs md:text-sm mt-1">{m.welcome.helloBefore}<strong class="text-white">{people.finn.name}</strong>{m.welcome.helloAfter}<br />{m.welcome.memberBefore}<strong class="text-white">#{MEMBER_COUNT}</strong>.</p>
+                  <p class="mt-2 text-[11px] text-[#949ba4]">{m.footer}</p>
+                </div>
+                <span class:list={['w-14 h-14 md:w-16 md:h-16 rounded shrink-0 flex items-center justify-center font-bold text-xl text-slate-900', people.finn.class]} aria-hidden="true">F</span>
+              </div>
+            </DiscordMessage>
+            <DiscordMessage from={people.finn} time={today(19, 56)} text={m.welcome.reply} />
+            <DiscordMessage from={people.lea} time={today(19, 56)} text={m.welcome.greeting} />
+          </section>
+
+          <!-- ═══ Giveaway ═══ zum Mitmachen: Zähler am Knopf und Antworten wie beim Bot (cogs/giveaways.py) -->
+          <section role="tabpanel" id="hero-scene-giveaway" aria-label={m.giveaway.scene} data-hero-scene="giveaway" class="hero-scene [grid-area:1/1] self-end space-y-4 is-off">
+            <DiscordMessage from={people.mia} time={today(18, 0)} text={m.giveaway.intro} desktopOnly />
+            <DiscordMessage time={today(18, 0)}>
+              <div class="mt-2 max-w-md rounded border-l-4 border-primary-500 p-3 md:p-4 bg-[#2b2d31]">
+                <p class="text-white font-bold text-sm md:text-base">🎉 {m.giveaway.prize}</p>
+                <p class="text-[#dbdee1] text-xs md:text-sm mt-1">{m.giveaway.description}</p>
+                <dl class="mt-3 grid grid-cols-2 gap-x-4 text-xs md:text-sm text-[#dbdee1]">
+                  <div><dt class="font-bold">{m.giveaway.winners}</dt><dd>2</dd></div>
+                  <div><dt class="font-bold">{m.giveaway.ends}</dt><dd>{m.giveaway.endsIn}</dd></div>
+                </dl>
+                <p class="mt-3 text-[11px] text-[#949ba4]">{m.footer}</p>
+              </div>
+              <button type="button" class="mt-2 h-11 md:h-9 rounded px-4 text-sm font-medium text-white bg-[#5865f2] hover:bg-[#4752c4] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500" data-giveaway-join>
+                🎉 {m.giveaway.join} (<span data-giveaway-count>{GIVEAWAY_ENTRIES}</span>)
+              </button>
+            </DiscordMessage>
+            <div role="status" data-giveaway-reply data-joined={m.giveaway.joined} data-already={m.giveaway.alreadyJoined} data-left={m.giveaway.left.replace('{button}', m.giveaway.join)}>
+              <div hidden class="-mx-2 px-2 py-1.5 rounded bg-[#5865f2]/10">
+                <DiscordMessage>
+                  <p class="text-[#dbdee1] text-sm mt-0.5" data-giveaway-text></p>
+                  <button type="button" hidden class="mt-1.5 h-11 md:h-8 rounded px-3 text-sm font-medium text-white bg-[#da373c] hover:bg-[#a12828] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500" data-giveaway-leave>{m.giveaway.leave}</button>
+                  <p class="mt-0.5 text-[11px] text-[#949ba4]">{m.giveaway.onlyYou}</p>
+                </DiscordMessage>
               </div>
             </div>
+          </section>
+
+          <!-- ═══ Ticket ═══ mit Formular: Fragen und Antworten als Felder (systems/ticket_open.py) -->
+          <section role="tabpanel" id="hero-scene-ticket" aria-label={m.ticket.scene} data-hero-scene="ticket" class="hero-scene [grid-area:1/1] self-end space-y-4 is-off">
+            <DiscordMessage time={today(20, 18)}>
+              <p class="text-sm font-medium mt-0.5"><span class="rounded px-0.5 bg-[#5865f2]/30 text-[#c9cdfb]">@Sam</span> <span class="rounded px-0.5 bg-green-400/15 text-green-400">@{m.statusModerator}</span></p>
+              <div class="mt-2 max-w-lg rounded border-l-4 border-primary-500 p-3 md:p-4 bg-[#2b2d31] text-xs md:text-sm text-[#dbdee1]">
+                <p class="flex items-center gap-2 font-semibold text-white"><DiscordAvatar name="Sam" class={people.sam.class} size="sm" />sam</p>
+                <p class="mt-2 text-white font-bold text-sm md:text-base">🎫 Ticket #{TICKET_NUMBER}</p>
+                <dl class="mt-2 space-y-2">
+                  <div><dt class="font-bold">{m.ticket.question1}</dt><dd>{m.ticket.answer1}</dd></div>
+                  <div><dt class="font-bold">{m.ticket.question2}</dt><dd>{m.ticket.answer2}</dd></div>
+                </dl>
+                <p class="mt-3 text-[11px] text-[#949ba4]">Support • {today(20, 18)}</p>
+              </div>
+              <span class="mt-2 inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs md:text-sm font-medium text-white bg-[#4e5058]">🔒 {m.ticket.close}</span>
+            </DiscordMessage>
+            <DiscordMessage from={people.jonas} time={today(20, 21)} text={m.ticket.reply1} />
+            <DiscordMessage from={people.jonas} time={today(20, 24)} text={m.ticket.reply2} desktopOnly />
+            <DiscordMessage from={people.sam} time={today(20, 25)} text={m.ticket.thanks} desktopOnly />
           </section>
 
         </div>
@@ -397,6 +424,21 @@ const history = {
   @media (max-width: 767px) {
     .hero-tab[aria-selected='true'] { background-color: #35373c; border-color: var(--color-primary-500); }
     .hero-tab[aria-selected='false'] { color: #949ba4; }
+    /* Rechts geht es weiter: Verlauf mit Pfeil, solange noch Kanäle folgen (data-more setzt das Script) */
+    .hero-tabs[data-more]::after {
+      content: '›';
+      position: absolute;
+      inset: 0 0 0.75rem auto;
+      width: 3rem;
+      padding-right: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-size: 1.5rem;
+      color: #fff;
+      background: linear-gradient(to right, transparent, #2b2d31 60%);
+      pointer-events: none;
+    }
   }
   /* Alle Szenen liegen in derselben Grid-Zelle; ausgeblendete bleiben im Layout, damit die Höhe nicht springt.
      visibility nimmt sie zugleich aus der Tab-Reihenfolge und für Screenreader heraus. */
@@ -411,7 +453,7 @@ const history = {
 </style>
 
 <script>
-  // Hero-Mockup: Kanäle schalten die Szenen um. Ohne Klick wechselt es alle 6 s von selbst – nur solange das
+  // Hero-Mockup: Kanäle schalten die Szenen um. Ohne Klick wechselt es alle 6 s zwischen den Hauptkanälen – nur solange das
   // Fenster im Bild ist, nicht beim Darüberfahren und gar nicht bei reduzierter Bewegung. Nach dem ersten Klick
   // bleibt die gewählte Szene stehen, der Knopf oben rechts hält den Wechsel an oder setzt ihn fort.
   // In der Live-Szene wechseln Kategorie und Vorschaubild einmal (Live-Aktualisierung).
@@ -432,7 +474,10 @@ const history = {
     const autoButton = root.querySelector<HTMLButtonElement>('[data-hero-auto]');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let current = 0;
+    const list = root.querySelector<HTMLElement>('[data-hero-tabs]');
+    const mainTabs = tabs.flatMap((tab, i) => ('heroMain' in tab.dataset ? [i] : []));
+
+    let current = mainTabs[0];
     let auto = !reduced;
     let inView = false;
     let hovered = false;
@@ -473,10 +518,46 @@ const history = {
       if (scenes[current]?.dataset.heroScene === 'live') playCategory();
     }
 
+    /** Handy: Pfeil am Rand, solange rechts noch Kanäle folgen (die letzten 16 px sind nur Innenabstand) */
+    function setupMoreHint() {
+      if (!list) return;
+      const update = () => list.parentElement!.toggleAttribute('data-more', list.scrollLeft + list.clientWidth < list.scrollWidth - 16);
+      list.addEventListener('scroll', update, { passive: true });
+      new ResizeObserver(update).observe(list);
+    }
+
+    /** Giveaway zum Mitmachen: teilnehmen, beim zweiten Klick lässt sich die Teilnahme zurückziehen */
+    function setupGiveaway() {
+      const join = root!.querySelector<HTMLButtonElement>('[data-giveaway-join]');
+      const leave = root!.querySelector<HTMLButtonElement>('[data-giveaway-leave]');
+      const count = root!.querySelector<HTMLElement>('[data-giveaway-count]');
+      const reply = root!.querySelector<HTMLElement>('[data-giveaway-reply]');
+      if (!join || !leave || !count || !reply) return;
+      const entries = Number(count.textContent);
+      let joined = false;
+
+      const answer = (text = '', canLeave = false) => {
+        count.textContent = String(entries + Number(joined));
+        setText('[data-giveaway-text]', text);
+        leave.hidden = !canLeave;
+        (reply.firstElementChild as HTMLElement).hidden = false;
+      };
+      join.addEventListener('click', () => {
+        const already = joined;
+        joined = true;
+        answer(already ? reply.dataset.already : reply.dataset.joined, already);
+      });
+      leave.addEventListener('click', () => {
+        joined = false;
+        answer(reply.dataset.left);
+        join.focus();   // der gedrückte Knopf verschwindet
+      });
+    }
+
     function schedule() {
       window.clearTimeout(autoTimer);
       if (!auto || !inView || hovered) return;
-      autoTimer = window.setTimeout(() => { show(current + 1); schedule(); }, AUTO_MS);
+      autoTimer = window.setTimeout(() => { show(mainTabs[(mainTabs.indexOf(current) + 1) % mainTabs.length]); schedule(); }, AUTO_MS);
     }
 
     function setAuto(on: boolean) {
@@ -492,6 +573,9 @@ const history = {
       setAuto(false);
       show(index);
       if (focus) tabs[current].focus();
+      // Handy: gewählten Kanal in die Mitte der Leiste holen, dann sieht man auch seine Nachbarn
+      const tab = tabs[current];
+      list?.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });
     }
 
     tabs.forEach((tab, i) => {
@@ -506,6 +590,9 @@ const history = {
 
     // Gleich mit dem Anfangszustand beginnen, sonst wäre beim Hinscrollen kurz schon das Spiel zu sehen
     setUpdated(reduced);
+
+    setupMoreHint();
+    setupGiveaway();
 
     if (autoButton) {
       autoButton.hidden = reduced;

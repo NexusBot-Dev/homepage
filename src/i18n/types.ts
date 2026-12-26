@@ -124,6 +124,49 @@ export interface Dictionary {
       levelUpAfter: string;
       rankUsed: string;
       rankAlt: string;
+      /** Uhrzeit einer Nachricht wie in Discord, mit {time} */
+      today: string;
+      /** Weitere Szenen; Texte von Nexus wörtlich aus den Übersetzungen des Bots */
+      welcome: {
+        topic: string;
+        scene: string;
+        history1: string;
+        history2: string;
+        title: string;
+        helloBefore: string;
+        helloAfter: string;
+        memberBefore: string;
+        reply: string;
+        greeting: string;
+      };
+      giveaway: {
+        topic: string;
+        scene: string;
+        intro: string;
+        prize: string;
+        description: string;
+        winners: string;
+        ends: string;
+        endsIn: string;
+        join: string;
+        joined: string;
+        alreadyJoined: string;
+        leave: string;
+        left: string;
+        onlyYou: string;
+      };
+      ticket: {
+        topic: string;
+        scene: string;
+        question1: string;
+        answer1: string;
+        question2: string;
+        answer2: string;
+        close: string;
+        reply1: string;
+        reply2: string;
+        thanks: string;
+      };
     };
   };
   cta: {

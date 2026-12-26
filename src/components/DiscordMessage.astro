@@ -1,0 +1,43 @@
+---
+// Bot-Avatar fertig verkleinert (80 px für 40 px Anzeige): kein <Image>, /_image ist abgeschaltet
+import logoImg from '../assets/logo-80.webp';
+import DiscordAppTag from './DiscordAppTag.astro';
+import DiscordAvatar from './DiscordAvatar.astro';
+
+export interface Person {
+  name: string;
+  src?: string;
+  /** Hintergrundfarbe des Avatars, wenn es kein Bild gibt */
+  class?: string;
+  /** Farbe des Namens (Rolle) */
+  text?: string;
+}
+
+interface Props {
+  /** Ohne Angabe schreibt Nexus */
+  from?: Person;
+  time?: string;
+  text?: string;
+  /** Am Handy weglassen, dort zählt die Höhe */
+  desktopOnly?: boolean;
+}
+
+// Eine Nachricht im nachgebauten Discord-Fenster. Embeds, Knöpfe usw. kommen in den Slot.
+const { from, time, text, desktopOnly = false } = Astro.props;
+---
+
+<div class:list={['gap-3', desktopOnly ? 'hidden md:flex' : 'flex']}>
+  {from
+    ? <DiscordAvatar name={from.name} src={from.src} class={from.class} size="lg" />
+    : <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full shrink-0 object-cover" data-hero-bot-avatar />}
+  <div class="min-w-0 flex-1">
+    <slot name="before" />
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class:list={['font-semibold', from ? from.text ?? 'text-[#f2f3f5]' : 'text-white']}>{from?.name ?? 'Nexus'}</span>
+      {!from && <DiscordAppTag />}
+      {time && <span class="text-xs text-[#949ba4]">{time}</span>}
+    </div>
+    {text && <p class="text-[#dbdee1] text-sm mt-0.5">{text}</p>}
+    <slot />
+  </div>
+</div>

@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { de } from '../../src/i18n/de';
 import { en } from '../../src/i18n/en';
 
-// Hero: Text für Streamer und das Mockup mit drei Kanälen (Live-Alerts, Security, Leveling).
+// Hero: Text für Streamer und das Discord-Fenster. Von selbst wechselt es zwischen Live-Alerts, Level-Ups und Mod-Log,
+// drei weitere Kanäle (Willkommen, Giveaway, Ticket) sind zum Entdecken.
 // Uhr per page.clock, damit automatischer Wechsel und Kategorie-Wechsel ohne echtes Warten prüfbar sind.
 // Die Uhr wird nach dem Laden angehalten: sonst läuft sie während der Playwright-Wartezeiten weiter.
 // Wartezeiten bewusst kein Vielfaches von 3 × 6 s – sonst stünde nach einer Runde wieder dieselbe Szene da.
@@ -11,8 +12,10 @@ const mockup = (page: Page) => page.locator('[data-hero-mockup]');
 const tab = (page: Page, key: string) => page.locator(`[data-hero-tab="${key}"]`);
 const scene = (page: Page, key: string) => page.locator(`[data-hero-scene="${key}"]`);
 
+const SCENES = ['giveaway', 'live', 'welcome', 'levelups', 'ticket', 'modlog'];   // Reihenfolge der Kanalliste
+
 async function expectScene(page: Page, key: string) {
-  for (const other of ['live', 'modlog', 'levelups']) {
+  for (const other of SCENES) {
     if (other === key) {
       await expect(scene(page, other)).toBeVisible();
       await expect(tab(page, other)).toHaveAttribute('aria-selected', 'true');
@@ -80,9 +83,9 @@ test.describe('Hero-Mockup', () => {
 
   test('Nexus erscheint mit dem echten Logo als Avatar', async ({ page }) => {
     await page.goto('/de/');
-    for (const key of ['live', 'modlog', 'levelups']) {
+    for (const key of SCENES) {
       await tab(page, key).click();
-      const avatars = scene(page, key).locator('[data-hero-bot-avatar]');
+      const avatars = scene(page, key).locator('[data-hero-bot-avatar]:visible');   // die Giveaway-Antwort kommt erst auf Klick
       await expect(avatars.first()).toBeVisible();
       for (const avatar of await avatars.all()) {
         await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(80);
@@ -108,14 +111,14 @@ test.describe('Hero-Mockup', () => {
     await page.goto('/de/');
     await tab(page, 'live').focus();
     await page.keyboard.press('ArrowDown');
-    await expectScene(page, 'levelups');
-    await expect(tab(page, 'levelups')).toBeFocused();
-    await expect(tab(page, 'levelups')).toHaveAttribute('tabindex', '0');   // nur der aktive Kanal ist per Tab erreichbar
+    await expectScene(page, 'welcome');
+    await expect(tab(page, 'welcome')).toBeFocused();
+    await expect(tab(page, 'welcome')).toHaveAttribute('tabindex', '0');
     await expect(tab(page, 'live')).toHaveAttribute('tabindex', '-1');
     await page.keyboard.press('End');
     await expectScene(page, 'modlog');
     await page.keyboard.press('ArrowRight');   // springt zurück zum Anfang
-    await expectScene(page, 'live');
+    await expectScene(page, 'giveaway');
   });
 
   test('wechselt alle 6 s von selbst, nach einem Klick nicht mehr', async ({ page }) => {
@@ -125,6 +128,8 @@ test.describe('Hero-Mockup', () => {
     await expectScene(page, 'levelups');
     await page.clock.runFor(6_000);
     await expectScene(page, 'modlog');
+    await page.clock.runFor(6_000);
+    await expectScene(page, 'live');   // die übrigen Kanäle gibt es nur auf Klick
 
     await tab(page, 'live').click();
     await page.mouse.move(0, 0);
@@ -171,6 +176,7 @@ test.describe('Hero-Mockup', () => {
     await expect(header).toBeVisible({ visible: !isMobile });   // am Handy bleibt das Fenster kompakt
     for (const [key, channel, topic] of [
       ['live', m.channelLive, m.topicLive], ['levelups', m.channelLevelUps, m.topicLevelUps], ['modlog', m.channelModLog, m.topicModLog],
+      ['welcome', '💬-chat', m.welcome.topic], ['giveaway', m.channelNews, m.giveaway.topic], ['ticket', 'support-0048', m.ticket.topic],
     ]) {
       await tab(page, key).click();
       await expect(header).toHaveText(channel);
@@ -179,9 +185,9 @@ test.describe('Hero-Mockup', () => {
     }
   });
 
-  test('klickbar sind nur die drei Kanäle mit Szene, die Deko bleibt für Screenreader stumm', async ({ page }) => {
+  test('klickbar sind nur die Kanäle mit Szene, die Deko bleibt für Screenreader stumm', async ({ page }) => {
     await page.goto('/de/');
-    await expect(mockup(page).getByRole('tab')).toHaveCount(3);
+    await expect(mockup(page).getByRole('tab')).toHaveCount(SCENES.length);
     await expect(mockup(page).getByText(de.hero.mockup.channelRules)).toHaveAttribute('aria-hidden', 'true');
     await expect(page.locator('[data-hero-members]')).toHaveAttribute('aria-hidden', 'true');
   });
@@ -190,6 +196,48 @@ test.describe('Hero-Mockup', () => {
     await page.goto('/de/');
     const chat = await scene(page, 'live').locator('[data-app-tag]').evaluate((el) => el.outerHTML);
     expect(await page.locator('[data-hero-members] [data-app-tag]').evaluate((el) => el.outerHTML)).toBe(chat);
+  });
+
+  test('Giveaway: teilnehmen, noch mal klicken, Teilnahme zurückziehen', async ({ page }) => {
+    await page.goto('/de/');
+    const g = de.hero.mockup.giveaway;
+    await tab(page, 'giveaway').click();
+    const join = page.locator('[data-giveaway-join]');
+    const leave = page.locator('[data-giveaway-leave]');
+    const reply = page.locator('[data-giveaway-text]');
+    await expect(join).toContainText(`${g.join} (128)`);
+    await expect(reply).toBeHidden();
+
+    await join.click();
+    await expect(join).toContainText('(129)');
+    await expect(reply).toHaveText(g.joined);
+    await expect.poll(() => page.locator('[data-giveaway-reply] img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(80);
+    await expect(leave).toBeHidden();
+
+    await join.click();
+    await expect(join).toContainText('(129)');
+    await expect(reply).toHaveText(g.alreadyJoined);
+
+    await leave.click();
+    await expect(join).toContainText('(128)');
+    await expect(reply).toHaveText(g.left.replace('{button}', g.join));
+    await expect(leave).toBeHidden();
+    await expect(join).toBeFocused();
+  });
+
+  test('Handy: Hauptkanäle stehen vorn, ein Pfeil zeigt weitere an', async ({ page, isMobile }) => {
+    test.skip(!isMobile);
+    await page.goto('/de/');
+    const left = async (key: string) => (await tab(page, key).boundingBox())!.x;
+    const visual = await Promise.all(['live', 'levelups', 'modlog', 'giveaway', 'welcome', 'ticket'].map(left));
+    expect(visual).toEqual([...visual].sort((a, b) => a - b));
+
+    const bar = page.locator('.hero-tabs');
+    await expect(bar).toHaveAttribute('data-more');
+    await tab(page, 'ticket').click();
+    await expectScene(page, 'ticket');
+    await expect(bar).not.toHaveAttribute('data-more');
+    await expect(tab(page, 'ticket')).toBeInViewport({ ratio: 1 });
   });
 
   test('Kategorie und Vorschaubild im Live-Alert aktualisieren sich', async ({ page }) => {
@@ -251,9 +299,10 @@ test.describe('Hero-Mockup', () => {
   test('Szenenwechsel ändert die Höhe nicht, kein waagrechtes Scrollen', async ({ page }) => {
     await page.goto('/de/');
     const heights: number[] = [];
-    for (const key of ['live', 'modlog', 'levelups']) {
+    for (const key of SCENES) {
       await tab(page, key).click();
       await expectScene(page, key);
+      if (key === 'giveaway') for (let i = 0; i < 2; i++) await page.locator('[data-giveaway-join]').click();   // längste Antwort
       heights.push(Math.round((await mockup(page).boundingBox())!.height));
     }
     expect(new Set(heights).size).toBe(1);
