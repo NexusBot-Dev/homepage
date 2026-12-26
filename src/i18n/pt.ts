@@ -81,7 +81,7 @@ export const pt: Dictionary = {
       timeHistoryLevelUps: 'Hoje às 20:26',
       historyLevelUps1: 'Lea, falta pouco!',
       historyLevelUps2: 'Hoje você chega ao 10 💪',
-      sceneLive: 'Exemplo: alerta de live de uma stream na Twitch',
+      sceneLive: 'Exemplo: alerta de uma stream na Twitch',
       sceneModLog: 'Exemplo: o AutoMod bloqueia um convite para outro servidor',
       sceneLevelUps: 'Exemplo: subida de nível e cartão de rank',
       timeLive: 'Hoje às 19:58',
@@ -142,7 +142,7 @@ export const pt: Dictionary = {
       note: 'Sem dados de pagamento.',
       features: [
         'Moderação, Anti-Nuke, níveis e sorteios - totalmente incluídos',
-        'Alertas de live (1 por plataforma: Twitch, Kick e YouTube)',
+        'Alertas de stream (1 por plataforma: Twitch, Kick e YouTube)',
         'Agenda de lives como eventos do servidor (1 streamer)',
         'Até 5 embeds salvos',
         'Cargos por reação com emojis padrão e do servidor',
@@ -202,7 +202,7 @@ export const pt: Dictionary = {
       {
         category: 'Streaming',
         rows: [
-          { name: 'Alertas de live (Twitch, Kick e YouTube)', free: '1 por plataforma', premium: '5 Twitch, 5 Kick, 3 YT' },
+          { name: 'Alertas de stream (Twitch, Kick e YouTube)', free: '1 por plataforma', premium: '5 Twitch, 5 Kick, 3 YT' },
           { name: 'Multistreaming: um alerta para várias plataformas', free: true, premium: true },
           { name: 'YouTube: novos vídeos e Shorts', free: true, premium: true },
           { name: 'Smart Roles (menções separadas para Twitch, Kick e YT)', free: false, premium: true },
@@ -340,7 +340,7 @@ export const pt: Dictionary = {
             tag: 'premium',
           },
           {
-            title: 'Alertas de live',
+            title: 'Alertas de stream',
             description: 'Notificações ao vivo para Twitch, Kick e YouTube assim que seu streamer entra ao vivo. Título, categoria e miniatura ficam atualizados durante a live. Com canais vinculados, um multistream gera um só alerta, e no YouTube você também pode anunciar novos vídeos e Shorts.',
             tag: 'free',
           },
@@ -428,7 +428,7 @@ export const pt: Dictionary = {
     },
     card2: {
       title: 'Foco total em ser justo.',
-      description: 'Níveis, moderação, cargos por reação – todos os recursos essenciais são grátis, para sempre. O Premium aumenta os limites e libera extras, como mais alertas de live ou embeds agendados.',
+      description: 'Níveis, moderação, cargos por reação – todos os recursos essenciais são grátis, para sempre. O Premium aumenta os limites e libera extras, como mais alertas de stream ou embeds agendados.',
     },
     card3: {
       title: 'Atividade que vale a pena.',
@@ -456,11 +456,11 @@ export const pt: Dictionary = {
     fallback: [
       {
         question: 'O Nexus precisa de permissão de administrador no meu servidor?',
-        answer: '<p><strong>Não, não para o funcionamento normal.</strong> No convite, o Nexus solicita apenas as permissões necessárias para moderação, AutoMod, níveis, tickets e alertas de live, seguindo o princípio do menor privilégio.</p><p><strong>A única exceção é o Nexus Shield: </strong>o módulo Anti-Nuke detecta ataques e impede os responsáveis mesmo sem permissão de administrador. Porém, para restaurar cargos e canais excluídos após um ataque, incluindo suas permissões, o Nexus precisa de permissão de administrador. Como dono do servidor, você concede essa permissão de forma consciente e manual nas configurações de cargos.</p><p>Para máxima segurança, recomendamos posicionar o cargo do Nexus na hierarquia logo acima dos seus moderadores, mas abaixo da administração do servidor. Com <code>/diagnose</code> você verifica a qualquer momento se o Nexus tem todas as permissões necessárias e está na posição certa da hierarquia.</p>',
+        answer: '<p><strong>Não, não para o funcionamento normal.</strong> No convite, o Nexus solicita apenas as permissões necessárias para moderação, AutoMod, níveis, tickets e alertas de stream, seguindo o princípio do menor privilégio.</p><p><strong>A única exceção é o Nexus Shield: </strong>o módulo Anti-Nuke detecta ataques e impede os responsáveis mesmo sem permissão de administrador. Porém, para restaurar cargos e canais excluídos após um ataque, incluindo suas permissões, o Nexus precisa de permissão de administrador. Como dono do servidor, você concede essa permissão de forma consciente e manual nas configurações de cargos.</p><p>Para máxima segurança, recomendamos posicionar o cargo do Nexus na hierarquia logo acima dos seus moderadores, mas abaixo da administração do servidor. Com <code>/diagnose</code> você verifica a qualquer momento se o Nexus tem todas as permissões necessárias e está na posição certa da hierarquia.</p>',
       },
       {
         question: 'O Nexus é mesmo gratuito?',
-        answer: '<p>Sim. Moderação, níveis, tickets, sorteios e alertas de live são gratuitos de forma permanente. A versão grátis tem limites, por exemplo um alerta de live por plataforma e 5 embeds salvos. O Premium aumenta esses limites e libera extras como embeds agendados. Você vê todas as diferenças na <a href="/pt/premium/compare/">comparação entre Grátis e Premium</a>.</p>',
+        answer: '<p>Sim. Moderação, níveis, tickets, sorteios e alertas de stream são gratuitos de forma permanente. A versão grátis tem limites, por exemplo um alerta de stream por plataforma e 5 embeds salvos. O Premium aumenta esses limites e libera extras como embeds agendados. Você vê todas as diferenças na <a href="/pt/premium/compare/">comparação entre Grátis e Premium</a>.</p>',
       },
       {
         question: 'Os dados do meu servidor ou os logs do chat são vendidos?',
@@ -468,7 +468,7 @@ export const pt: Dictionary = {
       },
       {
         question: 'Como configuro o Nexus depois de convidá-lo?',
-        answer: '<p>Você pode configurar o Nexus direto no chat ou com mais conforto pela interface web:</p><ul><li><p><strong>Direto no Discord:</strong> Basta usar o comando <code>/setup</code>. O Nexus guia você passo a passo pela configuração básica e pela ativação dos módulos.</p></li><li><p><strong>Pelo painel:</strong> Entre no <a href="https://dashboard.trynexus.de" target="_blank" rel="noopener noreferrer">painel web</a> com sua conta do Discord. Lá você ajusta em detalhe todos os módulos – do sistema de níveis e AutoMod aos alertas de live – com uma interface clara.</p></li></ul>',
+        answer: '<p>Você pode configurar o Nexus direto no chat ou com mais conforto pela interface web:</p><ul><li><p><strong>Direto no Discord:</strong> Basta usar o comando <code>/setup</code>. O Nexus guia você passo a passo pela configuração básica e pela ativação dos módulos.</p></li><li><p><strong>Pelo painel:</strong> Entre no <a href="https://dashboard.trynexus.de" target="_blank" rel="noopener noreferrer">painel web</a> com sua conta do Discord. Lá você ajusta em detalhe todos os módulos – do sistema de níveis e AutoMod aos alertas de stream – com uma interface clara.</p></li></ul>',
       },
       {
         question: 'Posso desativar completamente módulos específicos (por exemplo, os níveis)?',
@@ -486,17 +486,17 @@ export const pt: Dictionary = {
   meta: {
     siteDescription: 'O bot de Discord focado em streamers e comunidades gamer. Alertas instantâneos e defesa contra raids em tempo real - sem enrolação.',
     homeTitle: 'Nexus - Bot de Discord grátis para streamers e comunidades gamer',
-    homeDescription: 'Bot de Discord grátis para streamers e comunidades gamer: alertas de live para Twitch, YouTube e Kick, proteção anti-nuke, níveis, tickets e painel web.',
+    homeDescription: 'Bot de Discord grátis para streamers e comunidades gamer: alertas de stream para Twitch, YouTube e Kick, proteção anti-nuke, níveis, tickets e painel web.',
     featuresTitle: 'Recursos do bot de Discord num piscar de olhos',
-    features: 'Todos os módulos do Nexus em detalhe: moderação, níveis, tickets, alertas de live, cargos por reação e mais.',
+    features: 'Todos os módulos do Nexus em detalhe: moderação, níveis, tickets, alertas de stream, cargos por reação e mais.',
     premiumTitle: 'Premium e preços: Grátis vs. Premium',
-    premium: 'O Nexus é grátis. O Premium libera limites maiores e extras como mais alertas de live e Smart Roles. Grátis e Premium lado a lado.',
+    premium: 'O Nexus é grátis. O Premium libera limites maiores e extras como mais alertas de stream e Smart Roles. Grátis e Premium lado a lado.',
     compareTitle: 'Grátis vs. Premium: todos os recursos',
-    compare: 'Todas as diferenças entre o Nexus Grátis e o Premium: limites de alertas de live, embeds, tickets, AutoMod e mais, organizados por área.',
+    compare: 'Todas as diferenças entre o Nexus Grátis e o Premium: limites de alertas de stream, embeds, tickets, AutoMod e mais, organizados por área.',
     changelogTitle: 'Novidades: atualizações e novos recursos',
     changelog: 'Todas as atualizações do Nexus, o bot de Discord para streamers: novos recursos, melhorias e correções, versão por versão.',
     wikiTitle: 'Wiki: guias de configuração e comandos do bot de Discord',
-    wiki: 'Guias do Nexus: configure alertas de live para Twitch, YouTube e Kick e ajuste AutoMod, níveis, tickets e cargos por reação.',
+    wiki: 'Guias do Nexus: configure alertas de stream para Twitch, YouTube e Kick e ajuste AutoMod, níveis, tickets e cargos por reação.',
     wikiArticle: '{title} - documentação.',
     privacy: 'Política de privacidade do Nexus.',
     terms: 'Termos de serviço do Nexus.',
