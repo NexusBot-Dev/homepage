@@ -398,6 +398,15 @@ export const de: Dictionary = {
     previous: 'Vorheriger Artikel',
     next: 'Nächster Artikel',
   },
+  dashboardPreview: {
+    heading: 'Dein Server.',
+    headingHighlight: 'Ein Dashboard.',
+    subtitle: 'Module einschalten, Streamer eintragen, Regeln anpassen: im Browser statt per Befehl. Du meldest dich mit Discord an, auch am Handy.',
+    viewsLabel: 'Ansicht des Dashboards wählen',
+    overview: { label: 'Übersicht', alt: 'Dashboard, Übersicht: aktive Module, Mitglieder, offene Tickets und die Top-Level eines Servers' },
+    streamAlerts: { label: 'Stream Alerts', alt: 'Dashboard, Stream Alerts: überwachte Kanäle auf Twitch, YouTube und Kick mit Live-Status' },
+    autoMod: { label: 'AutoMod', alt: 'Dashboard, AutoMod: Regeln wie Anti-Spam und Mention-Spam mit Schaltern zum Ein- und Ausschalten' },
+  },
   highlights: {
     heading: 'Alles was du brauchst.',
     headingHighlight: 'Ohne das übliche Bot-Chaos.',

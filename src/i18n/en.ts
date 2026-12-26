@@ -398,6 +398,15 @@ export const en: Dictionary = {
     previous: 'Previous article',
     next: 'Next article',
   },
+  dashboardPreview: {
+    heading: 'Your server.',
+    headingHighlight: 'One dashboard.',
+    subtitle: 'Turn on modules, add streamers, adjust rules: in your browser instead of with commands. You sign in with Discord, on your phone too.',
+    viewsLabel: 'Choose a dashboard view',
+    overview: { label: 'Overview', alt: 'Dashboard, overview: active modules, members, open tickets and top levels of a server' },
+    streamAlerts: { label: 'Stream Alerts', alt: 'Dashboard, Stream Alerts: monitored channels on Twitch, YouTube and Kick with live status' },
+    autoMod: { label: 'AutoMod', alt: 'Dashboard, AutoMod: rules such as anti-spam and mention spam with switches to turn them on and off' },
+  },
   highlights: {
     heading: 'Everything you need.',
     headingHighlight: 'Without the usual bot clutter.',

@@ -4,6 +4,7 @@ import Button from '../../components/Button.astro';
 import DiscordIcon from '../../components/DiscordIcon.astro';
 import Hero from '../../components/Hero.astro';
 import Features from '../../components/Features.astro';
+import DashboardPreview from '../../components/DashboardPreview.astro';
 import Premium from '../../components/Premium.astro';
 import FAQ from '../../components/FAQ.astro';
 import { DISCORD_INVITE_URL, DISCORD_SUPPORT_SERVER } from '../../config';
@@ -16,6 +17,7 @@ const t = useTranslations(lang);
 <BaseLayout title={t.meta.homeTitle} description={t.meta.homeDescription} appendSiteTitle={false}>
     <Hero lang={lang} />
     <Features lang={lang} />
+    <DashboardPreview lang={lang} />
     <Premium lang={lang} />
     <FAQ lang={lang} />
 

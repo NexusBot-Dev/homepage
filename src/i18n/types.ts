@@ -213,6 +213,16 @@ export interface Dictionary {
     previous: string;
     next: string;
   };
+  /** Startseite: Bilder des Dashboards. Beschriftungen wie im Dashboard selbst. */
+  dashboardPreview: {
+    heading: string;
+    headingHighlight: string;
+    subtitle: string;
+    viewsLabel: string;
+    overview: { label: string; alt: string };
+    streamAlerts: { label: string; alt: string };
+    autoMod: { label: string; alt: string };
+  };
   highlights: {
     heading: string;
     headingHighlight: string;

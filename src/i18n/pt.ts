@@ -399,6 +399,15 @@ export const pt: Dictionary = {
     previous: 'Artigo anterior',
     next: 'Próximo artigo',
   },
+  dashboardPreview: {
+    heading: 'Seu servidor.',
+    headingHighlight: 'Um só painel.',
+    subtitle: 'Ative módulos, adicione streamers e ajuste regras: no navegador em vez de por comandos. Você entra com o Discord, também no celular.',
+    viewsLabel: 'Escolher uma visão do painel',
+    overview: { label: 'Visão geral', alt: 'Painel, visão geral: módulos ativos, membros, tickets abertos e os maiores níveis de um servidor' },
+    streamAlerts: { label: 'Alertas de stream', alt: 'Painel, alertas de stream: canais monitorados na Twitch, no YouTube e na Kick com o status ao vivo' },
+    autoMod: { label: 'AutoMod', alt: 'Painel, AutoMod: regras como antispam e spam de menções com botões para ativar e desativar' },
+  },
   highlights: {
     heading: 'Tudo o que você precisa.',
     headingHighlight: 'Sem a bagunça de sempre dos bots.',
