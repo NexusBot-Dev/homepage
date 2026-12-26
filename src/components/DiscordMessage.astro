@@ -33,7 +33,7 @@ const { from, time, text, desktopOnly = false } = Astro.props;
   <div class="min-w-0 flex-1">
     <slot name="before" />
     <div class="flex items-center gap-2 flex-wrap">
-      <span class:list={['font-semibold', from ? from.text ?? 'text-[#f2f3f5]' : 'text-white']}>{from?.name ?? 'Nexus'}</span>
+      <span class:list={['font-semibold', from ? from.text ?? 'text-[#f2f3f5]' : 'text-primary-500']}>{from?.name ?? 'Nexus'}</span>
       {!from && <DiscordAppTag />}
       {time && <span class="text-xs text-[#949ba4]">{time}</span>}
     </div>

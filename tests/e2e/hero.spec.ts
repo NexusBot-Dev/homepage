@@ -196,6 +196,10 @@ test.describe('Hero-Mockup', () => {
     await page.goto('/de/');
     const chat = await scene(page, 'live').locator('[data-app-tag]').evaluate((el) => el.outerHTML);
     expect(await page.locator('[data-hero-members] [data-app-tag]').evaluate((el) => el.outerHTML)).toBe(chat);
+    // Auch der Name hat überall dieselbe Farbe (Rollenfarbe #00F5D4), auch in der Setup-Nachricht weiter unten
+    const names = await page.locator('[data-app-tag]').evaluateAll((tags) => tags.map((tag) => getComputedStyle(tag.previousElementSibling!).color));
+    expect(names.length).toBeGreaterThan(5);
+    expect(new Set(names)).toEqual(new Set(['rgb(0, 245, 212)']));
   });
 
   test('Giveaway: teilnehmen, noch mal klicken, Teilnahme zurückziehen', async ({ page }) => {
