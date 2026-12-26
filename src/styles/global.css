@@ -45,7 +45,6 @@
     color-scheme: dark; /* auch Formularfelder und Scrollbalken des Browsers dunkel */
     --bg-color: #09090b; /* True deep black/slate */
     --text-color: #f8fafc;
-    --border-color: #1e293b;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -90,10 +89,6 @@
     @apply isolate bg-slate-900/70 border border-slate-800/50 shadow-xl;
   }
   
-  .text-gradient {
-    @apply text-transparent bg-clip-text bg-gradient-to-r from-primary-400 to-accent-300;
-  }
-
   .hover-glow {
     transition: box-shadow 0.3s ease, transform 0.3s ease;
   }

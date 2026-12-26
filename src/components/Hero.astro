@@ -4,6 +4,7 @@ import Button from './Button.astro';
 import logoImg from '../assets/logo-80.webp';
 import DiscordAppTag from './DiscordAppTag.astro';
 import DiscordAvatar from './DiscordAvatar.astro';
+import DiscordIcon from './DiscordIcon.astro';
 import { LANG_META, pageLang, useTranslations } from '../i18n';
 import { DISCORD_INVITE_URL } from '../config';
 import { getServerCount } from '../lib/server-count';
@@ -87,8 +88,8 @@ const history = {
 <section class="relative pt-16 pb-16 md:pt-32 md:pb-32 lg:pt-48 lg:pb-40 overflow-hidden [contain:paint]">
   <div class="absolute inset-0 -z-10 bg-[#09090b]">
     <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCI+CjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0ibm9uZSI+PC9yZWN0Pgo8Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjE1KSI+PC9jaXJjbGU+Cjwvc3ZnPg==')] [mask-image:linear-gradient(to_bottom,white,transparent)]"></div>
-    <div class="absolute top-0 right-0 -translate-y-12 translate-x-1/3 w-[800px] h-[600px] bg-primary-900/30 rounded-full blur-[120px] opacity-80 mix-blend-multiply mix-blend-screen"></div>
-    <div class="absolute bottom-0 left-0 translate-y-1/3 -translate-x-1/3 w-[600px] h-[500px] bg-accent-900/30 rounded-full blur-[100px] opacity-80 mix-blend-multiply mix-blend-screen"></div>
+    <div class="absolute top-0 right-0 -translate-y-12 translate-x-1/3 w-[800px] h-[600px] bg-primary-900/30 rounded-full blur-[120px] opacity-80 mix-blend-screen"></div>
+    <div class="absolute bottom-0 left-0 translate-y-1/3 -translate-x-1/3 w-[600px] h-[500px] bg-accent-900/30 rounded-full blur-[100px] opacity-80 mix-blend-screen"></div>
   </div>
 
   <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -138,7 +139,7 @@ const history = {
         <!-- Serverleiste, ab lg -->
         <div class="hidden lg:flex w-16 shrink-0 flex-col items-center gap-2 pt-3 bg-[#1e1f22] text-[#dbdee1] font-bold text-sm" aria-hidden="true">
           <span class="w-11 h-11 rounded-full bg-[#313338] flex items-center justify-center">
-            <svg class="w-6 h-6 fill-current" viewBox="0 0 127.14 96.36"><path d="M107.7,8.07A105.15,105.15,0,0,0,77.26,0a77.19,77.19,0,0,0-3.3,6.83A96.67,96.67,0,0,0,53.22,6.83,77.19,77.19,0,0,0,49.88,0,105.15,105.15,0,0,0,19.44,8.07C3.66,31.58-1.86,54.65,1,77.53A105.73,105.73,0,0,0,32,96.36a74.37,74.37,0,0,0,6.72-11A68.6,68.6,0,0,1,28,80.39c1-.76,2-1.56,3-2.37a75.52,75.52,0,0,0,65.16,0c1,.81,2,1.61,3,2.37a68.52,68.52,0,0,1-10.74,5A74,74,0,0,0,95.11,96.36,105.53,105.53,0,0,0,126.11,77.53C129.5,50.12,122.16,27.14,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53S36.18,40.36,42.45,40.36,53.83,46,53.83,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.24,60,73.24,53S78.41,40.36,84.69,40.36,96.07,46,96.07,53,91,65.69,84.69,65.69Z" /></svg>
+            <DiscordIcon class="w-6 h-6" />
           </span>
           <span class="w-8 h-0.5 rounded bg-[#35363c]"></span>
           <span class="relative w-11 h-11 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center before:absolute before:-left-2.5 before:w-1.5 before:h-9 before:rounded-r before:bg-[#f2f3f5]">M</span>
@@ -221,7 +222,7 @@ const history = {
           <!-- ═══ Live-Alert ═══ -->
           <section role="tabpanel" id="hero-scene-live" aria-label={m.sceneLive} data-hero-scene="live" class="hero-scene [grid-area:1/1] self-end">
             <div class="flex gap-3">
-              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full flex-shrink-0 object-cover" data-hero-bot-avatar />
+              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full shrink-0 object-cover" data-hero-bot-avatar />
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-semibold text-white">Nexus</span>
@@ -239,7 +240,7 @@ const history = {
                         <span data-hero-category data-before={m.categoryBefore} data-after={m.categoryAfter}>{m.categoryAfter}</span>
                       </p>
                     </div>
-                    <img src="/hero-streamer-avatar.webp" alt="" width="160" height="160" loading="lazy" decoding="async" class="w-12 h-12 md:w-16 md:h-16 rounded-full flex-shrink-0 object-cover" data-hero-streamer-avatar />
+                    <img src="/hero-streamer-avatar.webp" alt="" width="160" height="160" loading="lazy" decoding="async" class="w-12 h-12 md:w-16 md:h-16 rounded-full shrink-0 object-cover" data-hero-streamer-avatar />
                   </div>
                   {/* sizes: unter 640px ist das Bild 100vw − 146px breit (Seitenränder, Avatar, Embed-Rahmen), darüber max. 484px */}
                   {/* Zwei Bilder übereinander: unten „Just Chatting“, darüber das Spiel – blendet mit der Kategorie ein (Script unten) */}
@@ -271,7 +272,7 @@ const history = {
               </div>
             ))}
             <div class="flex gap-3">
-              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full flex-shrink-0 object-cover" data-hero-bot-avatar />
+              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full shrink-0 object-cover" data-hero-bot-avatar />
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-semibold text-white">Nexus</span>
@@ -310,7 +311,7 @@ const history = {
               </div>
             ))}
             <div class="flex gap-3">
-              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full flex-shrink-0 object-cover" data-hero-bot-avatar />
+              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full shrink-0 object-cover" data-hero-bot-avatar />
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-semibold text-white">Nexus</span>
@@ -323,19 +324,19 @@ const history = {
                     <p class="text-[#dbdee1] text-xs md:text-sm mt-1"><span class="rounded px-0.5 bg-[#5865f2]/30 text-[#c9cdfb] font-medium">@Lea</span>{m.levelUpBefore}<strong class="text-white">{m.levelUpLevel}</strong>{m.levelUpAfter}</p>
                     <p class="mt-2 text-[11px] text-[#949ba4]">{m.footer}</p>
                   </div>
-                  <div class="w-12 h-12 rounded-full bg-amber-400 flex-shrink-0 flex items-center justify-center font-bold text-slate-900" aria-hidden="true">L</div>
+                  <div class="w-12 h-12 rounded-full bg-amber-400 shrink-0 flex items-center justify-center font-bold text-slate-900" aria-hidden="true">L</div>
                 </div>
               </div>
             </div>
             <div class="flex gap-3">
-              <div class="w-10 h-10 rounded-full bg-amber-400 flex-shrink-0 flex items-center justify-center font-bold text-slate-900" aria-hidden="true">L</div>
+              <div class="w-10 h-10 rounded-full bg-amber-400 shrink-0 flex items-center justify-center font-bold text-slate-900" aria-hidden="true">L</div>
               <div class="min-w-0">
                 <div class="flex items-center gap-2"><span class="font-semibold text-amber-300">Lea</span><span class="text-xs text-[#949ba4]">{m.timeLevelUps}</span></div>
                 <p class="text-[#dbdee1] text-sm mt-0.5">{m.memberMessage}</p>
               </div>
             </div>
             <div class="flex gap-3">
-              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full flex-shrink-0 object-cover" data-hero-bot-avatar />
+              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full shrink-0 object-cover" data-hero-bot-avatar />
               <div class="min-w-0 flex-1">
                 <p class="text-xs text-[#949ba4]"><span class="text-amber-300">Lea</span> {m.rankUsed}</p>
                 <div class="flex items-center gap-2 flex-wrap">

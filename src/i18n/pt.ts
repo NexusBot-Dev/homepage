@@ -404,7 +404,7 @@ export const pt: Dictionary = {
     headingHighlight: 'Sem a bagunça de sempre dos bots.',
     subtitle: 'Chega de recursos inchados e custos escondidos. O Nexus traz as ferramentas que realmente importam para o seu servidor – bem organizadas, super-rápidas e totalmente transparentes.',
     card1: {
-      title: 'Pronto em 5 passos.',
+      title: 'Configuração em 5 passos.',
       subtitle: 'Sem configuração manual',
       description: 'Assim que o Nexus entra no seu servidor, ele dá as boas-vindas e guia você por uma configuração interativa – direto no Discord. Verificação de cargos, canal de logs, mensagens de boas-vindas: tudo em cinco passos rápidos, sem digitar uma linha sequer.',
       mockupGreeting: '👋 Oi, eu sou o Nexus!',

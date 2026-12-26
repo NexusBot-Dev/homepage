@@ -1,4 +1,5 @@
 ---
+import ArrowIcon from './ArrowIcon.astro';
 import logoImg from '../assets/logo-80.webp';
 import DiscordAppTag from './DiscordAppTag.astro';
 import { DISCORD_INVITE_URL } from '../config';
@@ -36,10 +37,10 @@ const h = t.highlights;
         <div class="absolute inset-0 bg-gradient-to-br from-primary-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
         <div class="w-14 h-14 bg-primary-900/40 text-primary-400 rounded-2xl flex items-center justify-center mb-4 md:mb-6 shadow-inner" set:html={`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`} />
 
-        <div class="z-10 flex flex-col flex-grow">
+        <div class="z-10 flex flex-col grow">
           <h3 class="text-2xl md:text-3xl font-heading font-bold text-white mb-3 md:mb-4">{h.card1.title}</h3>
           <p class="text-slate-400 text-lg font-bold mb-2">{h.card1.subtitle}</p>
-          <p class="text-slate-400 text-base leading-relaxed mb-4 md:mb-8 flex-grow">
+          <p class="text-slate-400 text-base leading-relaxed mb-4 md:mb-8 grow">
             {h.card1.description}
           </p>
         </div>
@@ -50,11 +51,11 @@ const h = t.highlights;
           <div class="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f1a_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f1a_1px,transparent_1px)] bg-[size:24px_24px] z-0"></div>
 
           <!-- Das interaktive Discord-Embed Mockup -->
-          <div class="relative z-10 p-6 rounded-2xl bg-[#1e1f22] border border-slate-800 text-left w-full transform transition-transform group-hover:scale-[1.01] duration-500 font-sans shadow-2xl">
+          <div class="relative z-10 p-6 rounded-2xl bg-[#1e1f22] border border-slate-800 text-left w-full transition-transform group-hover:scale-[1.01] duration-500 font-sans shadow-2xl">
 
             <!-- Bot Header -->
             <div class="flex items-center gap-3 mb-4">
-              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full flex-shrink-0 object-cover" data-bento-bot-avatar />
+              <img src={logoImg.src} alt="" width="80" height="80" loading="lazy" decoding="async" class="w-10 h-10 rounded-full shrink-0 object-cover" data-bento-bot-avatar />
               <div>
                 <div class="flex items-center gap-2">
                   <span class="font-bold text-white text-base">Nexus</span>
@@ -102,8 +103,8 @@ const h = t.highlights;
           </div> <!-- Ende Discord-Embed Mockup -->
 
           <!-- Decorative background blur behind mockup -->
-          <div class="absolute -top-12 -left-12 -z-10 w-96 h-96 bg-primary-500/20 rounded-full mix-blend-multiply mix-blend-screen filter blur-[100px]"></div>
-          <div class="absolute -bottom-12 -right-12 -z-10 w-96 h-96 bg-accent-500/20 rounded-full mix-blend-multiply mix-blend-screen filter blur-[100px]"></div>
+          <div class="absolute -top-12 -left-12 -z-10 w-96 h-96 bg-primary-500/20 rounded-full mix-blend-screen blur-[100px]"></div>
+          <div class="absolute -bottom-12 -right-12 -z-10 w-96 h-96 bg-accent-500/20 rounded-full mix-blend-screen blur-[100px]"></div>
         </div> <!-- Ende Dekorativer Bereich -->
       </div> <!-- Ende Feature 1 (Bento Box) -->
 
@@ -127,7 +128,7 @@ const h = t.highlights;
 
       <!-- Feature 4: Horizontal Span -->
       <div class="md:col-span-2 lg:col-start-3 lg:row-start-2 glass-panel rounded-3xl p-6 md:p-8 flex flex-col sm:flex-row items-center gap-8 hover-glow reveal-on-scroll reveal-delay-300 md:min-h-[280px] lg:min-h-0">
-        <div class="flex-grow">
+        <div class="grow">
           <div class="w-12 h-12 bg-blue-900/40 text-blue-400 rounded-2xl flex items-center justify-center mb-4 md:mb-6" set:html={`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>`} />
           <h3 class="text-xl md:text-2xl font-heading font-bold text-white mb-3">{h.card4.title}</h3>
           <p class="text-slate-400 leading-relaxed">
@@ -144,7 +145,7 @@ const h = t.highlights;
         class="inline-flex items-center gap-2 py-2.5 -my-2.5 text-primary-400 font-semibold hover:text-primary-300 transition-colors"
       >
         {h.fullListLink}
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+        <ArrowIcon />
       </a>
     </div>
   </div>

@@ -403,7 +403,7 @@ export const en: Dictionary = {
     headingHighlight: 'Without the usual bot clutter.',
     subtitle: 'No more bloated features or hidden costs. Nexus gives you the tools that matter for your server \u2013 logically organized, lightning fast and fully transparent.',
     card1: {
-      title: 'Ready to go in 5 steps.',
+      title: 'Setup in 5 steps.',
       subtitle: 'No manual configuration',
       description: 'The moment Nexus joins your server, it welcomes you automatically and walks you through an interactive setup \u2013 right inside Discord. Role check, log channel, welcome messages: all in five short steps, without typing a single line.',
       mockupGreeting: '\ud83d\udc4b Hi, I\u2019m Nexus!',

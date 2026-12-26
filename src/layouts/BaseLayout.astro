@@ -162,7 +162,7 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[110] focus:px-4 focus:py-3 focus:rounded-xl focus:bg-primary-500 focus:text-slate-950 focus:font-bold">{t.nav.skipToContent}</a>
     <CommandPalette lang={currentLang} />
     <Navbar lang={currentLang} />
-    <main id="main" tabindex="-1" class="flex-grow scroll-mt-16 outline-none">
+    <main id="main" tabindex="-1" class="grow scroll-mt-16 outline-none">
       <slot />
     </main>
     <Footer lang={currentLang} />

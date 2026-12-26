@@ -1,4 +1,5 @@
 ---
+import ArrowIcon from './ArrowIcon.astro';
 import Button from './Button.astro';
 import { DASHBOARD_URL, DISCORD_INVITE_URL } from '../config';
 import { resolvePath } from '../utils/navigation';
@@ -123,7 +124,7 @@ const tagLabels: Record<string, string> = {
                     )}
                   </div>
                   <h3 class="text-lg font-heading font-bold text-white mb-2">{feature.title}</h3>
-                  <p class="text-sm text-slate-400 leading-relaxed flex-grow">{feature.description}</p>
+                  <p class="text-sm text-slate-400 leading-relaxed grow">{feature.description}</p>
                   {limits.length > 0 && (
                     <table class="mt-4 w-full border-t border-slate-800 text-xs text-slate-400" data-feature-limits>
                       <thead>
@@ -150,7 +151,7 @@ const tagLabels: Record<string, string> = {
                       class="mt-1 -mb-3 py-3 inline-flex items-center gap-1 text-sm font-medium text-primary-400 group-hover:text-primary-300 transition-colors after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary-500"
                     >
                       <span>{href === DASHBOARD_URL ? t.nav.dashboard : t.featureList.wikiLinkLabel}<span class="sr-only">: {feature.title}</span></span>
-                      <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                      <ArrowIcon class="w-3.5 h-3.5" />
                     </a>
                   )}
                 </div>

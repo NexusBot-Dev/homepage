@@ -3,7 +3,7 @@
 // keine Bilder zur Laufzeit umrechnen muss (/_image ist abgeschaltet, siehe astro.config.mjs)
 import logoImg from '../assets/logo-64.webp';
 
-import { BRAND_NAME } from '../config';
+import { BRAND_NAME, DISCORD_SUPPORT_SERVER } from '../config';
 import { localizedPath } from '../utils/navigation';
 import { useTranslations } from '../i18n';
 
@@ -14,7 +14,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const footerGroups = [
+const footerGroups: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
   {
     title: t.footer.featuresGroup,
     links: [
@@ -25,7 +25,7 @@ const footerGroups = [
   {
     title: t.footer.supportGroup,
     links: [
-      { label: t.footer.supportServer, href: 'https://discord.gg/YFCrvBb6t3', external: true },
+      { label: t.footer.supportServer, href: DISCORD_SUPPORT_SERVER, external: true },
       { label: t.footer.docs, href: localizedPath(lang, '/wiki/') },
       { label: t.footer.changelog, href: localizedPath(lang, '/changelog/') },
     ],
@@ -41,9 +41,9 @@ const footerGroups = [
   {
     title: t.footer.githubGroup,
     links: [
-      { label: t.footer.bot, href: 'https://github.com/NexusBot-Dev/nexus', external: true},
-      { label: t.footer.website, href: 'https://github.com/NexusBot-Dev/homepage', external: true},
-      { label: t.footer.dashboard, href: 'https://github.com/NexusBot-Dev/dashboard', external: true},
+      { label: t.footer.bot, href: 'https://github.com/NexusBot-Dev/nexus', external: true },
+      { label: t.footer.website, href: 'https://github.com/NexusBot-Dev/homepage', external: true },
+      { label: t.footer.dashboard, href: 'https://github.com/NexusBot-Dev/dashboard', external: true },
     ],
   },
 ];
@@ -53,7 +53,7 @@ const footerGroups = [
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="grid grid-cols-2 gap-x-4 gap-y-8 md:gap-12 lg:grid-cols-[minmax(0,1.35fr)_repeat(4,minmax(0,1fr))] lg:gap-8 mb-8 md:mb-12">
       <!-- Brand -->
-      <div class="flex-shrink-0 max-md:col-span-2">
+      <div class="shrink-0 max-md:col-span-2">
         <a href={localizedPath(lang, '/')} class="flex items-center gap-2 group">
           <div class="w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-hover:scale-105 overflow-hidden">
             <img
@@ -78,7 +78,7 @@ const footerGroups = [
         <div>
           <p class="font-heading tracking-[-0.02em] font-semibold text-white mb-1 lg:mb-2">{group.title}</p>
           <ul>
-            {group.links.map((link: any) => (
+            {group.links.map((link) => (
               <li>
                 <a
                   href={link.href}
