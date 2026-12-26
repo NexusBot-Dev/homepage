@@ -139,6 +139,21 @@ export interface Dictionary {
         reply: string;
         greeting: string;
       };
+      roles: {
+        topic: string;
+        scene: string;
+        rulesTitle: string;
+        rules: string[];
+        title: string;
+        description: string;
+        pingInfo: string;
+        player: string;
+        playerInfo: string;
+        giveaways: string;
+        giveawaysInfo: string;
+        yours: string;
+        none: string;
+      };
       giveaway: {
         topic: string;
         scene: string;

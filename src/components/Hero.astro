@@ -29,13 +29,26 @@ const MEMBER_COUNT = 1284;
 const GIVEAWAY_ENTRIES = 128;
 
 const clock = new Intl.DateTimeFormat(LANG_META[pageLang({ lang })].locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
+const rulesDate = new Intl.DateTimeFormat(LANG_META[pageLang({ lang })].locale, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(2026, 8, 12));
 const today = (hour: number, minute: number) => m.today.replace('{time}', clock.format(Date.UTC(2026, 0, 1, hour, minute)));
 
-// Kanalliste wie in Discord. Kanäle mit key sind klickbar und zeigen ihre Szene, die übrigen gehören nur zum Bild.
-// Die Live-Szene ist auch ohne JavaScript sichtbar. main: hierhin wechselt das Fenster von selbst (Reihenfolge wie in der
+// Rollen zum Selbstaussuchen: Name ohne @, Anzahl der Reaktionen, Rollenfarbe
+const roleOptions = [
+  { key: 'ping', emoji: '🔔', name: m.pingRole.slice(1), info: m.roles.pingInfo, count: 214, color: 'bg-[#5865f2]' },
+  { key: 'player', emoji: '🎮', name: m.roles.player, info: m.roles.playerInfo, count: 96, color: 'bg-[#e67e22]' },
+  { key: 'giveaways', emoji: '🎁', name: m.roles.giveaways, info: m.roles.giveawaysInfo, count: 143, color: 'bg-[#e91e63]' },
+];
+
+// Kanalliste wie in Discord, jeder Kanal zeigt seine Szene (key). Die Live-Szene ist auch ohne JavaScript sichtbar. main: hierhin wechselt das Fenster von selbst (Reihenfolge wie in der
 // Liste), am Handy stehen diese Kanäle vorn. Die anderen sind zum Entdecken.
-const channelGroups: { title: string; channels: { label: string; key?: string; topic?: string; main?: boolean }[] }[] = [
-  { title: m.groupInfo, channels: [{ label: m.channelRules }, { label: m.channelNews, key: 'giveaway', topic: m.giveaway.topic }] },
+const channelGroups: { title: string; channels: { label: string; key: string; topic: string; main?: boolean }[] }[] = [
+  {
+    title: m.groupInfo,
+    channels: [
+      { label: m.channelRules, key: 'roles', topic: m.roles.topic },
+      { label: m.channelNews, key: 'giveaway', topic: m.giveaway.topic },
+    ],
+  },
   {
     title: m.groupCommunity,
     channels: [
@@ -171,7 +184,7 @@ const history = {
             {channelGroups.map((group, groupIndex) => (
               <>
                 <p class:list={['hidden md:block px-2 mb-1 text-[11px] font-bold uppercase tracking-wide text-[#949ba4]', groupIndex > 0 && 'mt-3']} aria-hidden="true">{group.title}</p>
-                {group.channels.map(({ label, key, topic, main }) => (key ? (
+                {group.channels.map(({ label, key, topic, main }) => (
                   <button
                     type="button"
                     role="tab"
@@ -187,12 +200,9 @@ const history = {
                     class="hero-tab max-md:not-data-hero-main:order-1 relative shrink-0 h-11 md:h-8 rounded flex items-center gap-1 md:gap-1.5 px-2 text-sm font-semibold whitespace-nowrap transition-colors border border-[#3f4147] md:border-0 text-[#f2f3f5] hover:bg-[#35373c] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                   >
                     <span class="md:w-4 text-center text-sm md:text-base font-medium text-[#80848e]" aria-hidden="true">#</span>{label}
+                    {key === 'live' && <span hidden class="ml-1 md:ml-auto min-w-4 h-4 px-1 rounded-full bg-[#f23f43] text-white text-[11px] leading-4 font-bold text-center" data-hero-ping>1</span>}
                   </button>
-                ) : (
-                  <p class="hidden md:flex h-8 items-center gap-1.5 px-2 text-sm font-medium text-[#949ba4]" aria-hidden="true">
-                    <span class="w-4 text-center text-base text-[#80848e]">#</span>{label}
-                  </p>
-                )))}
+                ))}
               </>
             ))}
             <div class="hidden md:block text-[#949ba4]" aria-hidden="true">
@@ -308,6 +318,45 @@ const history = {
                 <p slot="before" class="text-xs text-[#949ba4]"><span class="text-amber-300">Lea</span> {m.rankUsed}</p>
                 <img src="/hero-rank-card.webp" alt={m.rankAlt} width="1200" height="400" loading="lazy" decoding="async" class="mt-2 w-full max-w-md h-auto rounded-lg" />
             </DiscordMessage>
+          </section>
+
+          <!-- ═══ Regeln und Rollen ═══ gespeichertes Embed und Reaction Roles. Auf eine Reaktion antwortet der Bot nicht, er vergibt
+               die Rolle still (cogs/reaction_roles.py). Darum zeigt hier das eigene Profil, was passiert ist. -->
+          <section role="tabpanel" id="hero-scene-roles" aria-label={m.roles.scene} data-hero-scene="roles" class="hero-scene [grid-area:1/1] self-end space-y-4 is-off">
+            <DiscordMessage time={rulesDate} desktopOnly>
+              <div class="mt-2 max-w-md rounded border-l-4 border-primary-500 p-3 md:p-4 bg-[#2b2d31]">
+                <p class="text-white font-bold text-sm md:text-base">{m.roles.rulesTitle}</p>
+                <ol class="mt-1 text-[#dbdee1] text-xs md:text-sm list-decimal list-inside">{m.roles.rules.map((rule) => <li>{rule}</li>)}</ol>
+                <p class="mt-2 text-[11px] text-[#949ba4]">{m.footer}</p>
+              </div>
+            </DiscordMessage>
+            <DiscordMessage time={rulesDate}>
+              <div class="mt-2 max-w-md rounded border-l-4 border-primary-500 p-3 md:p-4 bg-[#2b2d31]">
+                <p class="text-white font-bold text-sm md:text-base">{m.roles.title}</p>
+                <p class="mt-1 text-[#dbdee1] text-xs md:text-sm">{m.roles.description}</p>
+                <ul class="mt-2 space-y-0.5 text-[#dbdee1] text-xs md:text-sm">{roleOptions.map((role) => <li>{role.emoji} <strong class="text-white">{role.name}</strong>: {role.info}</li>)}</ul>
+                <p class="mt-2 text-[11px] text-[#949ba4]">{m.footer}</p>
+              </div>
+              <div class="mt-2 flex gap-1.5">
+                {roleOptions.map((role) => (
+                  <button type="button" aria-pressed="false" data-hero-role={role.key} class="h-11 md:h-8 px-3 md:px-2 rounded-lg border border-transparent bg-[#2b2d31] text-sm font-medium text-[#b5bac1] hover:border-[#4e5058] aria-pressed:bg-[#5865f2]/20 aria-pressed:border-[#5865f2] aria-pressed:text-[#c9cdfb] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+                    {role.emoji} <span class="sr-only">{role.name}</span> <span data-count>{role.count}</span>
+                  </button>
+                ))}
+              </div>
+            </DiscordMessage>
+            <div class="md:ml-13 max-w-md rounded-lg bg-[#232428] px-3 py-2 flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-[#5865f2] text-white shrink-0 flex items-center justify-center" aria-hidden="true"><DiscordIcon class="w-4 h-4" /></span>
+              <div class="min-w-0">
+                <p class="text-[11px] font-bold uppercase tracking-wide text-[#949ba4]">{m.roles.yours}</p>
+                <div class="mt-0.5 min-h-6 flex flex-wrap items-center gap-1 text-xs text-[#dbdee1]" aria-live="polite">
+                  <span data-hero-no-role>{m.roles.none}</span>
+                  {roleOptions.map((role) => (
+                    <span hidden data-hero-role-chip={role.key} class="h-6 px-1.5 inline-flex items-center gap-1 rounded bg-[#2b2d31] font-medium"><span class:list={['w-2.5 h-2.5 rounded-full', role.color]} />{role.name}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
           </section>
 
           <!-- ═══ Willkommen ═══ Text wie der Standard des Bots (translations: welcome_title, welcome_description) -->
@@ -440,6 +489,17 @@ const history = {
       pointer-events: none;
     }
   }
+  /* Wer sich die Rolle „Stream-Ping“ geholt hat, sieht den Live-Alert wie in Discord als Erwähnung markiert (data-pinged) */
+  [data-hero-mockup][data-pinged] .hero-scene[data-hero-scene='live'] { position: relative; isolation: isolate; }
+  [data-hero-mockup][data-pinged] .hero-scene[data-hero-scene='live']::before {
+    content: '';
+    position: absolute;
+    inset: -0.5rem -1rem;
+    z-index: -1;
+    border-left: 2px solid #f0b232;
+    background-color: rgb(240 178 50 / 0.1);
+    pointer-events: none;
+  }
   /* Alle Szenen liegen in derselben Grid-Zelle; ausgeblendete bleiben im Layout, damit die Höhe nicht springt.
      visibility nimmt sie zugleich aus der Tab-Reihenfolge und für Screenreader heraus. */
   .hero-scene { transition: opacity 250ms ease, visibility 250ms; }
@@ -471,6 +531,7 @@ const history = {
     const category = root.querySelector<HTMLElement>('[data-hero-category]');
     const edited = root.querySelector<HTMLElement>('[data-hero-edited]');
     const previewAfter = root.querySelector<HTMLElement>('[data-hero-preview-after]');
+    const pingBadge = root.querySelector<HTMLElement>('[data-hero-ping]');
     const autoButton = root.querySelector<HTMLButtonElement>('[data-hero-auto]');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -515,7 +576,10 @@ const history = {
       setText('[data-hero-channel]', channel);
       setText('[data-hero-topic]', topic);
       setText('[data-hero-message-to]', messageTo);
-      if (scenes[current]?.dataset.heroScene === 'live') playCategory();
+      if (scenes[current]?.dataset.heroScene === 'live') {
+        playCategory();
+        if (pingBadge) pingBadge.hidden = true;   // gelesen
+      }
     }
 
     /** Handy: Pfeil am Rand, solange rechts noch Kanäle folgen (die letzten 16 px sind nur Innenabstand) */
@@ -552,6 +616,28 @@ const history = {
         answer(reply.dataset.left);
         join.focus();   // der gedrückte Knopf verschwindet
       });
+    }
+
+    /** Reaction Roles: Klick auf ein Emoji gibt die Rolle, der nächste nimmt sie wieder. Mit „Stream-Ping“ wird man in #live erwähnt. */
+    function setupRoles() {
+      const buttons = Array.from(root!.querySelectorAll<HTMLButtonElement>('[data-hero-role]'));
+      const none = root!.querySelector<HTMLElement>('[data-hero-no-role]');
+      const has = (button: HTMLButtonElement) => button.getAttribute('aria-pressed') === 'true';
+      buttons.forEach((button) => button.addEventListener('click', () => {
+        const active = !has(button);
+        const role = button.dataset.heroRole;
+        button.setAttribute('aria-pressed', String(active));
+        const count = button.querySelector('[data-count]')!;
+        count.textContent = String(Number(count.textContent) + (active ? 1 : -1));
+        root!.querySelector<HTMLElement>(`[data-hero-role-chip="${role}"]`)!.hidden = !active;
+        if (none) none.hidden = buttons.some(has);
+        if (role === 'ping') {
+          root!.toggleAttribute('data-pinged', active);
+          if (pingBadge) pingBadge.hidden = !active;
+          // Handy: #live mit der roten 1 steht ganz vorn in der Leiste, sonst sähe man sie nicht
+          if (active) list?.scrollTo({ left: 0, behavior: reduced ? 'auto' : 'smooth' });
+        }
+      }));
     }
 
     function schedule() {
@@ -593,6 +679,7 @@ const history = {
 
     setupMoreHint();
     setupGiveaway();
+    setupRoles();
 
     if (autoButton) {
       autoButton.hidden = reduced;

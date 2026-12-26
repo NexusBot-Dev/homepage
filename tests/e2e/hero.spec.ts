@@ -3,7 +3,7 @@ import { de } from '../../src/i18n/de';
 import { en } from '../../src/i18n/en';
 
 // Hero: Text für Streamer und das Discord-Fenster. Von selbst wechselt es zwischen Live-Alerts, Level-Ups und Mod-Log,
-// drei weitere Kanäle (Willkommen, Giveaway, Ticket) sind zum Entdecken.
+// die übrigen Kanäle (Rollen, Giveaway, Willkommen, Ticket) sind zum Entdecken.
 // Uhr per page.clock, damit automatischer Wechsel und Kategorie-Wechsel ohne echtes Warten prüfbar sind.
 // Die Uhr wird nach dem Laden angehalten: sonst läuft sie während der Playwright-Wartezeiten weiter.
 // Wartezeiten bewusst kein Vielfaches von 3 × 6 s – sonst stünde nach einer Runde wieder dieselbe Szene da.
@@ -12,7 +12,7 @@ const mockup = (page: Page) => page.locator('[data-hero-mockup]');
 const tab = (page: Page, key: string) => page.locator(`[data-hero-tab="${key}"]`);
 const scene = (page: Page, key: string) => page.locator(`[data-hero-scene="${key}"]`);
 
-const SCENES = ['giveaway', 'live', 'welcome', 'levelups', 'ticket', 'modlog'];   // Reihenfolge der Kanalliste
+const SCENES = ['roles', 'giveaway', 'live', 'welcome', 'levelups', 'ticket', 'modlog'];   // Reihenfolge der Kanalliste
 
 async function expectScene(page: Page, key: string) {
   for (const other of SCENES) {
@@ -118,7 +118,7 @@ test.describe('Hero-Mockup', () => {
     await page.keyboard.press('End');
     await expectScene(page, 'modlog');
     await page.keyboard.press('ArrowRight');   // springt zurück zum Anfang
-    await expectScene(page, 'giveaway');
+    await expectScene(page, 'roles');
   });
 
   test('wechselt alle 6 s von selbst, nach einem Klick nicht mehr', async ({ page }) => {
@@ -176,7 +176,7 @@ test.describe('Hero-Mockup', () => {
     await expect(header).toBeVisible({ visible: !isMobile });   // am Handy bleibt das Fenster kompakt
     for (const [key, channel, topic] of [
       ['live', m.channelLive, m.topicLive], ['levelups', m.channelLevelUps, m.topicLevelUps], ['modlog', m.channelModLog, m.topicModLog],
-      ['welcome', '💬-chat', m.welcome.topic], ['giveaway', m.channelNews, m.giveaway.topic], ['ticket', 'support-0048', m.ticket.topic],
+      ['roles', m.channelRules, m.roles.topic], ['welcome', '💬-chat', m.welcome.topic], ['giveaway', m.channelNews, m.giveaway.topic], ['ticket', 'support-0048', m.ticket.topic],
     ]) {
       await tab(page, key).click();
       await expect(header).toHaveText(channel);
@@ -185,10 +185,10 @@ test.describe('Hero-Mockup', () => {
     }
   });
 
-  test('klickbar sind nur die Kanäle mit Szene, die Deko bleibt für Screenreader stumm', async ({ page }) => {
+  test('jeder Textkanal ist klickbar, die Deko bleibt für Screenreader stumm', async ({ page }) => {
     await page.goto('/de/');
     await expect(mockup(page).getByRole('tab')).toHaveCount(SCENES.length);
-    await expect(mockup(page).getByText(de.hero.mockup.channelRules)).toHaveAttribute('aria-hidden', 'true');
+    await expect(mockup(page).locator('[aria-hidden="true"]').getByText(de.hero.mockup.channelVoice, { exact: true })).toHaveCount(1);
     await expect(page.locator('[data-hero-members]')).toHaveAttribute('aria-hidden', 'true');
   });
 
@@ -229,11 +229,43 @@ test.describe('Hero-Mockup', () => {
     await expect(join).toBeFocused();
   });
 
+  test('Reaction Roles: Emoji gibt die Rolle, mit „Stream-Ping“ wird man in #live erwähnt', async ({ page }) => {
+    await page.goto('/de/');
+    await tab(page, 'roles').click();
+    const role = (key: string) => page.locator(`[data-hero-role="${key}"]`);
+    const chip = (key: string) => page.locator(`[data-hero-role-chip="${key}"]`);
+    const badge = page.locator('[data-hero-ping]');
+    const highlight = () => scene(page, 'live').evaluate((el) => getComputedStyle(el, '::before').content !== 'none');
+    await expect(page.getByText(de.hero.mockup.roles.none)).toBeVisible();
+
+    await role('player').click();
+    await expect(chip('player')).toBeVisible();
+    await expect(page.getByText(de.hero.mockup.roles.none)).toBeHidden();
+    await expect(badge).toBeHidden();   // nur „Stream-Ping“ pingt
+
+    await role('ping').click();
+    await expect(role('ping')).toHaveAttribute('aria-pressed', 'true');
+    await expect(role('ping')).toContainText('215');
+    await expect(chip('ping')).toHaveText('Stream-Ping');
+    await expect(badge).toBeInViewport();
+    await tab(page, 'live').click();
+    await expect(badge).toBeHidden();   // gelesen
+    expect(await highlight()).toBe(true);
+
+    await tab(page, 'roles').click();
+    await role('ping').click();   // zweiter Klick nimmt die Rolle wieder weg
+    await expect(role('ping')).toHaveAttribute('aria-pressed', 'false');
+    await expect(role('ping')).toContainText('214');
+    await expect(chip('ping')).toBeHidden();
+    await expect(badge).toBeHidden();
+    expect(await highlight()).toBe(false);
+  });
+
   test('Handy: Hauptkanäle stehen vorn, ein Pfeil zeigt weitere an', async ({ page, isMobile }) => {
     test.skip(!isMobile);
     await page.goto('/de/');
     const left = async (key: string) => (await tab(page, key).boundingBox())!.x;
-    const visual = await Promise.all(['live', 'levelups', 'modlog', 'giveaway', 'welcome', 'ticket'].map(left));
+    const visual = await Promise.all(['live', 'levelups', 'modlog', 'roles', 'giveaway', 'welcome', 'ticket'].map(left));
     expect(visual).toEqual([...visual].sort((a, b) => a - b));
 
     const bar = page.locator('.hero-tabs');
@@ -306,6 +338,7 @@ test.describe('Hero-Mockup', () => {
     for (const key of SCENES) {
       await tab(page, key).click();
       await expectScene(page, key);
+      if (key === 'roles') for (const role of await page.locator('[data-hero-role]').all()) await role.click();   // alle Rollen
       if (key === 'giveaway') for (let i = 0; i < 2; i++) await page.locator('[data-giveaway-join]').click();   // längste Antwort
       heights.push(Math.round((await mockup(page).boundingBox())!.height));
     }
